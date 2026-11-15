@@ -76,6 +76,9 @@ a search alone does not add an association. Save a new subject before adding
 videos. Wait for a video action to finish before saving the subject. The page
 blocks submission while the action is pending so Save uses its returned version.
 
+On the Videos report, **Create video** is available at the top right above the
+report and below the report. Both buttons open the same cleared Video drawer.
+
 **Create video** opens a cleared Video modal. Saving from a subject creates the
 video and its association atomically; a stale or invalid subject leaves no new
 video behind. Creating from the main Videos page creates an unassociated video.

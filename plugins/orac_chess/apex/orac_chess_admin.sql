@@ -5629,6 +5629,18 @@ wwv_flow_imp_page.create_worksheet_rpt(
 ,p_report_columns=>'VIDEO_ID:PLATFORM:EXTERNAL_VIDEO_ID:VIDEO_URL:TITLE:CREATOR:DURATION_SECONDS:PUBLISHED_ON'
 );
 wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(99500000000004001)
+,p_button_sequence=>10
+,p_button_plug_id=>wwv_flow_imp.id(27430604072875007)
+,p_button_name=>'CREATE_TOP'
+,p_button_action=>'REDIRECT_PAGE'
+,p_button_template_options=>'#DEFAULT#'
+,p_button_template_id=>4072362960822175091
+,p_button_image_alt=>'Create video'
+,p_button_position=>'EDIT'
+,p_button_redirect_url=>'f?p=&APP_ID.:41:&APP_SESSION.::&DEBUG.:41:'
+);
+wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(27430604072875019)
 ,p_button_sequence=>10
 ,p_button_plug_id=>wwv_flow_imp.id(27430604072875007)
