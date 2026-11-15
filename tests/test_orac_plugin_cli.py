@@ -247,6 +247,38 @@ class OracPluginCliTests(unittest.TestCase):
         """Load the hyphenated CLI module once for this test class."""
         cls.cli = _load_orac_plugin_module()
 
+    def test_wizard_dispatches_before_installer_and_maintenance_lock(self) -> None:
+        """Interactive preview must not enter the mutating generic CLI setup."""
+        directory = Path("/tmp/plugin packages")
+        for arguments, expected_directory in (
+            (["wizard"], None),
+            (["wizard", "--directory", str(directory)], directory),
+        ):
+            with (
+                self.subTest(arguments=arguments),
+                patch("view.plugin_install_wizard.PluginInstallWizard") as wizard,
+                patch.object(self.cli, "PluginExecutionLock") as lock,
+                patch.object(self.cli, "PluginInstaller") as installer,
+            ):
+                wizard.return_value.run.return_value = 130
+                self.assertEqual(self.cli.main(arguments), 130)
+                wizard.assert_called_once_with(PROJECT_ROOT)
+                wizard.return_value.run.assert_called_once_with(expected_directory)
+                lock.assert_not_called()
+                installer.assert_not_called()
+
+    def test_wizard_rejects_noninteractive_input_before_registry_access(self) -> None:
+        """A piped invocation cannot create an installer or read registry state."""
+        with (
+            patch.object(self.cli.sys.stdin, "isatty", return_value=False),
+            patch("view.plugin_install_wizard.PluginRegistryStore") as registry,
+            patch.object(self.cli, "PluginExecutionLock") as lock,
+            contextlib.redirect_stdout(io.StringIO()),
+        ):
+            self.assertEqual(self.cli.main(["wizard"]), 2)
+            registry.return_value.list_all.assert_not_called()
+            lock.assert_not_called()
+
     def test_parser_supports_service_run_duration_without_changing_status(self) -> None:
         parser = self.cli.build_parser()
 

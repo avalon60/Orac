@@ -1029,6 +1029,116 @@ Installed runtime snapshots live under `$ORAC_HOME/var/plugins/installed`.
 Mutable configuration lives under `~/.Orac/plugin_config/<plugin-id>/plugin.ini`,
 and encrypted secrets remain in `~/.Orac/pat_vault.ini`.
 
+## Interactive Plugin Wizard
+
+After installing Core, launch the wizard on the host:
+
+```bash
+bin/orac-plugin.sh wizard
+```
+
+Run it in a terminal, including over SSH, using the normal Orac administration
+environment. Stop Orac runners and foreground plugin services before changing
+plugins, leaving Oracle running. The existing host maintenance lock prevents
+changes while those processes are active. The wizard does not need a desktop,
+browser or APEX session, and does not start automatically during Core deployment.
+
+The main menu offers installation or upgrades and management of installed
+plugins. You can rerun the wizard at any time; it refreshes registry state
+rather than relying on a previous selection.
+
+For installation, choose one discovery source:
+
+- **Repository plugins** is the default. It reads the checkout's `plugins/`
+  manifests and matching source directories, independently of the current
+  working directory. Discovery does not package or modify those directories.
+- **Packaged plugins** prompts for a directory containing `.tar.gz` archives.
+  Metadata is inspected using the existing validated package reader in temporary
+  storage. Invalid packages are reported; an invalid directory never falls back
+  to repository discovery.
+
+To start with a package directory, including one whose path contains spaces:
+
+```bash
+bin/orac-plugin.sh wizard --directory "/srv/orac/plugin packages"
+```
+
+Plugin names and versions come from their manifests. Enter numbers separated
+by spaces or commas to toggle individual selections. Use `A` to select all,
+`N` to clear the selection, `R` to review, `C` to continue, `B` to return to
+source selection and `Q` to quit. Nothing is selected initially.
+
+The installation review shows identifiers, versions, sources, current registry
+state, intended actions and declared prerequisites. Healthy current versions
+are skipped, including disabled installations; a newer installed version is
+never silently downgraded. An unavailable registry blocks planning rather than
+being treated as an empty installation. Installation requires an explicit Yes;
+the default answer is No. Discovery and review do not install dependencies,
+change configuration or migrate the database.
+
+The wizard delegates installation to the existing installer. It processes
+plugins sequentially in deterministic discovery order, using the established
+Python, command and schema dependency checks. The manifest contract currently
+declares no plugin-to-plugin dependency graph or Core version constraint; the
+wizard does not infer either. Host command prerequisites are checked by the
+installer, which does not install operating-system packages.
+
+Failures appear in the final results alongside successful and skipped plugins.
+Resolve the reported prerequisite or configuration problem, then retry only the
+failed items through a fresh review and confirmation. You can also rerun the
+wizard later: it reads current registry and installed-artifact state each time.
+Completed installations are not automatically repeated. Existing installer
+diagnostics and registry history remain available through:
+
+```bash
+bin/orac-plugin.sh status <plugin-id>
+bin/orac-plugin.sh history <plugin-id> --json
+bin/orac-plugin.sh check <plugin-id>
+```
+
+For database deployment failures, retain the installer output and inspect
+`bin/orac-ctl.sh logs db`. Plugin Liquibase logs remain under the database
+container's configured `LOG_ROOT` (by default
+`$ORAC_HOME/logs/liquibase/plugins` inside that container); SQL*Plus deployment
+records its staging `db/_logs` location. APEX import output remains in the
+existing plugin APEX registry. The wizard preserves these diagnostic paths and
+does not create a separate logging system.
+
+Installation may apply database DDL and other deployment changes; a failed batch
+does not imply atomic rollback. Investigate a failed or interrupted database or
+APEX operation before retrying it.
+
+### Uninstall Through the Wizard
+
+Choose **Manage installed plugins** to see the registry inventory, including
+disabled or failed plugins and plugins whose original source package is no
+longer available. Select one plugin to uninstall. The wizard uses the same
+removal routines and ownership checks as `bin/orac-plugin.sh remove`.
+
+Review the resource inventory before confirming. The wizard offers retention
+of dedicated schemas by default. Retention locks and detaches those schemas;
+it does not leave a usable plugin installation, and ordinary reinstallation
+cannot adopt the retained schemas. Choosing to drop schemas permanently removes
+their data. Removal also cleans up the managed plugin installation,
+configuration, secrets, receipted APEX applications and routing-cache entries
+listed in the inventory.
+
+Enter the exact confirmation phrase shown, such as `REMOVE <plugin-id> KEEP
+SCHEMAS` or `REMOVE <plugin-id> AND DROP SCHEMAS`. Blank input, an incorrect
+phrase or cancellation leaves the plugin unchanged. If the verified inventory
+changes before removal, review it again rather than applying an outdated plan.
+
+If removal fails, resolve the reported blocker and choose **Resume removal**
+on a later run. Recovery preserves the recorded schema disposition and resource
+inventory. It does not switch between keeping and dropping schemas. The
+[removal guidance](#disable-enable-and-remove) explains ownership receipts,
+retained schemas and the equivalent CLI recovery commands.
+
+Direct invocation requires interactive input and output. Exit status is `0` for
+successful completion or voluntary cancellation before changes, `1` for an
+unresolved failure, `2` for unsupported non-interactive invocation, and `130`
+for interruption. Existing non-interactive `install` commands remain available.
+
 ## Python Dependencies
 
 Plugins declare their direct third-party dependencies in the manifest:

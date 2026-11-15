@@ -156,9 +156,38 @@ bin/orac-db-deploy.sh --force --no-cache
 `--force` is destructive to deployment marker directories and replaces the
 existing configured container. Review its output before confirming use.
 
+## Install Optional Plugins
+
 Optional plugin-owned schemas are deliberately not part of core database
-deployment. Install each plugin through the plugin lifecycle after the core
-deployment succeeds, for example:
+deployment. After Core deployment succeeds, run the terminal wizard on the
+host as the Orac administrator:
+
+```bash
+bin/orac-plugin.sh wizard
+```
+
+Use a terminal or an interactive SSH session. The wizard needs no browser or
+APEX session. Leave Oracle running and stop Orac runners and foreground plugin
+services before performing plugin maintenance. Use the same configured Orac
+environment and credentials as the existing plugin administration commands;
+the wizard does not require additional host privileges.
+
+Repository plugins are the default source, resolved beneath the checkout's
+`plugins/` directory regardless of the current working directory. Choose
+packaged plugins to enter a directory containing existing `.tar.gz` plugin
+packages, or start in that mode with:
+
+```bash
+bin/orac-plugin.sh wizard --directory "/srv/orac/plugin packages"
+```
+
+The wizard reads plugin names and versions from validated manifests. Review
+the selection and proposed actions before confirming; installation confirmation
+defaults to No. You can return to source selection or quit before making any
+installation changes. See [the plugin wizard guide](plugins.md#interactive-plugin-wizard)
+for selection controls, installed-plugin maintenance and failure recovery.
+
+The existing individual installation commands remain available, for example:
 
 ```bash
 bin/orac-plugin.sh install --bundled drop_box

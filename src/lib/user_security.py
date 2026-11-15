@@ -94,12 +94,18 @@ class UserSecurity:
             cls._instances[key] = cls(project_identifier, resource_type)
         return cls._instances[key]
 
-    def __init__(self, project_identifier: str, resource_type: str = "url"):
-        """Initialise a UserSec object.
-        :param resource_type: 
-        :type resource_type: 
-        :param project_identifier: An alphanumeric string which identifies the project. This is used to create a hidden .<PROJECT_ID> directory, in the users home directory.
-        :param resource_type: Define the type of credentials we are working with. We store one credential type per config file.
+    def __init__(
+        self, project_identifier: str, resource_type: str = "url", *, create_missing: bool = True
+    ) -> None:
+        """Open the user's credential store, optionally without bootstrapping it.
+
+        Args:
+            project_identifier: Project name used for the hidden user directory.
+            resource_type: Credential type stored in this file, such as dsn or url.
+            create_missing: Whether missing directories and files may be created.
+
+        Raises:
+            FileNotFoundError: A read-only request has no existing credential file.
         """
 
         sanitised_dir_name = sanitise_dir_name(directory_name=project_identifier)
@@ -110,8 +116,18 @@ class UserSecurity:
         # Here we call get_user_config_file_path to construct our path to the config file.
         # Note that get_user_config_file_path will create the required directory, based on
         # the sanitised project name, under the user's home directory if required.
-        self.user_config_file_path = Path(self._get_user_config_file_path())
-        self._create_user_credentials_file()
+        if create_missing:
+            self.user_config_file_path = Path(self._get_user_config_file_path())
+            self._create_user_credentials_file()
+        else:
+            self.user_config_file_path = (
+                Path.home() / self.config_dir_name / self.config_file_name
+            )
+            if not self.user_config_file_path.is_file():
+                raise FileNotFoundError(
+                    "Saved Orac credentials are missing; configure the existing "
+                    "Orac connection before running the plugin wizard."
+                )
         self._decryption_cache = {}
 
     @log_call

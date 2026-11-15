@@ -49,6 +49,14 @@ def build_parser() -> argparse.ArgumentParser:
     """Build the plugin management argument parser."""
     parser = argparse.ArgumentParser(description="Package and install Orac plugins.")
     subparsers = parser.add_subparsers(dest="command", required=True)
+    wizard = subparsers.add_parser(
+        "wizard", help="Interactively install, upgrade, or uninstall registered plugins."
+    )
+    wizard.add_argument(
+        "--directory",
+        type=Path,
+        help="Choose only packaged plugins from this directory.",
+    )
 
     install = subparsers.add_parser("install", help="Install one or more plugins.")
     source = install.add_mutually_exclusive_group(required=True)
@@ -174,6 +182,10 @@ def main(argv: list[str] | None = None) -> int:
     """Run the Orac plugin management CLI."""
     parser = build_parser()
     args = parser.parse_args(argv)
+    if args.command == "wizard":
+        from view.plugin_install_wizard import PluginInstallWizard
+
+        return PluginInstallWizard(PROJECT_ROOT).run(args.directory)
     if args.command == "remove":
         if args.keep_schema and args.confirm_schema_drop is not None:
             parser.error(
@@ -327,7 +339,10 @@ def _print_removal_inventory(inventory: dict[str, Any], *, stream: Any = None) -
     names = [item["schema_name"] for item in inventory["database"]["schemas"]]
     print("Dedicated schemas: " + (", ".join(names) or "none"), file=stream)
     if not names and inventory["schema_disposition"] == "KEEP":
-        print("This plugin has no dedicated schema; --keep-schema has no effect.", file=stream)
+        print(
+            "This plugin has no dedicated schema; --keep-schema has no effect.",
+            file=stream,
+        )
     print(f"Schema disposition: {inventory['schema_disposition']}", file=stream)
     print(
         "APEX apps: "

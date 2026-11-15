@@ -27,7 +27,6 @@ APP_HOME = project_home()
 DEFAULT_LOGS_DIR = APP_HOME / "logs"
 CONFIG_DIR = APP_HOME / "resources" / "config"
 CONFIG_FILE = CONFIG_DIR / "orac.ini"
-DEFAULT_LOGS_DIR.mkdir(parents=True, exist_ok=True)
 
 config_manager = ConfigManager(config_file_path=CONFIG_FILE)
 

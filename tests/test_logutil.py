@@ -8,6 +8,7 @@ from __future__ import annotations
 from pathlib import Path
 import os
 import asyncio
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -25,6 +26,38 @@ from lib.logutil import _fd_targets_path, log_call
 
 class LogutilTests(unittest.TestCase):
     """Tests for low-level logging utility behaviour."""
+
+    def test_import_is_read_only_and_logger_creates_its_directory(self) -> None:
+        """Metadata-only CLI imports leave logging files absent until configured."""
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            config = root / "resources" / "config"
+            config.mkdir(parents=True)
+            (config / "orac.ini").write_text(
+                "[logging]\ninc_stderr = false\n", encoding="utf-8"
+            )
+            environment = dict(
+                os.environ,
+                ORAC_HOME=str(root),
+                BDDS_PROJECT_HOME=str(root),
+                PYTHONPATH=str(SRC_ROOT),
+            )
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    "-c",
+                    "from lib.logutil import DEFAULT_LOGS_DIR, Logger; "
+                    "assert not DEFAULT_LOGS_DIR.exists(); "
+                    "Logger(inc_std_err=False); "
+                    "assert (DEFAULT_LOGS_DIR / 'orac.log').is_file()",
+                ],
+                env=environment,
+                capture_output=True,
+                text=True,
+                timeout=30,
+                check=False,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_fd_targets_path_detects_matching_file_descriptor(self) -> None:
         """A descriptor opened against a file should match that file path."""

@@ -63,9 +63,15 @@ class PluginRegistryStore:
         *,
         session_factory: Callable[[], Any] | None = None,
         logger: Any | None = None,
+        read_only_credentials: bool = False,
+        project_root: Path | None = None,
     ) -> None:
         """Initialise the registry store with an optional test session factory."""
-        self._session_factory = session_factory or _default_session
+        self._session_factory = session_factory or (
+            (lambda: _default_session(create_missing=False, project_root=project_root))
+            if read_only_credentials
+            else _default_session
+        )
         self._logger = logger
 
     def record(self, values: dict[str, Any]) -> None:
@@ -343,7 +349,11 @@ class PluginRegistryStore:
         status = inspect_registered_plugin_artifact(row)
         if not status.ok:
             raise PluginRegistryError(status.message or status.code)
-        return replace(status.manifest, enabled=True) if status.manifest is not None else None
+        return (
+            replace(status.manifest, enabled=True)
+            if status.manifest is not None
+            else None
+        )
 
     def load_enabled_manifest_result(
         self,
@@ -561,7 +571,9 @@ class PluginApexAppRegistryStore:
         return self._session_factory()
 
 
-def _default_session() -> Any:
+def _default_session(
+    *, create_missing: bool = True, project_root: Path | None = None
+) -> Any:
     """Open the saved Orac runtime database connection."""
     from lib.config_mgr import ConfigManager
     from lib.fsutils import project_home
@@ -569,14 +581,21 @@ def _default_session() -> Any:
     from lib.user_security import UserSecurity
 
     config_mgr = ConfigManager(
-        config_file_path=project_home() / "resources" / "config" / "orac.ini"
+        config_file_path=(project_root or project_home())
+        / "resources"
+        / "config"
+        / "orac.ini"
     )
     project_identifier = config_mgr.config_value(
         section="global",
         key="project_identifier",
         default="Orac",
     )
-    security = UserSecurity(project_identifier=project_identifier, resource_type="dsn")
+    security = UserSecurity(
+        project_identifier=project_identifier,
+        resource_type="dsn",
+        create_missing=create_missing,
+    )
     username, password, dsn = security.named_connection_creds(connection_name="orac")
     wallet = security.connection_property(
         connection_name="orac",

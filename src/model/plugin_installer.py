@@ -278,6 +278,24 @@ class PluginInstaller:
             self.check(plugin_id)
             self._registry.set_enabled(plugin_id, enabled=True)
 
+    def preview_removal(
+        self, plugin_id: str, *, keep_schema: bool = True
+    ) -> PluginRemovalResult:
+        """Read advisory removal scope without creating a maintenance lock.
+
+        Callers must use read-only credential/session dependencies for preview.
+        Removal always revalidates this scope under its own exclusive lock.
+        """
+        if not re.fullmatch(r"[a-z][a-z0-9_]*", plugin_id):
+            raise PluginInstallationError("Invalid plugin identifier.")
+        return self._remove_locked(
+            plugin_id,
+            keep_schema=keep_schema,
+            dry_run=True,
+            confirmed_by=None,
+            confirm=None,
+        )
+
     def remove(
         self,
         plugin_id: str,
@@ -362,6 +380,10 @@ class PluginInstaller:
                 row.get("removal_id"),
                 inventory,
                 "Read-only removal inventory; no cleanup was started.",
+            )
+        if operation and confirm is not None and not confirm(inventory):
+            raise PluginRemovalConfirmationError(
+                "Removal scope changed or was not confirmed; inspect again."
             )
         if not operation:
             if (
