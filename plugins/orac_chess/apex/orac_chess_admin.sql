@@ -2852,6 +2852,19 @@ wwv_flow_imp_page.create_worksheet_rpt(
 ,p_report_columns=>'OPENING_ID:NAME:OPENING_TYPE:PARENT_OPENING_ID:ECO_CODES'
 );
 wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(99680000000000010)
+,p_button_sequence=>10
+,p_button_plug_id=>wwv_flow_imp.id(27430604072874906)
+,p_button_name=>'CREATE_TOP'
+,p_button_action=>'REDIRECT_PAGE'
+,p_button_template_options=>'#DEFAULT#'
+,p_button_template_id=>4072362960822175091
+,p_button_is_hot=>'Y'
+,p_button_image_alt=>'Create opening'
+,p_button_position=>'RIGHT_OF_IR_SEARCH_BAR'
+,p_button_redirect_url=>'f?p=&APP_ID.:11:&APP_SESSION.::&DEBUG.:11:'
+);
+wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(27430604072874914)
 ,p_button_sequence=>10
 ,p_button_plug_id=>wwv_flow_imp.id(27430604072874906)
@@ -4002,6 +4015,19 @@ wwv_flow_imp_page.create_worksheet_rpt(
 ,p_status=>'PUBLIC'
 ,p_is_default=>'Y'
 ,p_report_columns=>'GAMBIT_ID:NAME:ECO_CODES'
+);
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(99680000000000020)
+,p_button_sequence=>10
+,p_button_plug_id=>wwv_flow_imp.id(27430604072874956)
+,p_button_name=>'CREATE_TOP'
+,p_button_action=>'REDIRECT_PAGE'
+,p_button_template_options=>'#DEFAULT#'
+,p_button_template_id=>4072362960822175091
+,p_button_is_hot=>'Y'
+,p_button_image_alt=>'Create gambit'
+,p_button_position=>'RIGHT_OF_IR_SEARCH_BAR'
+,p_button_redirect_url=>'f?p=&APP_ID.:21:&APP_SESSION.::&DEBUG.:21:'
 );
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(27430604072874962)
@@ -5298,6 +5324,19 @@ wwv_flow_imp_page.create_page_plug(
   'show_line_breaks', 'Y')).to_clob
 );
 wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(99680000000001030)
+,p_button_sequence=>10
+,p_button_plug_id=>wwv_flow_imp.id(27430604072874975)
+,p_button_name=>'CREATE_BOTTOM'
+,p_button_action=>'REDIRECT_PAGE'
+,p_button_template_options=>'#DEFAULT#'
+,p_button_template_id=>4072362960822175091
+,p_button_is_hot=>'Y'
+,p_button_image_alt=>'Create variation'
+,p_button_position=>'CHANGE'
+,p_button_redirect_url=>'f?p=&APP_ID.:31:&APP_SESSION.::&DEBUG.:31:'
+);
+wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(84715302036390572)
 ,p_button_sequence=>10
 ,p_button_plug_id=>wwv_flow_imp.id(27430604072874975)
@@ -6234,8 +6273,9 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_action=>'REDIRECT_PAGE'
 ,p_button_template_options=>'#DEFAULT#'
 ,p_button_template_id=>4072362960822175091
+,p_button_is_hot=>'Y'
 ,p_button_image_alt=>'Create video'
-,p_button_position=>'EDIT'
+,p_button_position=>'RIGHT_OF_IR_SEARCH_BAR'
 ,p_button_redirect_url=>'f?p=&APP_ID.:41:&APP_SESSION.::&DEBUG.:41:'
 );
 wwv_flow_imp_page.create_page_button(
@@ -7277,6 +7317,19 @@ wwv_flow_imp_page.create_worksheet_rpt(
 ,p_report_columns=>'CONCEPT_ID:CONCEPT_CODE:NAME:CATEGORY_CODE'
 );
 wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(99680000000000050)
+,p_button_sequence=>10
+,p_button_plug_id=>wwv_flow_imp.id(27430604072875065)
+,p_button_name=>'CREATE_TOP'
+,p_button_action=>'REDIRECT_PAGE'
+,p_button_template_options=>'#DEFAULT#'
+,p_button_template_id=>4072362960822175091
+,p_button_is_hot=>'Y'
+,p_button_image_alt=>'Create concept'
+,p_button_position=>'RIGHT_OF_IR_SEARCH_BAR'
+,p_button_redirect_url=>'f?p=&APP_ID.:51:&APP_SESSION.::&DEBUG.:51:'
+);
+wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(27430604072875073)
 ,p_button_sequence=>10
 ,p_button_plug_id=>wwv_flow_imp.id(27430604072875065)
@@ -8088,6 +8141,19 @@ wwv_flow_imp_page.create_worksheet_rpt(
 ,p_report_columns=>'GAME_ID:WHITE_PLAYER:BLACK_PLAYER:EVENT_NAME:SITE:GAME_DATE:RESULT_CODE:ECO_CODE:OPENING_ID:SOURCE_URL'
 );
 wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(99680000000001060)
+,p_button_sequence=>10
+,p_button_plug_id=>wwv_flow_imp.id(27430604072875115)
+,p_button_name=>'CREATE_BOTTOM'
+,p_button_action=>'REDIRECT_PAGE'
+,p_button_template_options=>'#DEFAULT#'
+,p_button_template_id=>4072362960822175091
+,p_button_is_hot=>'Y'
+,p_button_image_alt=>'Create game'
+,p_button_position=>'CHANGE'
+,p_button_redirect_url=>'f?p=&APP_ID.:61:&APP_SESSION.::&DEBUG.:61:'
+);
+wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(84715302036393572)
 ,p_button_sequence=>10
 ,p_button_plug_id=>wwv_flow_imp.id(27430604072875115)
@@ -8553,6 +8619,19 @@ wwv_flow_imp_page.create_worksheet_rpt(
 ,p_report_columns=>'COMMENTARY_ID:OPENING_ID:GAMBIT_ID:VARIATION_ID:COMMENTARY_KIND:TITLE'
 );
 wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(99680000000000070)
+,p_button_sequence=>10
+,p_button_plug_id=>wwv_flow_imp.id(27430604072875151)
+,p_button_name=>'CREATE_TOP'
+,p_button_action=>'REDIRECT_PAGE'
+,p_button_template_options=>'#DEFAULT#'
+,p_button_template_id=>4072362960822175091
+,p_button_is_hot=>'Y'
+,p_button_image_alt=>'Create commentary'
+,p_button_position=>'RIGHT_OF_IR_SEARCH_BAR'
+,p_button_redirect_url=>'f?p=&APP_ID.:71:&APP_SESSION.::&DEBUG.:71:'
+);
+wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(27430604072875161)
 ,p_button_sequence=>10
 ,p_button_plug_id=>wwv_flow_imp.id(27430604072875151)
@@ -8892,6 +8971,19 @@ wwv_flow_imp_page.create_worksheet_rpt(
 ,p_status=>'PUBLIC'
 ,p_is_default=>'Y'
 ,p_report_columns=>'IMAGE_ID:FILENAME:MIME_TYPE:DESCRIPTION:ACCESSIBILITY_TEXT'
+);
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(99680000000000080)
+,p_button_sequence=>10
+,p_button_plug_id=>wwv_flow_imp.id(27430604072875178)
+,p_button_name=>'CREATE_TOP'
+,p_button_action=>'REDIRECT_PAGE'
+,p_button_template_options=>'#DEFAULT#'
+,p_button_template_id=>4072362960822175091
+,p_button_is_hot=>'Y'
+,p_button_image_alt=>'Create image'
+,p_button_position=>'RIGHT_OF_IR_SEARCH_BAR'
+,p_button_redirect_url=>'f?p=&APP_ID.:81:&APP_SESSION.::&DEBUG.:81:'
 );
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(27430604072875187)
@@ -9588,6 +9680,18 @@ wwv_flow_imp_page.create_worksheet_rpt(
 ,p_status=>'PUBLIC'
 ,p_is_default=>'Y'
 ,p_report_columns=>'CREATOR:AUTHOR'
+);
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(99680000000000110)
+,p_button_sequence=>10
+,p_button_plug_id=>wwv_flow_imp.id(88000000000110002)
+,p_button_name=>'CREATE_TOP'
+,p_button_action=>'REDIRECT_PAGE'
+,p_button_template_id=>4072362960822175091
+,p_button_is_hot=>'Y'
+,p_button_image_alt=>'Create content source'
+,p_button_position=>'RIGHT_OF_IR_SEARCH_BAR'
+,p_button_redirect_url=>'f?p=&APP_ID.:111:&APP_SESSION.::&DEBUG.:111:'
 );
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(88000000000110007)

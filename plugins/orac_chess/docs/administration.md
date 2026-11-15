@@ -82,6 +82,10 @@ a search alone does not add an association. Save a new subject before adding
 videos. Wait for a video action to finish before saving the subject. The page
 blocks submission while the action is pending so Save uses its returned version.
 
+The Openings, Gambits, Variations, Games, Concepts, Commentary, Images and Content Sources reports
+provide matching Create buttons beside the report search bar and below the
+report. Both buttons open the same maintenance page.
+
 On the Videos report, **Create video** is available at the top right above the
 report and below the report. Both buttons open the same cleared Video drawer.
 
