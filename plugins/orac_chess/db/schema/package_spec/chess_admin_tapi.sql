@@ -57,6 +57,8 @@ create or replace package orac_chess.chess_admin_tapi authid definer as
   procedure link_video_opening(p_video_id number, p_opening_id number, p_expected_version number, p_link boolean, p_new_version out number);
   -- Link or unlink explicit identities atomically; increment affected aggregate versions.
   procedure link_video_gambit(p_video_id number, p_gambit_id number, p_expected_version number, p_link boolean, p_new_version out number);
+  -- Link edits increment both the video and concept under the shared control lock.
+  procedure link_video_concept(p_video_id number, p_concept_id number, p_expected_version number, p_link boolean, p_new_version out number);
   -- Link or unlink explicit identities atomically; increment affected aggregate versions.
   procedure link_video_variation(p_video_id number, p_variation_id number, p_expected_version number, p_link boolean, p_new_version out number);
   -- Link or unlink explicit identities atomically; increment affected aggregate versions.

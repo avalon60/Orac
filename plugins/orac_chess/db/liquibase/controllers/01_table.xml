@@ -22,4 +22,5 @@
   <include file="../../schema/table/chess_video_gambit.sql" relativeToChangelogFile="true"/>
   <include file="../../schema/table/chess_video_opening.sql" relativeToChangelogFile="true"/>
   <include file="../../schema/table/chess_video_variation.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/table/chess_video_concept.sql" relativeToChangelogFile="true"/>
 </databaseChangeLog>

@@ -22,7 +22,8 @@ def test_consumer_grants_are_only_explicit_reads_and_public_apis() -> None:
     assert len(bridge) == 12
     assert all(privilege == "read" and name.startswith("chess_query_") and name.endswith("_v") for privilege, name in bridge)
     grants = [grant for grant in grants if grant[2] != "orac_plugin"]
-    assert len(grants) == 28
+    assert len(grants) == 29
+    assert ('select', 'chess_video_concept_v', 'orac_apx_pub') in grants
     assert ('select', 'chess_content_source_v', 'orac_apx_pub') in grants
     assert ('select', 'chess_eco_code_v', 'orac_apx_pub') in grants
     assert all(grantee == 'orac_apx_pub' for _, _, grantee in grants)
@@ -438,7 +439,7 @@ def test_related_video_returns_preserve_observed_subject_state() -> None:
     import subprocess
 
     source = (ROOT / 'apex/orac_chess_admin.sql').read_text()
-    for page, subject in ((11, 'OPENING'), (21, 'GAMBIT')):
+    for page, subject in ((11, 'OPENING'), (21, 'GAMBIT'), (51, 'CONCEPT')):
         content = source.split(f'prompt --application/pages/page_{page:05d}', 1)[1].split('prompt --application/pages/', 1)[0]
         code = content.split('p_javascript_code_onload=>wwv_flow_string.join(wwv_flow_t_varchar2(\n', 1)[1].split('\n,p_step_title', 1)[0]
         javascript = '\n'.join(re.findall(r"^'((?:[^']|'')*)'(?:,|\)\)(?:.*)?)?$", code, re.M)).replace("''", "'")
@@ -503,7 +504,7 @@ def test_related_video_search_filters_choices_after_region_refresh() -> None:
     import subprocess
 
     source = (ROOT / 'apex/orac_chess_admin.sql').read_text()
-    for page in (11, 21):
+    for page in (11, 21, 51):
         content = source.split(f'prompt --application/pages/page_{page:05d}', 1)[1].split('prompt --application/pages/', 1)[0]
         # Decode the export string and then the dynamic PL/SQL HTML literal.
         exported_line = next(line for line in content.splitlines() if 'oninput=' in line)
@@ -561,7 +562,7 @@ def test_video_modal_uses_protected_origin_and_safe_subject_links() -> None:
                           if f"p_name=>'P41_{item}'" in block)
         assert "p_protection_level=>'S'" in definition
         assert "'value_protected','Y'" in definition
-    for page, subject in ((11, 'OPENING'), (21, 'GAMBIT')):
+    for page, subject in ((11, 'OPENING'), (21, 'GAMBIT'), (51, 'CONCEPT')):
         content = source.split(f'prompt --application/pages/page_{page:05d}', 1)[1].split('prompt --application/pages/', 1)[0]
         assert 'rel="noopener noreferrer"' in content
         assert "regexp_like(r.video_url,''^https?://''" in content
@@ -628,13 +629,36 @@ def test_related_video_descriptors_use_encoding_safe_html_separators() -> None:
     """Linked and available video labels retain punctuation across APEX imports."""
     for export in ('apex/orac_chess_admin.sql', 'apex/recovery/orac_chess_admin_readonly.sql'):
         source = (ROOT / export).read_text()
-        for page in (11, 21):
+        for page in (11, 21, 51):
             content = source.split(f'prompt --application/pages/page_{page:05d}', 1)[1].split('prompt --application/pages/', 1)[0]
             region = next(block for block in re.findall(r'create_page_plug\(.*?\n\);', content, re.S)
-                          if "p_plug_name=>'Related videos'" in block)
+                          if "p_region_name=>'related_videos'" in block)
             assert region.count(' - ') == 3
             assert '—' not in region
             assert '\ufffd' not in region
             assert "apex_escape.html(r.title)" in region
             assert "apex_escape.html(r.creator)" in region
             assert "apex_escape.html(r.platform)" in region
+
+
+def test_concept_video_tabs_and_reciprocal_controls() -> None:
+    """Keep details above ordered native tabs and preserve reciprocal version checks."""
+    for filename in ('orac_chess_admin.sql', 'recovery/orac_chess_admin_readonly.sql'):
+        source = (ROOT / 'apex' / filename).read_text()
+        concept = source.split('prompt --application/pages/page_00051', 1)[1].split('prompt --application/pages/', 1)[0]
+        regions = re.findall(r'create_page_plug\(.*?\n\);', concept, re.S)
+        tabs = [region for region in regions if "p_include_in_reg_disp_sel_yn=>'Y'" in region]
+        names = [re.search(r"p_plug_name=>'([^']+)'", region)[1] for region in sorted(tabs, key=lambda region: int(re.search(r'p_plug_display_sequence=>(\d+)', region)[1]))]
+        assert names == ['Videos', 'Openings', 'Gambits', 'Variations']
+        details = next(region for region in regions if "p_plug_name=>'Concept details'" in region)
+        assert "p_include_in_reg_disp_sel_yn=>'Y'" not in details
+        selector = next(region for region in regions if "p_plug_source_type=>'NATIVE_DISPLAY_SELECTOR'" in region)
+        assert "'remember_selection', 'N'" in selector
+        assert "'include_show_all', 'N'" in selector
+        assert "set_subject_video_link(''CONCEPT''" in concept
+        assert 'chess_video_concept_v' in concept
+        video = source.split('prompt --application/pages/page_00041', 1)[1].split('prompt --application/pages/', 1)[0]
+        assert "p_name=>'P41_LINK_CONCEPT_ID'" in video
+        assert 'link_video_concept(:P41_VIDEO_ID,:P41_LINK_CONCEPT_ID,:P41_ROW_VERSION' in video
+        assert "P41_ORIGIN_TYPE=''CONCEPT''" in video
+        assert 'targetPage:51,targetId:#CONCEPT_ID#' in video

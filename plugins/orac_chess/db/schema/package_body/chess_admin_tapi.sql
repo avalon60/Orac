@@ -905,6 +905,50 @@ create or replace package body orac_chess.chess_admin_tapi as
       end if;
       raise;
   end;
+  -- Preserve the reciprocal concept version so open concept forms detect link edits.
+  procedure link_video_concept(p_video_id number, p_concept_id number, p_expected_version number, p_link boolean, p_new_version out number) is
+    l_version number;
+  begin
+    savepoint chess_admin_link;
+    chess_validation_api.lock_control;
+    select row_version into l_version from chess_video where video_id=p_video_id for update;
+    chess_validation_api.require_version(l_version,p_expected_version);
+    select row_version into l_version from chess_concept where concept_id=p_concept_id for update;
+    if p_link is null
+    then
+      raise_application_error(-20011, 'Choose link or unlink.');
+    elsif p_link
+    then
+      insert into chess_video_concept (video_id,concept_id) values (p_video_id,p_concept_id);
+    else
+      delete from chess_video_concept where video_id=p_video_id and concept_id=p_concept_id;
+      if sql%rowcount=0
+      then
+        raise_application_error(-20012, 'The link does not exist.');
+      end if;
+    end if;
+    update chess_video set row_version=row_version+1, updated_on=systimestamp where video_id=p_video_id returning row_version into p_new_version;
+    update chess_concept set row_version=row_version+1 where concept_id=p_concept_id;
+  exception
+    when no_data_found then
+      rollback to chess_admin_link;
+      raise_application_error(-20008, 'A linked record does not exist.');
+    when dup_val_on_index then
+      rollback to chess_admin_link;
+      raise_application_error(-20009, 'This link already exists.');
+    when others then
+      rollback to chess_admin_link;
+      if sqlcode=-2291 then
+        raise_application_error(-20013,'A selected related record does not exist.');
+      elsif sqlcode=-2290 then
+        raise_application_error(-20014,'A value violates its allowed category, ownership or format.');
+      elsif sqlcode=-12899 then
+        raise_application_error(-20016,'A value is longer than the allowed field length.');
+      elsif sqlcode=-1400 then
+        raise_application_error(-20015,'A required value is missing.');
+      end if;
+      raise;
+  end;
   procedure link_video_variation(p_video_id number, p_variation_id number, p_expected_version number, p_link boolean, p_new_version out number) is
     l_version number;
   begin
@@ -1357,8 +1401,11 @@ create or replace package body orac_chess.chess_admin_tapi as
     elsif p_subject_type = 'GAMBIT'
     then
       select row_version into l_subject_version from chess_gambit where gambit_id=p_subject_id for update;
+    elsif p_subject_type = 'CONCEPT'
+    then
+      select row_version into l_subject_version from chess_concept where concept_id=p_subject_id for update;
     else
-      raise_application_error(-20014, 'Choose an opening or gambit.');
+      raise_application_error(-20014, 'Choose an opening, gambit or concept.');
     end if;
     chess_validation_api.require_version(l_subject_version,p_expected_subject_version);
     select row_version into l_video_version from chess_video where video_id=p_video_id for update;
@@ -1366,8 +1413,11 @@ create or replace package body orac_chess.chess_admin_tapi as
     if p_subject_type = 'OPENING'
     then
       link_video_opening(p_video_id,p_subject_id,p_expected_video_version,p_link,p_new_video_version);
-    else
+    elsif p_subject_type = 'GAMBIT'
+    then
       link_video_gambit(p_video_id,p_subject_id,p_expected_video_version,p_link,p_new_video_version);
+    else
+      link_video_concept(p_video_id,p_subject_id,p_expected_video_version,p_link,p_new_video_version);
     end if;
     -- Existing link routines increment each aggregate once under the control lock.
     p_new_subject_version := l_subject_version + 1;

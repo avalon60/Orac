@@ -84,3 +84,7 @@ grant select on orac_chess.chess_video_opening_v to orac_apx_pub;
 --changeset clive:orac_chess_admin_grant_chess_video_variation_v context:plugin,prod labels:plugin stripComments:false runOnChange:true
 grant select on orac_chess.chess_video_variation_v to orac_apx_pub;
 --rollback revoke select on orac_chess.chess_video_variation_v from orac_apx_pub;
+
+--changeset clive:orac_chess_admin_grant_chess_video_concept_v context:plugin,prod labels:plugin stripComments:false runOnChange:true
+grant select on orac_chess.chess_video_concept_v to orac_apx_pub;
+--rollback revoke select on orac_chess.chess_video_concept_v from orac_apx_pub;

@@ -61,7 +61,11 @@ with YouTube selected by default. Enter the external video ID manually for the
 other platforms; URL-based ID extraction remains YouTube-only. Existing platform values remain visible when editing older records.
 The Videos report opens Video URL links in a new browser tab.
 
-Opening and Gambit detail pages have a **Related videos** region. Each linked
+Opening and Gambit detail pages have a **Related videos** region. Concept details
+use the same workflow in the default **Videos** tab. Concept details and Save,
+Delete and Cancel actions remain above the native View selector. Its other tabs
+are **Openings**, **Gambits** and **Variations**; selection is not remembered and
+there is no Show All option. Save a new concept before associating videos. Each linked
 video shows its title, creator and formatted duration, with **Watch** opening its
 HTTP(S) URL in a safe new tab. **Edit video** opens the shared Video modal.
 **Unlink** asks for confirmation and removes only that subject's association;
@@ -85,9 +89,9 @@ response cannot silently replace that token. Refreshing the video list never
 fetches a newer subject version. A stale action requires reloading the subject.
 
 The Video association reports display subject names. A reciprocal link closes
-the Video modal before the parent navigates to the selected Opening or Gambit,
+the Video modal before the parent navigates to the selected Opening, Gambit or Concept,
 or opens the selected Variation. Existing Video association controls remain
-available. Mutations affecting the originating Opening/Gambit also check its
+available. Mutations affecting the originating Opening/Gambit/Concept also check its
 observed version.
 
 Use **Content Sources** to maintain the creator or publisher name, author and

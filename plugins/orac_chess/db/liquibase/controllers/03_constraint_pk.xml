@@ -22,4 +22,5 @@
   <include file="../../schema/constraint_pk/chs_vid_pk.sql" relativeToChangelogFile="true"/>
   <include file="../../schema/constraint_pk/chs_vop_pk.sql" relativeToChangelogFile="true"/>
   <include file="../../schema/constraint_pk/chs_vvr_pk.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/constraint_pk/chs_vcn_pk.sql" relativeToChangelogFile="true"/>
 </databaseChangeLog>

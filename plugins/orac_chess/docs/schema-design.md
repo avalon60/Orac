@@ -159,6 +159,26 @@ Video associations to gambits.
 
 **Primary key:** `video_id`, `gambit_id`.
 
+### `chess_video_concept`
+
+Explicit many-to-many video associations to Concepts. A video can describe several
+Concepts and a Concept can have several videos. Associations are recorded by an
+administrator; no relationships are inferred or backfilled.
+
+| Column | Oracle definition | Nullable |
+| --- | --- | --- |
+| `video_id` | `number not null` | N |
+| `concept_id` | `number not null` | N |
+
+**Primary key:** `video_id`, `concept_id`, using `chs_vcn_pk_ix`.
+`chs_vcn_concept_ix` supports reverse lookups. Both foreign keys restrict parent
+deletion until its explicit links are removed. `chess_video_concept_v` exposes
+only those two identities to `ORAC_APX_PUB`; writes use `chess_admin_api`.
+`link_video_concept` preserves the existing video association signature and
+increments both endpoint versions under the shared control lock.
+`set_subject_video_link` and `create_video_for_subject` accept `CONCEPT`,
+validate both observed versions and roll back the complete operation on failure.
+
 ### `chess_video_variation`
 
 Video associations to specific named move lines.
@@ -352,6 +372,8 @@ The two variation reference unique keys support subject-matching composite self-
 | `chs_var_gambit_fk` | `chess_variation` (gambit_id) → `chess_gambit` (gambit_id) | Parent 1 : child 0..many | Restrict |
 | `chs_vop_video_fk` | `chess_video_opening` (video_id) → `chess_video` (video_id) | Parent 1 : child 0..many | Restrict |
 | `chs_vop_opening_fk` | `chess_video_opening` (opening_id) → `chess_opening` (opening_id) | Parent 1 : child 0..many | Restrict |
+| `chs_vcn_video_fk` | `chess_video_concept` (video_id) → `chess_video` (video_id) | Parent 1 : child 0..many | Restrict |
+| `chs_vcn_concept_fk` | `chess_video_concept` (concept_id) → `chess_concept` (concept_id) | Parent 1 : child 0..many | Restrict |
 | `chs_vgb_video_fk` | `chess_video_gambit` (video_id) → `chess_video` (video_id) | Parent 1 : child 0..many | Restrict |
 | `chs_vgb_gambit_fk` | `chess_video_gambit` (gambit_id) → `chess_gambit` (gambit_id) | Parent 1 : child 0..many | Restrict |
 | `chs_vvr_video_fk` | `chess_video_variation` (video_id) → `chess_video` (video_id) | Parent 1 : child 0..many | Restrict |
@@ -388,6 +410,8 @@ The two composite variation parent keys enforce that an alternative line has a p
 | `chs_var_pk_ix` | `chess_variation` | `variation_id` | Primary key / foreign key / lookup |
 | `chs_vid_pk_ix` | `chess_video` | `video_id` | Primary key / foreign key / lookup |
 | `chs_vop_pk_ix` | `chess_video_opening` | `video_id, opening_id` | Primary key / foreign key / lookup |
+| `chs_vcn_pk_ix` | `chess_video_concept` | `video_id, concept_id` | Primary key / foreign key / lookup |
+| `chs_vcn_concept_ix` | `chess_video_concept` | `concept_id` | Foreign key / reverse lookup |
 | `chs_vgb_pk_ix` | `chess_video_gambit` | `video_id, gambit_id` | Primary key / foreign key / lookup |
 | `chs_vvr_pk_ix` | `chess_video_variation` | `video_id, variation_id` | Primary key / foreign key / lookup |
 | `chs_gam_pk_ix` | `chess_game` | `game_id` | Primary key / foreign key / lookup |
@@ -490,6 +514,10 @@ erDiagram
         number video_id
         number opening_id
     }
+    CHESS_VIDEO_CONCEPT {
+        number video_id
+        number concept_id
+    }
     CHESS_VIDEO_GAMBIT {
         number video_id
         number gambit_id
@@ -569,6 +597,8 @@ erDiagram
     CHESS_GAMBIT ||--o{ CHESS_VARIATION : "chs_var_gambit_fk"
     CHESS_VIDEO ||--o{ CHESS_VIDEO_OPENING : "chs_vop_video_fk"
     CHESS_OPENING ||--o{ CHESS_VIDEO_OPENING : "chs_vop_opening_fk"
+    CHESS_VIDEO ||--o{ CHESS_VIDEO_CONCEPT : "chs_vcn_video_fk"
+    CHESS_CONCEPT ||--o{ CHESS_VIDEO_CONCEPT : "chs_vcn_concept_fk"
     CHESS_VIDEO ||--o{ CHESS_VIDEO_GAMBIT : "chs_vgb_video_fk"
     CHESS_GAMBIT ||--o{ CHESS_VIDEO_GAMBIT : "chs_vgb_gambit_fk"
     CHESS_VIDEO ||--o{ CHESS_VIDEO_VARIATION : "chs_vvr_video_fk"

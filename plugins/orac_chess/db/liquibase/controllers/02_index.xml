@@ -51,4 +51,6 @@
   <include file="../../schema/index/chs_vop_pk_ix.sql" relativeToChangelogFile="true"/>
   <include file="../../schema/index/chs_vvr_pk_ix.sql" relativeToChangelogFile="true"/>
   <include file="../../schema/index/chs_vvr_variation_ix.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/index/chs_vcn_pk_ix.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/index/chs_vcn_concept_ix.sql" relativeToChangelogFile="true"/>
 </databaseChangeLog>

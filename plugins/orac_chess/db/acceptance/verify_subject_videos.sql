@@ -38,13 +38,15 @@ begin
     raise_application_error(-20998,'This harness requires the approved DEV target and principal.');
   end if;
   savepoint subject_video_caller;
-  for i in 1..2 loop
+  for i in 1..3 loop
     l_id := null;
-    l_kind := case i when 1 then 'OPENING' else 'GAMBIT' end;
+    l_kind := case i when 1 then 'OPENING' when 2 then 'GAMBIT' else 'CONCEPT' end;
     if i=1 then
       orac_chess.chess_admin_api.save_opening(l_id,null,l_prefix||i,'OPENING',null,null,l_subject_version);
-    else
+    elsif i=2 then
       orac_chess.chess_admin_api.save_gambit(l_id,null,l_prefix||i,null,l_subject_version);
+    else
+      orac_chess.chess_admin_api.save_concept(l_id,null,l_prefix||i,l_prefix||i,'OTHER',null,l_subject_version);
     end if;
     create_linked(l_kind,l_id,l_subject_version,l_prefix||i);
     l_video := l_failed_video;
@@ -53,8 +55,10 @@ begin
     check_true(l_subject_version=2 and l_video_version=2,'Creation increments subject once and video once for its link');
     if i=1 then
       select count(*) into l_count from orac_chess.chess_video_opening_v where opening_id=l_id and video_id=l_video;
-    else
+    elsif i=2 then
       select count(*) into l_count from orac_chess.chess_video_gambit_v where gambit_id=l_id and video_id=l_video;
+    else
+      select count(*) into l_count from orac_chess.chess_video_concept_v where concept_id=l_id and video_id=l_video;
     end if;
     check_true(l_count=1,'Created video and subject link agree');
     -- Failures after save_video must remove the inserted video and preserve caller fixtures.
@@ -100,11 +104,78 @@ begin
     orac_chess.chess_admin_api.save_video(l_video,l_new_video,'Other',l_prefix||i,'https://example.com/'||l_prefix||i,'Changed title',null,null,65,date '2026-11-08',l_video_version);
     if i=1 then
       select row_version into l_actual from orac_chess.chess_opening_v where opening_id=l_id;
-    else
+    elsif i=2 then
       select row_version into l_actual from orac_chess.chess_gambit_v where gambit_id=l_id;
+    else
+      select row_version into l_actual from orac_chess.chess_concept_v where concept_id=l_id;
     end if;
     check_true(l_actual=l_new_subject and l_video_version=5,'Metadata edits leave subject version unchanged');
   end loop;
+  -- A full 2-by-2 graph proves both relationship directions are many-to-many.
+  declare
+    type t_numbers is table of number index by pls_integer;
+    l_concepts t_numbers;
+    l_concept_versions t_numbers;
+    l_videos t_numbers;
+    l_video_versions t_numbers;
+  begin
+    for i in 1..2 loop
+      l_id := null;
+      orac_chess.chess_admin_api.save_concept(l_id,null,l_prefix||'_matrix_'||i,
+        l_prefix||'_matrix_'||i,'OTHER',null,l_subject_version);
+      l_concepts(i) := l_id;
+      l_concept_versions(i) := l_subject_version;
+      l_id := null;
+      orac_chess.chess_admin_api.save_video(l_id,null,'Other',l_prefix||'_matrix_'||i,
+        'https://example.com/matrix/'||i,l_prefix||'_matrix_'||i,null,null,null,null,l_video_version);
+      l_videos(i) := l_id;
+      l_video_versions(i) := l_video_version;
+    end loop;
+    for c in 1..2 loop
+      for v in 1..2 loop
+        orac_chess.chess_admin_api.set_subject_video_link('CONCEPT',l_concepts(c),
+          l_concept_versions(c),l_videos(v),l_video_versions(v),true,l_new_subject,l_new_video);
+        l_concept_versions(c) := l_new_subject;
+        l_video_versions(v) := l_new_video;
+      end loop;
+    end loop;
+    select count(*) into l_count from orac_chess.chess_video_concept_v
+      where concept_id in (l_concepts(1),l_concepts(2)) and video_id in (l_videos(1),l_videos(2));
+    check_true(l_count=4,'Multiple concepts per video and multiple videos per concept');
+    check_true(l_concept_versions(1)=3 and l_concept_versions(2)=3
+      and l_video_versions(1)=3 and l_video_versions(2)=3,'Each graph link increments both endpoints once');
+    begin
+      orac_chess.chess_admin_api.delete_concept(l_concepts(1),l_concept_versions(1));
+      raise_application_error(-20999,'Referenced concept deletion accepted');
+    exception when others then expect_error(sqlcode,-20010); end;
+    begin
+      orac_chess.chess_admin_api.delete_video(l_videos(1),l_video_versions(1));
+      raise_application_error(-20999,'Referenced video deletion accepted');
+    exception when others then expect_error(sqlcode,-20010); end;
+    begin
+      orac_chess.chess_admin_api.set_subject_video_link('CONCEPT',l_concepts(1),
+        l_concept_versions(1),l_videos(1),l_video_versions(1),null,l_new_subject,l_new_video);
+      raise_application_error(-20999,'Null link operation accepted');
+    exception when others then expect_error(sqlcode,-20011); end;
+    begin
+      orac_chess.chess_admin_api.link_video_concept(l_videos(1),l_concepts(1),
+        l_video_versions(1)-1,false,l_new_video);
+      raise_application_error(-20999,'Stale reciprocal video version accepted');
+    exception when others then expect_error(sqlcode,-20001); end;
+    -- The reciprocal Video-page API removes only the chosen pair.
+    orac_chess.chess_admin_api.link_video_concept(l_videos(1),l_concepts(1),
+      l_video_versions(1),false,l_new_video);
+    select row_version into l_actual from orac_chess.chess_concept_v where concept_id=l_concepts(1);
+    check_true(l_actual=4 and l_new_video=4,'Reciprocal unlink updates both endpoint versions');
+    select count(*) into l_count from orac_chess.chess_video_concept_v
+      where concept_id in (l_concepts(1),l_concepts(2)) and video_id in (l_videos(1),l_videos(2));
+    check_true(l_count=3,'Unlink preserves all other concept and video associations');
+    -- Failed deletions and link edits must preserve every unrelated row and version.
+    select count(*) into l_count from orac_chess.chess_video_concept_v
+      where concept_id=l_concepts(2);
+    select row_version into l_actual from orac_chess.chess_concept_v where concept_id=l_concepts(2);
+    check_true(l_count=2 and l_actual=3,'Failed mutations preserve other links and versions');
+  end;
   -- A commit inside any API invalidates this caller savepoint and fails acceptance.
   rollback to subject_video_caller;
   select count(*) into l_count from orac_chess.chess_video_v where external_video_id like l_prefix||'%';

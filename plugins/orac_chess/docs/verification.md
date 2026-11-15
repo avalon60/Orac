@@ -1692,3 +1692,115 @@ receipt-aware DEV import succeeded; a fresh host SQLcl export confirmed selector
 order and that only the viewer region sequence changed on page 31. Records are
 under `/tmp/chess-variation-viewer-first-20261115`. Authenticated rendered checks
 remain subject to the previously observed browser login requirement.
+
+### Concept video relationship — 15-Nov-2026 source verification
+
+The additive `CHESS_VIDEO_CONCEPT` relationship has a composite primary key,
+restrictive foreign keys to both endpoints, an index for reverse Concept lookup,
+comments, relationship annotations and an explicit two-column administration
+view. Only `ORAC_APX_PUB` receives SELECT on that view; no table, private TAPI or
+model-facing query grants were added. The abbreviation register reserves
+`chs_vcn`. Both baseline and later ECO package definitions expose
+`link_video_concept` and accept `CONCEPT` through the existing atomic subject
+video operations, preserving shared control locking and caller-owned transactions.
+
+Controller reachability follows the manifest's managed plugin runner to
+`db/liquibase/pluginController.xml`, then typed controllers `01`, `02`, `03`,
+`06`, `07`, `08_admin_metadata`, `09_admin_views`, `10_admin_api` and final ECO
+replacement `14_eco_relationships`; shared compilation follows through `11`.
+Rollback drops relationship grants, projections, metadata, constraints, indexes
+and the association in reverse dependency order. Structural rollback discards
+links and requires its own explicit approval; it is not used for recovery here.
+The API and package rollback directives retain their existing object-level
+behaviour. No seed changes or inferred associations are included.
+
+Local verification passed **113 tests and 86 subtests** across schema,
+administration, database deployment and database-session suites. The repeat
+dependency search found both active package variants, APEX administration paths,
+reference-query exclusion, controller wiring and schema documentation. Historical
+baseline checks remain intentionally historical. The narrow model-facing query
+catalogue and portable seed catalogue deliberately exclude Concepts and remain
+compatible without expanded grants or seed data.
+
+`db/acceptance/verify_subject_videos.sql` now exercises Opening, Gambit and
+Concept create/link/unlink, duplicate and missing associations, both stale
+versions, null actions, rollback after create failures, a full two-by-two
+Concept/video graph, reciprocal video-side unlink and reference-blocked deletion.
+All fixtures roll back. `verify_video_concept_structure.sql` checks the installed
+keys, reverse index, mandatory identities, restrictive deletion, grants and
+object validity using the approved DEV admin connection.
+
+The existing DEV history does not contain the pending portable seed changesets.
+A full bundled reinstall would execute unrelated seeds. The scoped deployment
+archive under `/tmp/chess-concept-deploy-20261115/` retains canonical changelog
+paths and includes only the new association, affected package variants, read
+grant and existing compile/runtime checks. Its managed SQLcl Liquibase preview
+contained **27 changesets**, with no seed includes or seed executions. The first
+update applied the association and packages, then the final invalid-object check
+identified the catalogue API body invalidated by its administration API dependency.
+The scoped archive was corrected to include the existing
+`post_install/chess_catalogue_compile.sql` compile/assert step from controller
+`18_catalogue_sync.xml`; the normal full install chain already includes it. No
+package logic change or seed replay was needed. This is a targeted upgrade, not
+evidence of a clean full installation.
+
+Fresh full-install execution in a disposable database and two-session concurrency
+acceptance remain unverified. Source checks and a deployment preview do not prove
+an authenticated rendered APEX workflow; browser verification is recorded
+separately when performed.
+
+
+#### Concept video relationship — DEV database upgrade evidence
+
+The scoped managed Liquibase upgrade completed successfully on 15-Nov-2026 at
+12:45:48 against `ORAC_CHESS` in `FREEPDB1`, after the existing catalogue compile
+step was included. The successful managed runner log is
+`/home/oracle/orac/logs/liquibase/plugins/orac_chess/ORAC_CHESS/20261115_124542/update.log`.
+The staged payload checksum is
+`4f8c07460b5c3e383854a09e10d88094500d2e418e03b1f24fb8a07b13953789`.
+All twelve new relationship structure, metadata, projection and grant changesets
+are `EXECUTED`; final baseline and ECO packages expose the new API. No invalid
+Chess objects remain.
+
+Host SQLcl through the CSV-mapped DEV provisioning alias `orac-db` verified
+`SYSTEM`, current schema `SYSTEM`, database/container `FREEPDB1`, then ran
+`verify_video_concept_structure.sql` and `verify_subject_videos.sql`. Both reported
+success (`CHESS_VIDEO_CONCEPT_STRUCTURE_PASSED` and
+`CHESS_SUBJECT_VIDEO_ACCEPTANCE_PASSED`). The latter exercises the public API;
+its fixtures were rolled back. The new association and Concepts table remain
+empty, with no inferred or seeded links.
+
+Before and after upgrade/acceptance, Videos remained 48 rows with version sum 58;
+Openings 128 with sum 1,669; Gambits 612 with sum 2,454; Variations 4,558 with sum
+4,558. Existing video links remained two Opening links, three Gambit links and
+zero Variation links. Seed history remained ten changesets with latest execution
+13-Nov-2026 21:42:36.643110. These checks demonstrate a populated DEV upgrade
+without seed replay or existing endpoint/link mutations. A full fresh-install
+execution and two-session concurrency acceptance remain unverified.
+
+#### Concept videos — DEV APEX import evidence
+
+On 15-Nov-2026, the authorised scoped APEX update was imported through the
+host's receipt-aware installer into application `10030`, workspace `ORAC`,
+parsing schema `ORAC_APX_PUB`, in DEV `FREEPDB1`. Preparation started from a
+fresh installed export and preserved its existing components, adding fourteen
+Concept video components, the Concept page JavaScript and tab memberships,
+and the bounded signed navigation changes needed for reciprocal Concept links.
+The preparation helper proved that reversing those scoped changes exactly
+restored the fresh pre-import export. No database deployment was performed by
+the APEX importer.
+
+A fresh post-import export was compared with the prepared application source.
+All **635 component definitions**, including all **14 new feature components**,
+matched after normalising SQL string wrapping, parameter order, exporter-added
+internal IDs and the explicit hidden-column default. The only managed value
+excluded from equality was `ORAC_INSTALL_RECEIPT` and its version, which the
+host importer deliberately reattests. The export retains the native Concept
+selector with Videos first, no remembered selection and no Show All option,
+plus reciprocal Concept association controls in the Video drawer.
+
+Local evidence is retained under `/tmp/chess-concept-apex-20261115/`: fresh
+`before/f10030.sql` and `after/f10030.sql`, `prepared-original-ids.sql`,
+`import.log`, the scoped importer and `verify_export.py`. No authenticated
+browser rendering or interactive Concept video workflow was exercised during
+this deployment; visual layout and browser interaction remain unverified.

@@ -71,6 +71,7 @@ orac_chess,chess_variation,chs_var
 orac_chess,chess_video,chs_vid
 orac_chess,chess_video_opening,chs_vop
 orac_chess,chess_video_gambit,chs_vgb
+orac_chess,chess_video_concept,chs_vcn
 orac_chess,chess_video_variation,chs_vvr
 orac_chess,chess_game,chs_gam
 orac_chess,chess_concept,chs_con

@@ -18,4 +18,5 @@
   <include file="../../schema/annotation/chess_commentary.sql" relativeToChangelogFile="true"/>
   <include file="../../schema/annotation/chess_image.sql" relativeToChangelogFile="true"/>
   <include file="../../schema/annotation/chess_admin_control.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/annotation/chess_video_concept.sql" relativeToChangelogFile="true"/>
 </databaseChangeLog>

@@ -2304,8 +2304,8 @@ wwv_flow_imp_page.create_page(
 '  });',
 '};')) || chr(10) || wwv_flow_string.join(wwv_flow_t_varchar2(
 'apex.jQuery("body").on("apexafterclosedialog.chessVideoNavigation", function(event,data) {',
-'  if (data && (data.targetPage === 11 || data.targetPage === 21 || data.targetPage === 31) && /^\d+$/.test(String(data.targetId))) {',
-'    apex.server.process("VIDEO_SUBJECT_URL", {x01:data.targetPage,x02:data.targetId}, {dataType:"json",success:function(result) {if (data.targetPage === 31) {apex.navigation.dialog(result.url,{title:"Variation",modal:true});} else {apex.navigation.redirect(result.url);}}});',
+'  if (data && (data.targetPage === 11 || data.targetPage === 21 || data.targetPage === 31 || data.targetPage === 51) && /^\d+$/.test(String(data.targetId))) {',
+'    apex.server.process("VIDEO_SUBJECT_URL", {x01:data.targetPage,x02:data.targetId}, {dataType:"json",success:function(result) {if (data.targetPage === 31 || data.targetPage === 51) {apex.navigation.dialog(result.url,{title:"Variation",modal:true});} else {apex.navigation.redirect(result.url);}}});',
 '  }',
 '});'))
 ,p_step_title=>'Opening'
@@ -3122,9 +3122,9 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_name=>'VIDEO_SUBJECT_URL'
 ,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
 'begin',
-'  if apex_application.g_x01 is null or apex_application.g_x02 is null or apex_application.g_x01 not in (''11'',''21'',''31'') or not regexp_like(apex_application.g_x02,''^[0-9]+$'') then raise_application_error(-20014,''Invalid subject.''); end if;',
+'  if apex_application.g_x01 is null or apex_application.g_x02 is null or apex_application.g_x01 not in (''11'',''21'',''31'',''51'') or not regexp_like(apex_application.g_x02,''^[0-9]+$'') then raise_application_error(-20014,''Invalid subject.''); end if;',
 '  apex_json.open_object;',
-'  apex_json.write(''url'',apex_page.get_url(p_page=>apex_application.g_x01,p_clear_cache=>apex_application.g_x01,p_items=>''P''||apex_application.g_x01||case when apex_application.g_x01=''11'' then ''_OPENING_ID'' when apex_application.g_x01=''21'' then ''_GAMBIT_ID'' else ''_VARIATION_ID'' end,p_values=>apex_application.g_x02,p_plain_url=>true));',
+'  apex_json.write(''url'',apex_page.get_url(p_page=>apex_application.g_x01,p_clear_cache=>apex_application.g_x01,p_items=>''P''||apex_application.g_x01||case when apex_application.g_x01=''11'' then ''_OPENING_ID'' when apex_application.g_x01=''21'' then ''_GAMBIT_ID'' when apex_application.g_x01=''51'' then ''_CONCEPT_ID'' else ''_VARIATION_ID'' end,p_values=>apex_application.g_x02,p_plain_url=>true));',
 '  apex_json.close_object;',
 'end;'))
 ,p_process_clob_language=>'PLSQL'
@@ -3456,8 +3456,8 @@ wwv_flow_imp_page.create_page(
 '  });',
 '};')) || chr(10) || wwv_flow_string.join(wwv_flow_t_varchar2(
 'apex.jQuery("body").on("apexafterclosedialog.chessVideoNavigation", function(event,data) {',
-'  if (data && (data.targetPage === 11 || data.targetPage === 21 || data.targetPage === 31) && /^\d+$/.test(String(data.targetId))) {',
-'    apex.server.process("VIDEO_SUBJECT_URL", {x01:data.targetPage,x02:data.targetId}, {dataType:"json",success:function(result) {if (data.targetPage === 31) {apex.navigation.dialog(result.url,{title:"Variation",modal:true});} else {apex.navigation.redirect(result.url);}}});',
+'  if (data && (data.targetPage === 11 || data.targetPage === 21 || data.targetPage === 31 || data.targetPage === 51) && /^\d+$/.test(String(data.targetId))) {',
+'    apex.server.process("VIDEO_SUBJECT_URL", {x01:data.targetPage,x02:data.targetId}, {dataType:"json",success:function(result) {if (data.targetPage === 31 || data.targetPage === 51) {apex.navigation.dialog(result.url,{title:"Variation",modal:true});} else {apex.navigation.redirect(result.url);}}});',
 '  }',
 '});'))
 ,p_step_title=>'Gambit'
@@ -4142,9 +4142,9 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_name=>'VIDEO_SUBJECT_URL'
 ,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
 'begin',
-'  if apex_application.g_x01 is null or apex_application.g_x02 is null or apex_application.g_x01 not in (''11'',''21'',''31'') or not regexp_like(apex_application.g_x02,''^[0-9]+$'') then raise_application_error(-20014,''Invalid subject.''); end if;',
+'  if apex_application.g_x01 is null or apex_application.g_x02 is null or apex_application.g_x01 not in (''11'',''21'',''31'',''51'') or not regexp_like(apex_application.g_x02,''^[0-9]+$'') then raise_application_error(-20014,''Invalid subject.''); end if;',
 '  apex_json.open_object;',
-'  apex_json.write(''url'',apex_page.get_url(p_page=>apex_application.g_x01,p_clear_cache=>apex_application.g_x01,p_items=>''P''||apex_application.g_x01||case when apex_application.g_x01=''11'' then ''_OPENING_ID'' when apex_application.g_x01=''21'' then ''_GAMBIT_ID'' else ''_VARIATION_ID'' end,p_values=>apex_application.g_x02,p_plain_url=>true));',
+'  apex_json.write(''url'',apex_page.get_url(p_page=>apex_application.g_x01,p_clear_cache=>apex_application.g_x01,p_items=>''P''||apex_application.g_x01||case when apex_application.g_x01=''11'' then ''_OPENING_ID'' when apex_application.g_x01=''21'' then ''_GAMBIT_ID'' when apex_application.g_x01=''51'' then ''_CONCEPT_ID'' else ''_VARIATION_ID'' end,p_values=>apex_application.g_x02,p_plain_url=>true));',
 '  apex_json.close_object;',
 'end;'))
 ,p_process_clob_language=>'PLSQL'
@@ -5447,8 +5447,8 @@ wwv_flow_imp_page.create_page(
 ,p_name=>'Videos'
 ,p_javascript_code_onload=>wwv_flow_string.join(wwv_flow_t_varchar2(
 'apex.jQuery("body").on("apexafterclosedialog.chessVideoNavigation", function(event,data) {',
-'  if (data && (data.targetPage === 11 || data.targetPage === 21 || data.targetPage === 31) && /^\d+$/.test(String(data.targetId))) {',
-'    apex.server.process("VIDEO_SUBJECT_URL", {x01:data.targetPage,x02:data.targetId}, {dataType:"json",success:function(result) {if (data.targetPage === 31) {apex.navigation.dialog(result.url,{title:"Variation",modal:true});} else {apex.navigation.redirect(result.url);}}});',
+'  if (data && (data.targetPage === 11 || data.targetPage === 21 || data.targetPage === 31 || data.targetPage === 51) && /^\d+$/.test(String(data.targetId))) {',
+'    apex.server.process("VIDEO_SUBJECT_URL", {x01:data.targetPage,x02:data.targetId}, {dataType:"json",success:function(result) {if (data.targetPage === 31 || data.targetPage === 51) {apex.navigation.dialog(result.url,{title:"Variation",modal:true});} else {apex.navigation.redirect(result.url);}}});',
 '  }',
 '});',
 'apex.jQuery("body").on("apexafterclosedialog.chessVideoRefresh",function(){apex.region("videos").refresh();});'))
@@ -5613,9 +5613,9 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_name=>'VIDEO_SUBJECT_URL'
 ,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
 'begin',
-'  if apex_application.g_x01 is null or apex_application.g_x02 is null or apex_application.g_x01 not in (''11'',''21'',''31'') or not regexp_like(apex_application.g_x02,''^[0-9]+$'') then raise_application_error(-20014,''Invalid subject.''); end if;',
+'  if apex_application.g_x01 is null or apex_application.g_x02 is null or apex_application.g_x01 not in (''11'',''21'',''31'',''51'') or not regexp_like(apex_application.g_x02,''^[0-9]+$'') then raise_application_error(-20014,''Invalid subject.''); end if;',
 '  apex_json.open_object;',
-'  apex_json.write(''url'',apex_page.get_url(p_page=>apex_application.g_x01,p_clear_cache=>apex_application.g_x01,p_items=>''P''||apex_application.g_x01||case when apex_application.g_x01=''11'' then ''_OPENING_ID'' when apex_application.g_x01=''21'' then ''_GAMBIT_ID'' else ''_VARIATION_ID'' end,p_values=>apex_application.g_x02,p_plain_url=>true));',
+'  apex_json.write(''url'',apex_page.get_url(p_page=>apex_application.g_x01,p_clear_cache=>apex_application.g_x01,p_items=>''P''||apex_application.g_x01||case when apex_application.g_x01=''11'' then ''_OPENING_ID'' when apex_application.g_x01=''21'' then ''_GAMBIT_ID'' when apex_application.g_x01=''51'' then ''_CONCEPT_ID'' else ''_VARIATION_ID'' end,p_values=>apex_application.g_x02,p_plain_url=>true));',
 '  apex_json.close_object;',
 'end;'))
 ,p_process_clob_language=>'PLSQL'
@@ -6404,6 +6404,140 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_when=>'SAVE,DELETE'
 ,p_process_when_type=>'REQUEST_IN_CONDITION'
 );
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(99600000000004100)
+,p_plug_name=>'Video Concept'
+,p_region_template_options=>'#DEFAULT#'
+,p_plug_template=>4072358936313175081
+,p_plug_display_sequence=>54
+,p_query_type=>'SQL'
+,p_plug_source=>'select m.concept_id, s.name from orac_chess.chess_video_concept_v m join orac_chess.chess_concept_v s on s.concept_id=m.concept_id where m.video_id=:P41_VIDEO_ID'
+,p_plug_source_type=>'NATIVE_IR'
+);
+wwv_flow_imp_page.create_worksheet(
+ p_id=>wwv_flow_imp.id(99600000000004101)
+,p_name=>'Video Concept'
+,p_base_pk1=>'CONCEPT_ID'
+,p_pagination_type=>'ROWS_X_TO_Y'
+,p_pagination_display_pos=>'BOTTOM_RIGHT'
+,p_report_list_mode=>'TABS'
+,p_lazy_loading=>false
+,p_show_detail_link=>'N'
+,p_enable_mail_download=>'Y'
+,p_owner=>'ORAC_ADMIN'
+
+);
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(99600000000004102)
+,p_db_column_name=>'NAME'
+,p_display_order=>1
+,p_column_identifier=>'A'
+,p_column_label=>'Concept'
+,p_column_link=>'javascript:apex.navigation.dialog.close(true,{targetPage:51,targetId:#CONCEPT_ID#});'
+,p_column_linktext=>'#NAME#'
+,p_column_type=>'STRING'
+,p_use_as_row_header=>'N'
+);
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(99600000000004109)
+,p_db_column_name=>'CONCEPT_ID'
+,p_display_order=>2
+,p_column_identifier=>'B'
+,p_column_label=>'Concept Id'
+,p_column_type=>'NUMBER'
+,p_display_text_as=>'HIDDEN_ESCAPE_SC'
+);
+wwv_flow_imp_page.create_worksheet_rpt(
+ p_id=>wwv_flow_imp.id(99600000000004103)
+,p_application_user=>'APXWS_DEFAULT'
+,p_report_seq=>10
+,p_report_alias=>'99600000000004103'
+,p_status=>'PUBLIC'
+,p_is_default=>'Y'
+,p_report_columns=>'NAME'
+);
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(99600000000004105)
+,p_button_sequence=>2
+,p_button_plug_id=>wwv_flow_imp.id(99600000000004100)
+,p_button_name=>'LINK_4'
+,p_button_action=>'SUBMIT'
+,p_button_template_options=>'#DEFAULT#'
+,p_button_template_id=>4072362960822175091
+,p_button_image_alt=>'Link'
+,p_button_position=>'CHANGE'
+);
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(99600000000004107)
+,p_button_sequence=>3
+,p_button_plug_id=>wwv_flow_imp.id(99600000000004100)
+,p_button_name=>'UNLINK_4'
+,p_button_action=>'SUBMIT'
+,p_button_template_options=>'#DEFAULT#'
+,p_button_template_id=>4072362960822175091
+,p_button_image_alt=>'Unlink'
+,p_button_position=>'CHANGE'
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(99600000000004104)
+,p_name=>'P41_LINK_CONCEPT_ID'
+,p_item_sequence=>1
+,p_item_plug_id=>wwv_flow_imp.id(99600000000004100)
+,p_prompt=>'Link Concept Id'
+,p_display_as=>'NATIVE_SELECT_LIST'
+,p_lov=>'select name d,concept_id r from orac_chess.chess_concept_v order by name'
+,p_lov_display_null=>'YES'
+,p_lov_null_text=>'- None -'
+,p_field_template=>1609121967514267634
+,p_item_template_options=>'#DEFAULT#'
+,p_lov_display_extra=>'NO'
+);
+wwv_flow_imp_page.create_page_process(
+ p_id=>wwv_flow_imp.id(99600000000004106)
+,p_process_sequence=>20
+,p_process_point=>'AFTER_SUBMIT'
+,p_process_type=>'NATIVE_PLSQL'
+,p_process_name=>'LINK_4'
+,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'declare',
+'  l_version number;',
+'begin',
+'  if :P41_ORIGIN_TYPE=''CONCEPT'' and :P41_ORIGIN_ID=:P41_LINK_CONCEPT_ID then',
+'    orac_chess.chess_admin_api.set_subject_video_link(:P41_ORIGIN_TYPE,:P41_ORIGIN_ID,coalesce(:P41_ORIGIN_NEW_VERSION,:P41_ORIGIN_EXPECTED),:P41_VIDEO_ID,:P41_ROW_VERSION,true,:P41_ORIGIN_NEW_VERSION,l_version);',
+'  else',
+'    orac_chess.chess_admin_api.link_video_concept(:P41_VIDEO_ID,:P41_LINK_CONCEPT_ID,:P41_ROW_VERSION,true,l_version);',
+'  end if;',
+'  :P41_ROW_VERSION:=l_version;',
+'end;'))
+,p_process_clob_language=>'PLSQL'
+,p_error_display_location=>'INLINE_IN_NOTIFICATION'
+,p_process_when=>'LINK_4'
+,p_process_when_type=>'REQUEST_IN_CONDITION'
+
+);
+wwv_flow_imp_page.create_page_process(
+ p_id=>wwv_flow_imp.id(99600000000004108)
+,p_process_sequence=>20
+,p_process_point=>'AFTER_SUBMIT'
+,p_process_type=>'NATIVE_PLSQL'
+,p_process_name=>'UNLINK_4'
+,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'declare',
+'  l_version number;',
+'begin',
+'  if :P41_ORIGIN_TYPE=''CONCEPT'' and :P41_ORIGIN_ID=:P41_LINK_CONCEPT_ID then',
+'    orac_chess.chess_admin_api.set_subject_video_link(:P41_ORIGIN_TYPE,:P41_ORIGIN_ID,coalesce(:P41_ORIGIN_NEW_VERSION,:P41_ORIGIN_EXPECTED),:P41_VIDEO_ID,:P41_ROW_VERSION,false,:P41_ORIGIN_NEW_VERSION,l_version);',
+'  else',
+'    orac_chess.chess_admin_api.link_video_concept(:P41_VIDEO_ID,:P41_LINK_CONCEPT_ID,:P41_ROW_VERSION,false,l_version);',
+'  end if;',
+'  :P41_ROW_VERSION:=l_version;',
+'end;'))
+,p_process_clob_language=>'PLSQL'
+,p_error_display_location=>'INLINE_IN_NOTIFICATION'
+,p_process_when=>'UNLINK_4'
+,p_process_when_type=>'REQUEST_IN_CONDITION'
+
+);
 end;
 /
 prompt --application/pages/page_00050
@@ -6516,11 +6650,61 @@ begin
 wwv_flow_imp_page.create_page(
  p_id=>51
 ,p_name=>'Concept'
+,p_javascript_code_onload=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'// Author: Clive Bostock',
+'// Date: 08-Nov-2026',
+'// Purpose: Preserve observed subject state during video dialog and link operations.',
+'// Usage: Opening/Gambit page related-video actions.',
+'window.chessVideoToken = Array.from(crypto.getRandomValues(new Uint8Array(16)), function(value) { return value.toString(16).padStart(2,"0"); }).join("").replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");',
+'window.chessVideoPending = false;',
+'apex.jQuery(apex.gPageContext$).on("apexbeforepagesubmit.chessVideo", function() {',
+'  if (window.chessVideoPending) { apex.message.alert("Wait for the video action to finish before saving."); return false; }',
+'});',
+'window.chessVideoAction = function(action, video, videoVersion) {',
+'  if (window.chessVideoPending) { apex.message.alert("Wait for the current video action to finish."); return; }',
+'  var id = apex.item("P51_CONCEPT_ID").getValue(), expected = apex.item("P51_ROW_VERSION").getValue(), token = window.chessVideoToken;',
+'  function apply(data) {',
+'    if (String(data.subjectId) === String(apex.item("P51_CONCEPT_ID").getValue()) && String(data.expected) === String(apex.item("P51_ROW_VERSION").getValue()) && data.token === window.chessVideoToken) {',
+'      if (data.version) { apex.item("P51_ROW_VERSION").setValue(data.version); }',
+'      apex.region("related_videos").refresh();',
+'    }',
+'  }',
+'  if (!id) { apex.message.alert("Save this concept before adding videos."); return; }',
+'  if (action === "UNLINK") { apex.message.confirm("Unlink this video? The shared video will be retained.", function(ok) { if (ok) { request(); } }); } else { request(); }',
+'  function request() { window.chessVideoPending = true; apex.server.process("SUBJECT_VIDEO", {x01:action,x02:video || "",x03:videoVersion || "",x04:expected,x05:token,x06:id}, {dataType:"json",success:function(data) {',
+'    if (!data || data.error || (action === "DIALOG" ? !data.url : !/^[1-9][0-9]*$/.test(String(data.version)))) { apex.message.alert("The video action did not complete. Refresh the saved subject and try again."); return; }',
+'    if (data.url) { apex.navigation.dialog(data.url, {title:"Video",modal:true}, "t-Dialog-page--standard", apex.jQuery("#related_videos")); } else { apply(data); }',
+'  },error:function() { apex.message.alert("The video action failed. Refresh the saved subject and try again."); },complete:function() { window.chessVideoPending = false; } }); }',
+'  apex.jQuery("#related_videos").off("apexafterclosedialog.chessVideo").on("apexafterclosedialog.chessVideo", function(event, data) {',
+'    if (data && data.P41_ORIGIN_TOKEN === token && String(data.P41_ORIGIN_ID) === String(id) && String(data.P41_ORIGIN_EXPECTED) === String(expected)) {',
+'      apply({subjectId:id,expected:expected,token:token,version:data.P41_ORIGIN_NEW_VERSION});',
+'    }',
+'  });',
+'};')) || chr(10) || wwv_flow_string.join(wwv_flow_t_varchar2(
+'apex.jQuery("body").on("apexafterclosedialog.chessVideoNavigation", function(event,data) {',
+'  if (data && (data.targetPage === 11 || data.targetPage === 21 || data.targetPage === 31 || data.targetPage === 51) && /^\d+$/.test(String(data.targetId))) {',
+'    apex.server.process("VIDEO_SUBJECT_URL", {x01:data.targetPage,x02:data.targetId}, {dataType:"json",success:function(result) {if (data.targetPage === 31 || data.targetPage === 51) {apex.navigation.dialog(result.url,{title:"Variation",modal:true});} else {apex.navigation.redirect(result.url);}}});',
+'  }',
+'});'))
 ,p_step_title=>'Concept'
 ,p_autocomplete_on_off=>'OFF'
 ,p_page_template_options=>'#DEFAULT#'
 ,p_required_role=>wwv_flow_imp.id(21969436581161538)
 ,p_protection_level=>'C'
+);
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(99600000000005103)
+,p_plug_name=>'View'
+,p_region_template_options=>'#DEFAULT#:margin-bottom-md'
+,p_escape_on_http_output=>'Y'
+,p_plug_template=>4501440665235496320
+,p_plug_display_sequence=>20
+,p_plug_source_type=>'NATIVE_DISPLAY_SELECTOR'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'display_region_icons', 'N',
+  'include_show_all', 'N',
+  'rds_mode', 'STANDARD',
+  'remember_selection', 'N')).to_clob
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(27430604072875074)
@@ -6535,7 +6719,8 @@ wwv_flow_imp_page.create_page_plug(
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(27430604072875088)
-,p_plug_name=>'Concept Opening'
+,p_plug_name=>'Openings'
+,p_include_in_reg_disp_sel_yn=>'Y'
 ,p_region_template_options=>'#DEFAULT#'
 ,p_plug_template=>4072358936313175081
 ,p_plug_display_sequence=>51
@@ -6579,7 +6764,8 @@ wwv_flow_imp_page.create_worksheet_rpt(
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(27430604072875097)
-,p_plug_name=>'Concept Gambit'
+,p_plug_name=>'Gambits'
+,p_include_in_reg_disp_sel_yn=>'Y'
 ,p_region_template_options=>'#DEFAULT#'
 ,p_plug_template=>4072358936313175081
 ,p_plug_display_sequence=>52
@@ -6623,7 +6809,8 @@ wwv_flow_imp_page.create_worksheet_rpt(
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(27430604072875106)
-,p_plug_name=>'Concept Variation'
+,p_plug_name=>'Variations'
+,p_include_in_reg_disp_sel_yn=>'Y'
 ,p_region_template_options=>'#DEFAULT#'
 ,p_plug_template=>4072358936313175081
 ,p_plug_display_sequence=>53
@@ -7025,6 +7212,84 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_internal_uid=>50000000000100180
+);
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(99600000000005100)
+,p_plug_name=>'Videos'
+,p_region_name=>'related_videos'
+,p_ajax_items_to_submit=>'P51_CONCEPT_ID'
+,p_plug_template=>4072358936313175081
+,p_plug_display_sequence=>30
+,p_include_in_reg_disp_sel_yn=>'Y'
+,p_function_body_language=>'PLSQL'
+,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'declare',
+'  l_html clob := ''<div class="t-Region-body">'';',
+'  l_duration varchar2(40);',
+'begin',
+'  if :P51_CONCEPT_ID is null then return ''<p>Save this concept before adding videos.</p>''; end if;',
+'  l_html := l_html || ''<p><button type="button" class="t-Button" onclick="chessVideoAction(''''DIALOG'''')">Create video</button></p><ul class="t-LinksList">'';',
+'  for r in (select v.* from orac_chess.chess_video_v v join orac_chess.chess_video_concept_v m on m.video_id=v.video_id where m.concept_id=:P51_CONCEPT_ID order by v.title) loop',
+'    l_duration := case when r.duration_seconds is null then null when r.duration_seconds < 3600 then to_char(trunc(r.duration_seconds/60),''FM00'') || '':'' || to_char(mod(r.duration_seconds,60),''FM00'') else to_char(trunc(r.duration_seconds/3600),''FM9999999990'') || '':'' || to_char(trunc(mod(r.duration_seconds,3600)/60),''FM00'') || '':'' || to_char(mod(r.duration_seconds,60),''FM00'') end;',
+'    l_html := l_html || ''<li><strong>'' || apex_escape.html(r.title) || ''</strong> - '' || apex_escape.html(r.creator) || '' '' || apex_escape.html(l_duration);',
+'    if regexp_like(r.video_url,''^https?://'',''i'') then l_html := l_html || '' <a target="_blank" rel="noopener noreferrer" href="'' || apex_escape.html_attribute(r.video_url) || ''">Watch</a>''; end if;',
+'    l_html := l_html || '' <button type="button" class="t-Button t-Button--small" onclick="chessVideoAction(''''DIALOG'''','' || r.video_id || '')">Edit video</button> <button type="button" class="t-Button t-Button--small" onclick="chessVideoAction(''''UNLINK'''','' || r.video_id || '','' || r.row_version || '')">Unlink</button></li>'';',
+'  end loop;',
+'  l_html := l_html || ''</ul><details><summary>Link existing video</summary><label for="video_search">Search videos</label><input id="video_search" type="search" oninput="apex.region(''''related_videos'''').element.find(''''.chess-video-choice'''').each(function(){this.hidden=!this.textContent.toLowerCase().includes(document.getElementById(''''video_search'''').value.toLowerCase());})"><ul>'';',
+'  for r in (select v.video_id,v.title,v.creator,v.platform,v.row_version from orac_chess.chess_video_v v where not exists (select 1 from orac_chess.chess_video_concept_v m where m.video_id=v.video_id and m.concept_id=:P51_CONCEPT_ID) order by v.title) loop',
+'    l_html := l_html || ''<li class="chess-video-choice">'' || apex_escape.html(r.title) || '' - '' || apex_escape.html(r.creator) || '' - '' || apex_escape.html(r.platform) || '' <button type="button" class="t-Button t-Button--small" onclick="chessVideoAction(''''LINK'''','' || r.video_id || '','' || r.row_version || '')">Link</button></li>'';',
+'  end loop;',
+'  return l_html || ''</ul></details></div>'';',
+'end;'))
+,p_plug_source_type=>'NATIVE_DYNAMIC_CONTENT'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('expand_shortcuts','N','output_as','HTML','show_line_breaks','Y')).to_clob
+);
+wwv_flow_imp_page.create_page_process(
+ p_id=>wwv_flow_imp.id(99600000000005101)
+,p_process_sequence=>40
+,p_process_point=>'ON_DEMAND'
+,p_process_type=>'NATIVE_PLSQL'
+,p_process_name=>'SUBJECT_VIDEO'
+,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'declare',
+'  l_subject_version number;',
+'  l_video_version number;',
+'  l_url varchar2(32767);',
+'begin',
+'  if apex_application.g_x06 is null or apex_application.g_x04 is null or not regexp_like(apex_application.g_x06,''^[0-9]+$'') or not regexp_like(apex_application.g_x04,''^[0-9]+$'') then raise_application_error(-20014,''Invalid subject identity or version.''); end if;',
+'  if :P51_CONCEPT_ID is null or to_number(apex_application.g_x06) != :P51_CONCEPT_ID then raise_application_error(-20001,''The active subject changed. Reload before linking videos.''); end if;',
+'  if apex_application.g_x02 is not null and not regexp_like(apex_application.g_x02,''^[0-9]+$'') then raise_application_error(-20014,''Invalid video identity.''); end if;',
+'  if apex_application.g_x05 is null or not regexp_like(apex_application.g_x05,''^[0-9a-f-]{36}$'',''i'') then raise_application_error(-20014,''Invalid video origin.''); end if;',
+'  if apex_application.g_x01 = ''DIALOG'' then',
+'    l_url := apex_page.get_url(p_page=>41,p_clear_cache=>''41'',p_items=>''P41_VIDEO_ID,P41_ORIGIN_TYPE,P41_ORIGIN_ID,P41_ORIGIN_EXPECTED,P41_ORIGIN_TOKEN'',p_values=>apex_application.g_x02||'',CONCEPT,''||:P51_CONCEPT_ID||'',''||to_number(apex_application.g_x04)||'',''||apex_application.g_x05,p_plain_url=>true);',
+'  elsif apex_application.g_x01 in (''LINK'',''UNLINK'') then',
+'    orac_chess.chess_admin_api.set_subject_video_link(''CONCEPT'',:P51_CONCEPT_ID,to_number(apex_application.g_x04),to_number(apex_application.g_x02),to_number(apex_application.g_x03),apex_application.g_x01=''LINK'',l_subject_version,l_video_version);',
+'  else raise_application_error(-20014,''Invalid video action.''); end if;',
+'  apex_json.open_object;',
+'  apex_json.write(''url'',l_url);',
+'  apex_json.write(''subjectId'',:P51_CONCEPT_ID);',
+'  apex_json.write(''expected'',apex_application.g_x04);',
+'  apex_json.write(''token'',apex_application.g_x05);',
+'  apex_json.write(''version'',l_subject_version);',
+'  apex_json.close_object;',
+'end;'))
+,p_process_clob_language=>'PLSQL'
+,p_error_display_location=>'INLINE_IN_NOTIFICATION'
+);
+wwv_flow_imp_page.create_page_process(
+ p_id=>wwv_flow_imp.id(99600000000005102)
+,p_process_sequence=>40
+,p_process_point=>'ON_DEMAND'
+,p_process_type=>'NATIVE_PLSQL'
+,p_process_name=>'VIDEO_SUBJECT_URL'
+,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'begin',
+'  if apex_application.g_x01 is null or apex_application.g_x02 is null or apex_application.g_x01 not in (''11'',''21'',''31'',''51'') or not regexp_like(apex_application.g_x02,''^[0-9]+$'') then raise_application_error(-20014,''Invalid subject.''); end if;',
+'  apex_json.open_object;',
+'  apex_json.write(''url'',apex_page.get_url(p_page=>apex_application.g_x01,p_clear_cache=>apex_application.g_x01,p_items=>''P''||apex_application.g_x01||case when apex_application.g_x01=''11'' then ''_OPENING_ID'' when apex_application.g_x01=''21'' then ''_GAMBIT_ID'' when apex_application.g_x01=''51'' then ''_CONCEPT_ID'' else ''_VARIATION_ID'' end,p_values=>apex_application.g_x02,p_plain_url=>true));',
+'  apex_json.close_object;',
+'end;'))
+,p_process_clob_language=>'PLSQL'
 );
 end;
 /

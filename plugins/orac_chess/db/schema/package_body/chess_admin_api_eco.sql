@@ -79,6 +79,10 @@ create or replace package body orac_chess.chess_admin_api as
   begin
     chess_admin_tapi.link_video_gambit(p_video_id,p_gambit_id,p_expected_version,p_link,p_new_version);
   end;
+  procedure link_video_concept(p_video_id number, p_concept_id number, p_expected_version number, p_link boolean, p_new_version out number) is
+  begin
+    chess_admin_tapi.link_video_concept(p_video_id,p_concept_id,p_expected_version,p_link,p_new_version);
+  end;
   procedure link_video_variation(p_video_id number, p_variation_id number, p_expected_version number, p_link boolean, p_new_version out number) is
   begin
     chess_admin_tapi.link_video_variation(p_video_id,p_variation_id,p_expected_version,p_link,p_new_version);

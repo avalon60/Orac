@@ -77,10 +77,10 @@ class OracChessSchemaTests(unittest.TestCase):
                 'chess_descriptions_2026_11_10.sql', 'chess_eco_2026_11_07.sql',
                 'chess_content_source_top_26_gaps_2026_11_14.sql'})}
         self.assertEqual(set(referenced), source - retired)
-        self.assertEqual(len(list((self.SCHEMA / "table").glob("*.sql"))), 26)
-        self.assertEqual(len(list((self.SCHEMA / "constraint_fk").glob("*.sql"))), 41)
-        self.assertEqual(len(list((self.SCHEMA / "constraint_pk").glob("*.sql"))), 26)
-        self.assertEqual(len(list((self.SCHEMA / "index").glob("*.sql"))), 54)
+        self.assertEqual(len(list((self.SCHEMA / "table").glob("*.sql"))), 27)
+        self.assertEqual(len(list((self.SCHEMA / "constraint_fk").glob("*.sql"))), 43)
+        self.assertEqual(len(list((self.SCHEMA / "constraint_pk").glob("*.sql"))), 27)
+        self.assertEqual(len(list((self.SCHEMA / "index").glob("*.sql"))), 56)
         change_ids: list[str] = []
         for path in source:
             content = path.read_text()
@@ -176,6 +176,7 @@ class OracChessSchemaTests(unittest.TestCase):
             "chess_opening_gambit",
             "chess_video_opening",
             "chess_video_gambit",
+            "chess_video_concept",
             "chess_video_variation",
             "chess_concept_opening",
             "chess_concept_gambit",
@@ -193,6 +194,33 @@ class OracChessSchemaTests(unittest.TestCase):
                 for p in self.SCHEMA.rglob("*.sql")
             )
         )
+
+    def test_video_concepts_are_explicit_restrictive_many_to_many_links(self) -> None:
+        """Media associations enforce identity and retain both parent records."""
+        table = (self.SCHEMA / "table/chess_video_concept.sql").read_text()
+        self.assertRegex(table, r"video_id\s+number not null")
+        self.assertRegex(table, r"concept_id\s+number not null")
+        self.assertNotIn("identity", table.lower())
+        pk = (self.SCHEMA / "constraint_pk/chs_vcn_pk.sql").read_text()
+        self.assertIn("primary key (video_id, concept_id)", pk)
+        self.assertIn("using index orac_chess.chs_vcn_pk_ix", pk)
+        for parent in ("video", "concept"):
+            fk = (self.SCHEMA / f"constraint_fk/chs_vcn_{parent}_fk.sql").read_text()
+            self.assertIn(
+                f"foreign key ({parent}_id) references orac_chess.chess_{parent} ({parent}_id)", fk
+            )
+            self.assertNotRegex(fk, r"(?i)on delete (cascade|set null)")
+        index = (self.SCHEMA / "index/chs_vcn_concept_ix.sql").read_text()
+        self.assertIn("on orac_chess.chess_video_concept (concept_id)", index)
+        view = (self.SCHEMA / "view/chess_video_concept_v.sql").read_text()
+        self.assertIn("select video_id, concept_id", view)
+        self.assertIn("from orac_chess.chess_video_concept", view)
+        # This is deliberately outside the model-facing query dataset contract.
+        manifest = json.loads(self.MANIFEST.read_text())
+        for dataset in manifest["query_datasets"]:
+            self.assertNotIn("orac_chess.chess_video_concept_v", dataset["views"])
+        register = (PROJECT_ROOT / "docs/agent-guardrails/table-abbreviations.csv").read_text()
+        self.assertIn("orac_chess,chess_video_concept,chs_vcn", register)
 
     def test_fresh_baseline_ownership_and_eco_contract(self) -> None:
         """The baseline replaces over-restrictive keys and normalises opening ECO."""

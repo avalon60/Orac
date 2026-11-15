@@ -59,7 +59,10 @@ IDs/owners/type/parent/branch ply/name/line kind. Metadata version 3 includes
 reviewed opening/gambit descriptions and PGN move context through three
 separate views. Text is limited to 1,000 characters with explicit clipping
 flags; move context includes starting FEN and ownership/branch information.
-Annotation, row versions, games, media, configuration and audit remain excluded. The ECO catalogue description is an upstream name, never a canonical
+Annotation, row versions, games, media, configuration and audit remain excluded.
+The explicit `chess_video_concept` association is also outside this reviewed
+query dataset: its administration view grants no access to `ORAC_PLUGIN`.
+Adding the relationship does not permit model queries about videos or Concepts. The ECO catalogue description is an upstream name, never a canonical
 opening name. SYSTEM is an opening classification with the same explicit
 relationships. A gambit may belong to multiple openings. Opening hierarchy and
 variation hierarchy are distinct; variation ancestry retains its opening or
