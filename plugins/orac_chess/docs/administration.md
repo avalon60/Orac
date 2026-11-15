@@ -13,11 +13,17 @@ data and its relationships into the packaged seed files. The guide documents
 verification without writing. This includes newly added videos and their gambit
 links, such as videos added to Alien Gambit.
 
+The Home page bundles the supplied illustration as `#APP_FILES#orac-chess-explorer.jpg`.
+It appears beneath Welcome, centred at up to 1280 pixels wide and scales to
+narrower screens while preserving its proportions. The original image is
+maintained in `apex/static/orac-chess-explorer.jpg`; the application and read-only
+recovery exports embed the same bytes.
+
 ## Pages
 
 | Pages | Collection | Details |
 | --- | --- | --- |
-| 1 | Home | Collection navigation |
+| 1 | Home | Welcome guidance and responsive Chess Explorer illustration |
 | 10 / 11 | Openings and systems | Classification, parent, aliases, ECO and gambit links |
 | 20 / 21 | Gambits | Name, description and multiple linked openings |
 | 30 / 31 | Variations | Owner, parent, complete linear PGN and root FEN |

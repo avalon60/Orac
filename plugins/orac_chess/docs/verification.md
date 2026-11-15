@@ -1693,6 +1693,28 @@ order and that only the viewer region sequence changed on page 31. Records are
 under `/tmp/chess-variation-viewer-first-20261115`. Authenticated rendered checks
 remain subject to the previously observed browser login requirement.
 
+### Home illustration — 15-Nov-2026
+
+The canonical and read-only recovery exports add only the supplied JPEG static
+file and a borderless image region beneath Welcome on page 1. The source image
+is preserved byte-for-byte in `apex/static/orac-chess-explorer.jpg`. Source,
+embedded and freshly exported installed bytes agree (57,726 bytes; SHA256
+`606864f3b72885e97428349d73e5485c4f24b43eeb4aa7367adc95be1e856e35`).
+
+Fresh host SQLcl exports before and after import verified DEV `FREEPDB1`,
+workspace `ORAC`, application `10030` and parsing schema `ORAC_APX_PUB`. Scoped
+import preparation reversed its two additions back to the exact fresh live
+export, preserving unrelated installed components and the application name.
+The receipt-aware DEV import completed without ORA/PLS/SP2 errors and returned
+application `10030`. The post-import export contains the image and page 1 region.
+The host reports installation and readiness `success`; Orac was restarted and
+its TCP bridge verified. No grants, authentication or authorisation changed.
+
+All 28 administration tests passed, as did recovery reproducibility and
+`git diff --check`. The user will perform the rendered visual check.
+Evidence: `/tmp/chess-landing-image-20261115/`.
+
+
 ### Concept video relationship — 15-Nov-2026 source verification
 
 The additive `CHESS_VIDEO_CONCEPT` relationship has a composite primary key,
