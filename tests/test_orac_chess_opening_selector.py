@@ -53,9 +53,9 @@ def test_opening_selector_preserves_five_views_and_controls(relative: str) -> No
     assert 'orac_chess.chess_opening_gambit_v' in page
     if relative == 'orac_chess_admin.sql':
         buttons = re.findall(r'wwv_flow_imp_page\.create_page_button\((.*?)\n\);', page, re.S)
-        for name, region_id in [('SAVE', 27430604072874915),
-                                ('DELETE', 27430604072874915),
-                                ('CANCEL', 27430604072874915),
+        for name, region_id in [('SAVE', 97100000000000011),
+                                ('DELETE', 97100000000000011),
+                                ('CANCEL', 97100000000000011),
                                 ('LINK_1', 27430604072874929),
                                 ('UNLINK_1', 27430604072874929),
                                 ('LINK_3', 27430604072874947),
@@ -128,3 +128,56 @@ def test_opening_gambits_offer_descriptors_and_read_only_drawer(relative: str) -
         assert "p_prompt=>'Gambit'" in item
         assert 'Unlink removes only that association' in item
         assert 'chess_admin_api.link_opening_gambit' in opening
+
+
+@pytest.mark.parametrize('relative', ['orac_chess_admin.sql',
+                                     'recovery/orac_chess_admin_readonly.sql'])
+def test_maintenance_actions_remain_available_outside_selected_views(relative: str) -> None:
+    """Global actions stay outside selector targets and local actions stay local."""
+    source = (ROOT / 'apex' / relative).read_text()
+    for number in (11, 21, 31, 41, 51):
+        page = source.split(f'prompt --application/pages/page_{number:05d}\n', 1)[1].split(
+            'prompt --application/', 1)[0]
+        regions = re.findall(r'create_page_plug\((.*?)\n\);', page, re.S)
+        actions = next(r for r in regions if "p_plug_name=>'Actions'" in r)
+        assert "p_include_in_reg_disp_sel_yn=>'N'" in actions
+        if number in (31, 41):
+            assert "p_plug_display_point=>'REGION_POSITION_03'" in actions
+        else:
+            assert 'position:fixed' in page and 'padding-bottom:7rem' in page
+        buttons = re.findall(r'create_page_button\((.*?)\n\);', page, re.S)
+        for button in buttons:
+            name = re.search(r"p_button_name=>'([^']+)'", button)[1]
+            action_region = f'p_button_plug_id=>wwv_flow_imp.id({97100000000000000 + number})'
+            if name in ('SAVE', 'DELETE', 'CANCEL'):
+                assert action_region in button
+            else:
+                assert action_region not in button
+        if relative == 'orac_chess_admin.sql' or number != 31:
+            for name in ('SAVE', 'DELETE', 'CANCEL'):
+                assert any(f"p_button_name=>'{name}'" in b for b in buttons)
+
+
+@pytest.mark.parametrize('relative', ['orac_chess_admin.sql',
+                                     'recovery/orac_chess_admin_readonly.sql'])
+def test_video_selector_starts_with_details_and_preserves_field_contracts(relative: str) -> None:
+    """Video exposes five views with full-width content and paired metadata."""
+    source = (ROOT / 'apex' / relative).read_text()
+    page = source.split('prompt --application/pages/page_00041\n', 1)[1].split(
+        'prompt --application/', 1)[0]
+    regions = re.findall(r'create_page_plug\((.*?)\n\);', page, re.S)
+    selector = next(r for r in regions if "'NATIVE_DISPLAY_SELECTOR'" in r)
+    assert "'include_show_all', 'N'" in selector
+    assert "'remember_selection', 'N'" in selector
+    targets = [r for r in regions if "p_include_in_reg_disp_sel_yn=>'Y'" in r]
+    assert {re.search(r"p_plug_name=>'([^']+)'", r)[1] for r in targets} == {
+        'Video details', 'Openings', 'Gambits', 'Variations', 'Concepts'}
+    assert 'p_plug_display_sequence=>10' in next(r for r in targets if "p_plug_name=>'Video details'" in r)
+    items = re.findall(r'create_page_item\((.*?)\n\);', page, re.S)
+    for name, width in [('TITLE', 12), ('VIDEO_URL', 12), ('DESCRIPTION', 12),
+                        ('PLATFORM', 6), ('CREATOR', 6), ('DURATION_SECONDS', 6), ('PUBLISHED_ON', 6)]:
+        item = next(i for i in items if f"p_name=>'P41_{name}'" in i)
+        assert f'p_colspan=>{width}' in item
+    assert "p_format_mask=>'DD-Mon-YYYY'" in page
+    assert "p_named_lov=>'CHESS_CONTENT_SOURCES'" in page
+    assert 'FXDD-Mon-YYYY' in page

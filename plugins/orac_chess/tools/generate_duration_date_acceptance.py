@@ -28,6 +28,8 @@ def generate(source: Path) -> str:
     parser=plsql[plsql.index('  function parse_duration'):plsql.index('  end parse_duration;')+len('  end parse_duration;')]
     query=re.search(r",p_plug_source=>'select video_id, platform, external_video_id, video_url, title, creator, duration_seconds, (.*?) duration_display, published_on",s).group(1).replace("''", "'")
     date_parse=re.search(r"l_published_on := (.*?);",plsql).group(1).replace(':P41_PUBLISHED_ON','p_value')
+    normalise_date=re.search(r"p_process_name=>'Normalise published date'\n,p_process_sql_clob=>'(.*?)'\n",s).group(1).replace("''", "'").replace(':P41_PUBLISHED_ON','l_value')
+    date_parse=date_parse.replace('p_value', 'l_value')
     date_format=re.search(r"to_char\(published_on,''DD-Mon-YYYY'',''NLS_DATE_LANGUAGE=English''\)",s).group(0).replace("''", "'").replace('published_on','p_date')
     checks=[]
     for value,expected in [(None,'null'),('00:01','1'),('59:59','3599'),('60:00','3600'),('1:00:00','3600'),('2777777:46:39','9999999999')]:
@@ -49,7 +51,11 @@ def generate(source: Path) -> str:
       function display_duration(duration_seconds number) return varchar2 is
       begin return '''+query+'''; end;
       function parse_date(p_value varchar2) return date is
-      begin return '''+date_parse+'''; end;
+        l_value varchar2(32767) := p_value;
+      begin
+        '''+normalise_date+'''
+        return '''+date_parse+''';
+      end;
       function display_date(p_date date) return varchar2 is
       begin return '''+date_format+'''; end;
       procedure expect_duration(p_value varchar2, p_expected number) is
@@ -89,9 +95,15 @@ def generate(source: Path) -> str:
         raise_application_error(-20999, 'Duration display mismatch');
       end if;
       if parse_date(null) is not null or display_date(parse_date('29-Feb-2024')) != '29-Feb-2024'
-         or display_date(parse_date('07-Nov-2026')) != '07-Nov-2026' then
+         or display_date(parse_date('07-Nov-2026')) != '07-Nov-2026'
+         or display_date(parse_date(' 07  Nov 2026 ')) != '07-Nov-2026'
+         or display_date(parse_date('07 Nov 2026')) != '07-Nov-2026'
+         or parse_date('   ') is not null then
         raise_application_error(-20999, 'English date round trip mismatch');
       end if;
+      reject_date('29 Feb 2023');
+      reject_date('07 November 2026');
+      reject_date('07 -Nov-2026');
       reject_date('29-Feb-2023');
       reject_date('31-Apr-2026');
       reject_date('2026-11-07');

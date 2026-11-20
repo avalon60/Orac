@@ -27,6 +27,11 @@ COLUMNS = {
     'chess_opening_v': 'opening_id,name,opening_type,description,strategy,parent_opening_id',
     'chess_gambit_v': 'gambit_id,name,description,strategy',
     'chess_variation_v': 'variation_id,opening_id,gambit_id,parent_variation_id,branch_ply,name,line_kind,pgn,starting_fen,annotation',
+    'chess_concept_v': 'concept_id,concept_code,name,category_code,description,learning_order,difficulty_code',
+    'chess_concept_opening_v': 'concept_id,opening_id',
+    'chess_concept_gambit_v': 'concept_id,gambit_id',
+    'chess_concept_variation_v': 'concept_id,variation_id',
+    'chess_video_concept_v': 'video_id,concept_id',
     'chess_video_v': 'video_id,platform,external_video_id,video_url,title,creator,description,duration_seconds,published_on',
     'chess_opening_alias_v': 'opening_id,alias_name',
     'chess_opening_eco_v': 'opening_id,eco_code',
@@ -56,7 +61,7 @@ def capture(connection: Any, *, ledger: bool = False) -> dict:
             queries = dict(COLUMNS)
             if ledger:
                 queries['chess_catalogue_entry'] = ('catalogue_key,entity_kind,opening_id,'
-                                                   'gambit_id,variation_id')
+                                                   'gambit_id,variation_id,concept_id')
             for view, columns in queries.items():
                 cursor.execute(f'select {columns} from orac_chess.{view}')
                 names = columns.split(',')
@@ -188,7 +193,7 @@ def digest(value: Any) -> str:
 def portable(raw: dict, previous: dict | None = None) -> dict:
     """Resolve database relationships to portable keys and reject incomplete graphs."""
     previous = previous or {}
-    old = {(e['kind'], ((e['desired']['fields'].get('owner_key') + ':') if e['kind'] == 'VARIATION' else '') + e['desired']['fields']['name']): e['key']
+    old = {(e['kind'], ((e['desired']['fields'].get('owner_key') + ':') if e['kind'] == 'VARIATION' else '') + (e['desired']['fields']['concept_code'] if e['kind'] == 'CONCEPT' else e['desired']['fields']['name'])): e['key']
            for e in previous.get('catalogue', {}).get('entries', [])}
     identities = {}
     for row in raw.get('chess_catalogue_entry', raw.get('catalogue_keys', [])):
@@ -198,7 +203,7 @@ def portable(raw: dict, previous: dict | None = None) -> dict:
             identities[kind, identity] = row['catalogue_key']
     maps = {}
     entries = []
-    for kind in ('OPENING', 'GAMBIT', 'VARIATION'):
+    for kind in ('OPENING', 'GAMBIT', 'VARIATION', 'CONCEPT'):
         rows = raw['chess_' + kind.lower() + '_v']
         ids = {}
         for row in rows:
@@ -207,7 +212,7 @@ def portable(raw: dict, previous: dict | None = None) -> dict:
                 raise ValueError(f'Missing {kind} identity')
             if identity in ids:
                 raise ValueError(f'Duplicate {kind} identity')
-            natural = row['name']
+            natural = row['concept_code'] if kind == 'CONCEPT' else row['name']
             if kind == 'VARIATION':
                 if (row['opening_id'] is None) == (row['gambit_id'] is None):
                     raise ValueError('Variation must have exactly one owner')
@@ -215,7 +220,7 @@ def portable(raw: dict, previous: dict | None = None) -> dict:
                 owner_id = row[owner_kind.lower() + '_id']
                 natural = maps[owner_kind][owner_id] + ':' + natural
             key = identities.get((kind, identity)) or old.get((kind, natural))
-            key = key or kind.lower() + '_' + digest(natural)[:32]
+            key = key or ('concept_' + natural.lower() if kind == 'CONCEPT' else kind.lower() + '_' + digest(natural)[:32])
             ids[identity] = key
         maps[kind] = ids
     def resolve(kind: str, identity: Any) -> str | None:
@@ -228,7 +233,7 @@ def portable(raw: dict, previous: dict | None = None) -> dict:
         if view in ('chess_content_source_v', 'chess_eco_code_v', 'chess_video_v'):
             continue
         for row in raw[view]:
-            for kind in ('OPENING', 'GAMBIT', 'VARIATION'):
+            for kind in ('OPENING', 'GAMBIT', 'VARIATION', 'CONCEPT'):
                 column = kind.lower() + '_id'
                 if column in row:
                     resolve(kind, row[column])
@@ -236,12 +241,12 @@ def portable(raw: dict, previous: dict | None = None) -> dict:
                 raise ValueError('Dangling video relationship')
     def links(view: str, id_column: str, identity: Any, value: str) -> list:
         return [r[value] for r in raw[view] if r[id_column] == identity]
-    for kind in ('OPENING', 'GAMBIT', 'VARIATION'):
+    for kind in ('OPENING', 'GAMBIT', 'VARIATION', 'CONCEPT'):
         id_column = kind.lower() + '_id'
         for row in raw['chess_' + kind.lower() + '_v']:
             identity = row[id_column]
             fields = {'name': row['name']}
-            relationships = {'eco_codes': links('chess_' + kind.lower() + '_eco_v', id_column, identity, 'eco_code')}
+            relationships = {} if kind == 'CONCEPT' else {'eco_codes': links('chess_' + kind.lower() + '_eco_v', id_column, identity, 'eco_code')}
             if kind in ('OPENING', 'GAMBIT'):
                 fields.update({k: row.get(k) for k in ('description', 'strategy')})
             if kind == 'OPENING':
@@ -249,6 +254,10 @@ def portable(raw: dict, previous: dict | None = None) -> dict:
                 relationships['aliases'] = links('chess_opening_alias_v', id_column, identity, 'alias_name')
             elif kind == 'GAMBIT':
                 relationships['opening_keys'] = [resolve('OPENING', i) for i in links('chess_opening_gambit_v', id_column, identity, 'opening_id')]
+            elif kind == 'CONCEPT':
+                fields.update({k: row.get(k) for k in ('concept_code', 'category_code', 'description', 'learning_order', 'difficulty_code')})
+                for subject in ('OPENING', 'GAMBIT', 'VARIATION'):
+                    relationships[subject.lower() + '_keys'] = [resolve(subject, i) for i in links('chess_concept_' + subject.lower() + '_v', id_column, identity, subject.lower() + '_id')]
             else:
                 owner_kind = 'OPENING' if row['opening_id'] is not None else 'GAMBIT'
                 fields.update({k: row.get(k) for k in ('annotation', 'pgn', 'line_kind', 'branch_ply', 'starting_fen')})
@@ -258,7 +267,7 @@ def portable(raw: dict, previous: dict | None = None) -> dict:
     videos = []
     for row in raw['chess_video_v']:
         video = {k: row[k] for k in COLUMNS['chess_video_v'].split(',') if k != 'video_id'}
-        for kind in ('OPENING', 'GAMBIT', 'VARIATION'):
+        for kind in ('OPENING', 'GAMBIT', 'VARIATION', 'CONCEPT'):
             video[kind.lower() + '_keys'] = sorted(set(resolve(kind, i) for i in links('chess_video_' + kind.lower() + '_v', 'video_id', row['video_id'], kind.lower() + '_id')))
         videos.append(video)
     result = {'format': 1, 'content_sources': raw['chess_content_source_v'],
@@ -277,11 +286,14 @@ def validate(snapshot: dict) -> dict:
         raise ValueError('Unsupported snapshot format')
     entries = snapshot['catalogue']['entries']
     by_key = {e['key']: e for e in entries}
-    if len(by_key) != len(entries) or any(len(k) > 100 for k in by_key):
+    if len(by_key) != len(entries) or any(not isinstance(k, str) or not re.fullmatch(r'[a-z0-9_]{1,100}', k) for k in by_key):
         raise ValueError('Duplicate or oversized catalogue key')
-    natural = [(e['kind'], e['desired']['fields'].get('owner_key'), e['desired']['fields']['name']) for e in entries]
+    natural = [(e['kind'], e['desired']['fields'].get('owner_key'), e['desired']['fields'].get('concept_code') if e['kind'] == 'CONCEPT' else e['desired']['fields']['name']) for e in entries]
     if len(set(natural)) != len(natural):
         raise ValueError('Duplicate entity name within owner')
+    concept_names = [e['desired']['fields']['name'].strip().casefold() for e in entries if e['kind'] == 'CONCEPT']
+    if len(concept_names) != len(set(concept_names)):
+        raise ValueError('Duplicate concept display name with conflicting identity')
     done, visiting, ordered = set(), set(), []
     def visit(key: str) -> None:
         if key in done:
@@ -290,13 +302,14 @@ def validate(snapshot: dict) -> dict:
             raise ValueError(f'Unknown or cyclic catalogue dependency: {key}')
         visiting.add(key)
         entry = by_key[key]
-        if entry['kind'] not in ('OPENING', 'GAMBIT', 'VARIATION'):
+        if entry['kind'] not in ('OPENING', 'GAMBIT', 'VARIATION', 'CONCEPT'):
             raise ValueError('Unsupported catalogue entity kind')
         desired = entry['desired']
         fields = desired['fields']
         scalar(fields['name'], 'entity name', 200, True)
         dependencies = [fields.get('parent_key'), fields.get('owner_key')]
-        dependencies += desired['relationships'].get('opening_keys', [])
+        for subject in ('opening', 'gambit', 'variation'):
+            dependencies += desired['relationships'].get(subject + '_keys', [])
         parent = fields.get('parent_key')
         owner = fields.get('owner_key')
         if parent and parent in by_key and by_key[parent]['kind'] != entry['kind']:
@@ -308,9 +321,22 @@ def validate(snapshot: dict) -> dict:
                 raise ValueError('Invalid variation line kind')
             if parent in by_key and by_key[parent]['desired']['fields'].get('owner_key') != owner:
                 raise ValueError('Variation parent belongs to another owner')
-        for linked in desired['relationships'].get('opening_keys', []):
-            if linked not in by_key or by_key[linked]['kind'] != 'OPENING':
-                raise ValueError('Invalid gambit opening relationship')
+        if entry['kind'] == 'CONCEPT':
+            scalar(fields.get('concept_code'), 'concept code', 100, True)
+            if not re.fullmatch(r'[A-Z][A-Z0-9_]{0,99}', fields['concept_code']):
+                raise ValueError('Invalid concept code')
+            if fields.get('category_code') not in ('TACTIC', 'STRATEGY', 'STRUCTURE', 'MATE_PATTERN', 'OTHER'):
+                raise ValueError('Invalid concept category')
+            order = fields.get('learning_order')
+            if order is not None and (isinstance(order, bool) or not isinstance(order, (int, float)) or order < 1 or int(order) != order):
+                raise ValueError('Invalid concept learning order')
+            if fields.get('difficulty_code') not in (None, 'BEGINNER', 'INTERMEDIATE', 'ADVANCED'):
+                raise ValueError('Invalid concept difficulty')
+            scalar(fields.get('description'), 'concept description', 16777216)
+        for subject in ('opening', 'gambit', 'variation'):
+            for linked in desired['relationships'].get(subject + '_keys', []):
+                if linked not in by_key or by_key[linked]['kind'] != subject.upper():
+                    raise ValueError('Invalid concept or gambit subject relationship')
         for dep in dependencies:
             if dep:
                 visit(dep)
@@ -318,7 +344,7 @@ def validate(snapshot: dict) -> dict:
         visiting.remove(key)
         done.add(key)
         ordered.append(entry)
-    for key in sorted(by_key, key=lambda k: ({'OPENING': 0, 'GAMBIT': 1, 'VARIATION': 2}.get(by_key[k]['kind'], 3), k)):
+    for key in sorted(by_key, key=lambda k: ({'OPENING': 0, 'GAMBIT': 1, 'VARIATION': 2, 'CONCEPT': 3}.get(by_key[k]['kind'], 3), k)):
         visit(key)
     snapshot['catalogue'] = {'source_revision': digest(ordered), 'entries': ordered}
     for collection, key in [('content_sources', 'creator'), ('eco_codes', 'eco_code')]:
@@ -358,8 +384,8 @@ def validate(snapshot: dict) -> dict:
         if identity in video_ids:
             raise ValueError('Duplicate video identity')
         video_ids.add(identity)
-        for kind in ('opening', 'gambit', 'variation'):
-            for key in video[kind + '_keys']:
+        for kind in ('opening', 'gambit', 'variation', 'concept'):
+            for key in video.setdefault(kind + '_keys', []):
                 if key not in by_key or by_key[key]['kind'] != kind.upper():
                     raise ValueError(f'Invalid video {kind} reference: {key}')
     snapshot['videos'] = sorted(snapshot['videos'], key=lambda r: (r['platform'], r['external_video_id']))
@@ -472,7 +498,7 @@ def videos_sql(videos: list) -> str:
       if dbms_lob.istemporary(l_description)=1 then dbms_lob.freetemporary(l_description); end if;
     end;
 '''
-    for kind in ('opening', 'gambit', 'variation'):
+    for kind in ('opening', 'gambit', 'variation', 'concept'):
         body += f'''    l_links := l_row.get_array('{kind}_keys');
     for j in 0..l_links.get_size-1 loop
       l_key := l_links.get_string(j);
@@ -509,11 +535,11 @@ def render(snapshot: dict) -> dict[Path, tuple[str, str]]:
     catalogue = catalogue.replace('exception when others then\n',
         'exception when others then\n  if dbms_lob.istemporary(l_report)=1 then dbms_lob.freetemporary(l_report); end if;\n')
     entries = snapshot['catalogue']['entries']
-    counts = ', '.join(f"{sum(e['kind'] == kind for e in entries)} {kind.lower()}s" for kind in ('OPENING', 'GAMBIT', 'VARIATION'))
+    counts = ', '.join(f"{sum(e['kind'] == kind for e in entries)} {kind.lower()}s" for kind in ('OPENING', 'GAMBIT', 'VARIATION', 'CONCEPT'))
     sources = reference_sql('content_source', snapshot['content_sources'])
     # Preserve the user's already introduced current content-source changeset identity.
     sources = sources.replace('orac_chess_current_content_source_2026_11_14', 'orac_chess_content_source_catalogue_2026_11_14')
-    video_links = ', '.join(f"{sum(len(v[kind + '_keys']) for v in snapshot['videos'])} {kind} links" for kind in ('opening', 'gambit', 'variation'))
+    video_links = ', '.join(f"{sum(len(v[kind + '_keys']) for v in snapshot['videos'])} {kind} links" for kind in ('opening', 'gambit', 'variation', 'concept'))
     return {
         SEEDS / 'chess_content_source.sql': (sources, f"{len(snapshot['content_sources'])} content publishers (creator, author, notes)"),
         SEEDS / 'chess_eco_code.sql': (reference_sql('eco_code', snapshot['eco_codes']), f"{len(snapshot['eco_codes'])} ECO descriptions"),
@@ -561,6 +587,58 @@ def write_outputs(outputs: dict[Path, tuple[str, str]], *, check: bool = False) 
 
 
 
+def select_groups(snapshot: dict, previous: dict | None, only: list[str] | None) -> tuple[dict, set[str]]:
+    """Merge selected groups into an existing snapshot without discarding other groups.
+
+    Catalogue kinds share one generated SQL file. Selecting one kind keeps the other
+    kinds from the previous snapshot; reference and video files remain byte untouched.
+    """
+    groups = set(only or ('content-sources', 'eco', 'openings', 'gambits', 'variations', 'concepts', 'videos'))
+    if not only:
+        return validate(snapshot), groups
+    if previous is None:
+        raise ValueError('--only requires an existing --snapshot to preserve unselected groups')
+    import copy
+    merged = copy.deepcopy(previous)
+    for group, collection in [('content-sources', 'content_sources'), ('eco', 'eco_codes'), ('videos', 'videos')]:
+        if group in groups:
+            merged[collection] = snapshot[collection]
+    if 'concepts' in groups and 'videos' not in groups:
+        # Concept refresh owns concept/video edges, while other video fields and
+        # subject links remain those of the previously reviewed snapshot.
+        captured_videos = {(v['platform'], v['external_video_id']): v for v in snapshot['videos']}
+        retained_ids = set()
+        for video in merged['videos']:
+            identity = video['platform'], video['external_video_id']
+            retained_ids.add(identity)
+            video['concept_keys'] = copy.deepcopy(captured_videos.get(identity, {}).get('concept_keys', []))
+        for identity, video in captured_videos.items():
+            if identity not in retained_ids and video.get('concept_keys'):
+                added = copy.deepcopy(video)
+                for subject in ('opening', 'gambit', 'variation'):
+                    added[subject + '_keys'] = []
+                merged['videos'].append(added)
+        groups.add('videos')
+    selected_kinds = {kind for group, kind in [('openings', 'OPENING'), ('gambits', 'GAMBIT'), ('variations', 'VARIATION'), ('concepts', 'CONCEPT')] if group in groups}
+    merged['catalogue']['entries'] = ([e for e in merged['catalogue']['entries'] if e['kind'] not in selected_kinds]
+                                     + [e for e in snapshot['catalogue']['entries'] if e['kind'] in selected_kinds])
+    return validate(merged), groups
+
+
+def selected_outputs(snapshot: dict, groups: set[str]) -> dict[Path, tuple[str, str]]:
+    """Render only files owned by selected groups after validating the merged graph."""
+    names = set()
+    if 'content-sources' in groups:
+        names.add('chess_content_source.sql')
+    if 'eco' in groups:
+        names.add('chess_eco_code.sql')
+    if 'videos' in groups:
+        names.add('chess_video.sql')
+    if groups & {'openings', 'gambits', 'variations', 'concepts'}:
+        names.add('chess_catalogue.sql')
+    return {path: output for path, output in render(snapshot).items() if path.name in names}
+
+
 def main() -> None:
     """Capture an authorised connection or replay a portable snapshot and refresh seeds."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -573,9 +651,11 @@ def main() -> None:
     parser.add_argument('--user')
     parser.add_argument('--password-env', default='ORAC_CHESS_SEED_PASSWORD')
     parser.add_argument('--ledger', action='store_true', help='Read owner-only stable identity columns; requires explicit owner authority')
+    parser.add_argument('--only', action='append', choices=('content-sources', 'eco', 'openings', 'gambits', 'variations', 'concepts', 'videos'), help='Repeat to refresh selected groups; unselected snapshot data and SQL files are retained')
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
     try:
+        previous = json.loads(args.snapshot.read_text(encoding='utf-8')) if args.snapshot.exists() else None
         if args.from_snapshot:
             if args.dsn or args.user or args.ledger or args.sqlcl_connection or args.expected_user or args.expected_container:
                 parser.error('Snapshot replay cannot also select a live connection')
@@ -603,7 +683,8 @@ def main() -> None:
             snapshot = portable(capture(oracledb.connect(user=args.user, password=password, dsn=args.dsn), ledger=args.ledger), previous)
             if not args.ledger:
                 print('Stable keys recovered from prior snapshot names; use --ledger as authorised owner to preserve keys across renames.')
-        outputs = render(snapshot)
+        snapshot, groups = select_groups(snapshot, previous, args.only)
+        outputs = selected_outputs(snapshot, groups)
         outputs[args.snapshot] = (json.dumps(snapshot, ensure_ascii=False, sort_keys=True, indent=2) + '\n', 'portable instructional snapshot (no database IDs or audit/ownership state)')
         stale = write_outputs(outputs, check=args.check)
         if args.check and stale:

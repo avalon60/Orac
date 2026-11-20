@@ -78,7 +78,7 @@ class OracChessSchemaTests(unittest.TestCase):
                 'chess_content_source_top_26_gaps_2026_11_14.sql'})}
         self.assertEqual(set(referenced), source - retired)
         self.assertEqual(len(list((self.SCHEMA / "table").glob("*.sql"))), 27)
-        self.assertEqual(len(list((self.SCHEMA / "constraint_fk").glob("*.sql"))), 43)
+        self.assertEqual(len(list((self.SCHEMA / "constraint_fk").glob("*.sql"))), 44)
         self.assertEqual(len(list((self.SCHEMA / "constraint_pk").glob("*.sql"))), 27)
         self.assertEqual(len(list((self.SCHEMA / "index").glob("*.sql"))), 56)
         change_ids: list[str] = []

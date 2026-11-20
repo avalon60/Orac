@@ -14,6 +14,10 @@
   <include file="../../schema/constraint_fk/chs_catent_variation_fk.sql" relativeToChangelogFile="true"/>
   <include file="../../schema/comment/chess_catalogue_entry.sql" relativeToChangelogFile="true"/>
   <include file="../../schema/annotation/chess_catalogue_entry.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/alter_table/chess_catalogue_concept.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/constraint_fk/chs_catent_concept_fk.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/constraint_uc/chs_catent_concept_uk.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/constraint_other/chs_catent_concept_checks.sql" relativeToChangelogFile="true"/>
   <include file="../../schema/package_spec/chess_catalogue_api.sql" relativeToChangelogFile="true"/>
   <include file="../../schema/package_body/chess_catalogue_api.sql" relativeToChangelogFile="true"/>
   <include file="../../schema/post_install/chess_catalogue_compile.sql" relativeToChangelogFile="true"/>

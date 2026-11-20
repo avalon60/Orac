@@ -81,3 +81,7 @@ from a pinned CC0 source, sorted and separated by newlines. The seed inserts
 missing codes and preserves existing descriptions. `CHESS_ECO_CODE_V` provides
 SELECT access for `ORAC_APX_PUB`. See [bootstrap seeds](docs/bootstrap-seeds.md#eco-reference)
 for provenance, regeneration and update policy.
+
+The [concept catalogue](docs/concepts.md) supplies 25 tactical and 25 strategic
+learning topics through the existing current-seed workflow, with shared video
+associations and protection for manually maintained content.

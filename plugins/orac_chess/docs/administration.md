@@ -56,7 +56,7 @@ Collection pages use interactive reports. In the Videos report, clicking a video
 title opens its video URL in a new tab. Associations are edited inside detail
 pages, rather than exposed as top-level collections. Cancel navigates away without
 submitting. Save and delete carry observed `row_version` values; stale versions are rejected.
-Opening and Gambit version items permit exact versions returned by video actions
+Opening, Gambit and Concept version items permit exact versions returned by video actions
 to be applied in the browser; protected subject identities and API version checks
 remain authoritative. Deletes are restrictive, except controlled image deletion which
 removes image associations in its own savepoint. Unlinking never deletes shared
@@ -68,9 +68,9 @@ other platforms; URL-based ID extraction remains YouTube-only. Existing platform
 The Videos report opens Video URL links in a new browser tab.
 
 Opening and Gambit detail pages have a **Related videos** region. Concept details
-use the same workflow in the default **Videos** tab. Concept details and Save,
-Delete and Cancel actions remain above the native View selector. Its other tabs
-are **Openings**, **Gambits** and **Variations**; selection is not remembered and
+use the same workflow in the **Videos** tab. The native View selector starts
+with **Concept Synopsis**, followed by **Videos**, **Openings**, **Gambits** and
+**Variations**. Save, Delete and Cancel remain available outside the selector; selection is not remembered and
 there is no Show All option. Save a new concept before associating videos. Each linked
 video shows its title, creator and formatted duration, with **Watch** opening its
 HTTP(S) URL in a safe new tab. **Edit video** opens the shared Video modal.
@@ -214,7 +214,11 @@ type selects the visible owner selector; existing variation ownership is read-on
 and enforced again by the server. The game's **Fill empty fields from PGN** action
 validates complete PGN and fills only empty White, Black, Event, Site, Result and
 ECO metadata. It never saves or overwrites populated fields. All Chess application dates use DD-Mon-YYYY with English month names (for example
-07-Nov-2026), including published dates, game dates and reports. Video duration
+07-Nov-2026), including published dates, game dates and reports. On the Video form,
+Published On also accepts spaces between the day, month and year: ` 07  Nov 2026 `
+becomes `07-Nov-2026` when entry finishes or Save is submitted. Blank dates remain
+optional; invalid dates still fail strict English DD-Mon-YYYY validation. The server
+normalises the value before item validation as well as the browser actions. Video duration
 accepts MM:SS or HH:MM:SS, such as 09:30 or 1:02:30, and is stored as whole
 seconds. Blank duration remains optional; zero, malformed values and values above
 9999999999 seconds are rejected on Save. Report durations use the same readable
@@ -433,7 +437,14 @@ controls, strict input support, child-line semantics and local asset maintenance
 
 Gambit maintenance groups **PGN Viewer**, **Gambit Synopsis**, **Variations**
 and **Linked openings** using View. Its saved name and direct ECO codes stay
-visible above View; related videos remain visible.
+visible above View; related videos remain visible. On Opening, Gambit and
+Concept pages, **Link video** sits beside **Create video**, to its left, with matching button dimensions. Both buttons place their icons after the text. **Link video** has a link icon and is a button-style disclosure: select it
+to show or hide the video search and available videos. It supports keyboard
+activation and retains the theme focus indicator. Each linked-video row starts
+with **Watch**, a pencil button to edit the video and a broken-link button to
+unlink it. The icon buttons have accessible names and tooltips. These actions
+stay together before the wrapping title, creator and duration. Video labels separate the
+title, creator and platform with plain hyphens to survive APEX imports.
 The Variation drawer opens on **PGN Viewer**. Use its **View** selector
 to switch to **Variation details** or **ECO Codes**. The selection
 resets to details when the drawer opens.
@@ -452,3 +463,23 @@ in the installed application before relying on name-based semantics.
 On Opening, select a name in **Variations** to open the existing Variation
 slide-out drawer. The selected line uses its protected variation ID; the
 Gambit Variations report continues to show plain names.
+
+Maintenance actions remain visible while selecting or scrolling content. Opening,
+Gambit and Concept use a fixed bottom action bar with space reserved beneath the
+page content; Variation and Video use the drawer footer. Save, Delete and Cancel
+apply to the record, while Link, Unlink and editor actions remain beside their
+related content. Cancel skips validation; Delete retains its existing confirmation
+and record conditions.
+
+Video opens on Details and offers Openings, Gambits, Variations and Concepts as
+separate selector views. The selector has no Show All option and does not remember
+the previous selection. Title, URL and Description use the available width;
+Platform/Creator and Duration/Published On share rows when space permits. External
+Video Id follows the URL. Existing content-source choices, duration parsing,
+publication-date format and URL-based ID extraction are unchanged.
+
+The Video drawer releases its retained native publication-date popup whenever
+it closes or is cancelled. Reopening the drawer creates a popup attached to the
+current form, so choosing a date updates the visible Published On field. This
+cleanup is limited to the Video date popup; other dialogs and session timeout
+settings retain their existing behaviour.

@@ -120316,9 +120316,1009 @@
         "key": "variation_fc8cff7a8297ec73112ea3b3fbe051d4",
         "kind": "VARIATION",
         "source_hash": "2963c7094b6074a0dad1b961ce6ae77d940adb158dfa55488cb4ba5e911829b8"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "TACTIC",
+            "concept_code": "BACK_RANK_MATE",
+            "description": "Definition: A rook or queen mates a king confined to its back rank by its own pieces or pawns.\n\nPractical application: Look for an entry square on the last rank and remove or distract defenders; also create a safe escape square for your own king when time permits.\n\nObjective: Deliver mate or win material through a mate threat.\n\nConditions: A boxed-in king, weak back-rank defence and an open file or rank for a heavy piece.\n\nCommon mistakes: Assuming any back-rank check is mate without checking captures, blocks and escape squares.\n\nAliases: Corridor mate; back-row mate",
+            "difficulty_code": "BEGINNER",
+            "learning_order": 13,
+            "name": "Back-Rank Mate"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_back_rank_mate",
+        "kind": "CONCEPT",
+        "source_hash": "60647864c398dd580ceca19c275d1182abbeb69d7969c62fce4efd7ff5062e43"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "STRATEGY",
+            "concept_code": "BISHOP_PAIR_ADVANTAGE",
+            "description": "Definition: Two bishops can control both colour complexes and work well across an open board.\n\nPractical application: Preserve useful diagonals, prepare pawn breaks and avoid allowing a stable blockade that restricts both bishops.\n\nObjective: Use long-range coordination and flexibility to create threats on both wings.\n\nConditions: Open or opening positions, especially with targets on both sides.\n\nCommon mistakes: Treating the bishop pair as an automatic advantage in a closed position or refusing a favourable exchange.\n\nAliases: Two bishops; bishop pair",
+            "difficulty_code": "INTERMEDIATE",
+            "learning_order": 18,
+            "name": "Bishop Pair Advantage"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_bishop_pair_advantage",
+        "kind": "CONCEPT",
+        "source_hash": "3a71e10a61b284a43107557e4915fd62e5f90c6248ecad5e584a07f02605db6e"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "STRATEGY",
+            "concept_code": "BLOCKADE",
+            "description": "Definition: A piece placed in front of an enemy pawn prevents its advance and can restrict the pieces behind it.\n\nPractical application: Choose a secure blockading square, often for a knight, support the blockader and organise pressure on the restrained pawn.\n\nObjective: Stop a passer or immobilise a pawn structure.\n\nConditions: An isolated pawn or passed pawn that can be securely stopped.\n\nCommon mistakes: Using a valuable piece as a permanent blockader when it has urgent duties elsewhere, or allowing the blockader to be driven away.\n\nAliases: Blockading play; restraint",
+            "difficulty_code": "INTERMEDIATE",
+            "learning_order": 23,
+            "name": "Blockade"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_blockade",
+        "kind": "CONCEPT",
+        "source_hash": "d035a778bb249cd9ecd5866617678e791f7c1230da858bf78d794e4e1ae97b8f"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "STRATEGY",
+            "concept_code": "CENTRE_CONTROL",
+            "description": "Definition: Influencing the central squares gives pieces useful routes and affects both wings.\n\nPractical application: Occupy or attack central squares with pawns and pieces, supporting advances rather than pushing pawns automatically.\n\nObjective: Improve mobility and limit the opponent's options.\n\nConditions: The opening and positions where central tension determines which side can switch play.\n\nCommon mistakes: Equating control with occupation alone; a pawn centre can become a target if unsupported.\n\nAliases: Central control; control of the centre",
+            "difficulty_code": "BEGINNER",
+            "learning_order": 1,
+            "name": "Centre Control"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_centre_control",
+        "kind": "CONCEPT",
+        "source_hash": "a024380642b7320db76da7c70a0eeacf533ed41d7f4b3d5acaa00a7f8be3886e"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "TACTIC",
+            "concept_code": "CLEARANCE",
+            "description": "Definition: A piece vacates a square or line so another friendly piece can use it.\n\nPractical application: Identify the route or landing square an attacker needs, then move the obstructing piece, sometimes with a forcing sacrifice.\n\nObjective: Activate a decisive line or square.\n\nConditions: Friendly pieces obstruct one another near a tactical target.\n\nCommon mistakes: Clearing a line for the opponent as well, or losing a tempo when the defender can close it again.\n\nAliases: Line clearance; square clearance; evacuation",
+            "difficulty_code": "INTERMEDIATE",
+            "learning_order": 16,
+            "name": "Clearance"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_clearance",
+        "kind": "CONCEPT",
+        "source_hash": "c61d9dd598f92656bd33f0b722381ebf81ecffd818b9840d184d7eb9bfa3f98c"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "STRATEGY",
+            "concept_code": "CONVERTING_AN_ADVANTAGE",
+            "description": "Definition: Conversion turns a favourable position into a concrete result while controlling counterplay.\n\nPractical application: Identify the advantage, improve coordination, restrict active enemy resources and create a second target when one weakness is defendable.\n\nObjective: Transform material or positional superiority into a win when the position permits.\n\nConditions: A stable extra pawn, superior pieces or a lasting weakness that can be attacked safely.\n\nCommon mistakes: Rushing to force matters, allowing unnecessary complications or assuming an advantage guarantees victory.\n\nAliases: Realising an advantage; technique; conversion",
+            "difficulty_code": "INTERMEDIATE",
+            "learning_order": 25,
+            "name": "Converting an Advantage"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_converting_an_advantage",
+        "kind": "CONCEPT",
+        "source_hash": "895ad0e17a2e6e59de6588bddbd5af790472151e6d875d3956616287f95c6a64"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "TACTIC",
+            "concept_code": "DECOY",
+            "description": "Definition: An enemy piece is lured onto a particular vulnerable square.\n\nPractical application: Offer material or give a forcing check that attracts the king or another piece to a square where a fork, pin or mating pattern works.\n\nObjective: Place the target where the follow-up combination becomes possible.\n\nConditions: A specific destination square creates an alignment or restricts the king.\n\nCommon mistakes: Confusing the destination-based aim of a decoy with simply drawing a defender away; the ideas can overlap.\n\nAliases: Attraction; luring",
+            "difficulty_code": "INTERMEDIATE",
+            "learning_order": 8,
+            "name": "Decoy"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_decoy",
+        "kind": "CONCEPT",
+        "source_hash": "ed3479edf904d16abb3ae0fe7c7e9920e5184a8091edf74e125ac35504ff630f"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "TACTIC",
+            "concept_code": "DEFLECTION",
+            "description": "Definition: A defending piece is forced or tempted away from an important duty.\n\nPractical application: Use a check, capture or credible threat to draw the defender off the square or line it needs to guard.\n\nObjective: Exploit the newly unprotected target.\n\nConditions: One defender guards a crucial piece, mating square or promotion square.\n\nCommon mistakes: Offering a sacrifice the opponent can safely decline; verify the forcing nature of the move.\n\nAliases: Diversion; distraction",
+            "difficulty_code": "INTERMEDIATE",
+            "learning_order": 7,
+            "name": "Deflection"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_deflection",
+        "kind": "CONCEPT",
+        "source_hash": "4dfa1b914b17272892efd0ec64d5415dc0be89c0f54255769f615c4ff941b675"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "TACTIC",
+            "concept_code": "DESPERADO",
+            "description": "Definition: A doomed piece gains as much material or tempo as possible before being lost.\n\nPractical application: If a piece cannot be saved, compare forcing captures and checks that improve the eventual exchange sequence.\n\nObjective: Reduce a material loss or exploit competing hanging pieces.\n\nConditions: Both sides have attacked pieces, or a trapped piece can take something valuable before capture.\n\nCommon mistakes: Giving up a piece as a desperado when a sound retreat or intermediate move actually saves it.\n\nAliases: Desperado piece; last-gasp capture",
+            "difficulty_code": "ADVANCED",
+            "learning_order": 22,
+            "name": "Desperado"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_desperado",
+        "kind": "CONCEPT",
+        "source_hash": "1471738928be3eaa7b8e18e3891b153834b9e20624d485ca2b13dbe14b32e9cb"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "TACTIC",
+            "concept_code": "DISCOVERED_ATTACK",
+            "description": "Definition: Moving one piece uncovers an attack by a friendly line-piece behind it.\n\nPractical application: Find useful moves for the blocking piece, ideally with a second threat, while revealing the bishop, rook or queen's line.\n\nObjective: Gain time or material through two coordinated threats.\n\nConditions: A friendly piece blocks a line towards an enemy target.\n\nCommon mistakes: Moving the blocker to a square where it can be captured without making the revealed attack effective.\n\nAliases: Discovery; discovered threat",
+            "difficulty_code": "INTERMEDIATE",
+            "learning_order": 4,
+            "name": "Discovered Attack"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_discovered_attack",
+        "kind": "CONCEPT",
+        "source_hash": "c6b14fc15ff5caa2a63604ce849bc7022c9ca76a6017baf87e38a0dd00e4dbef"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "TACTIC",
+            "concept_code": "DISCOVERED_CHECK",
+            "description": "Definition: Moving a piece uncovers a line-piece's check against the enemy king.\n\nPractical application: Use the moving blocker to capture material or make a second threat while the opponent must deal with the revealed check.\n\nObjective: Gain a forcing tempo for the moving piece.\n\nConditions: A bishop, rook or queen is lined up with the king behind a friendly blocker.\n\nCommon mistakes: Assuming the blocker has complete freedom; the move must still leave its own king safe.\n\nAliases: Check by discovery",
+            "difficulty_code": "INTERMEDIATE",
+            "learning_order": 11,
+            "name": "Discovered Check"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_discovered_check",
+        "kind": "CONCEPT",
+        "source_hash": "43db3a77d378526a8d45f99867c1bab990a68216c9a6cd7c0412eea6f67d548b"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "TACTIC",
+            "concept_code": "DOUBLE_ATTACK",
+            "description": "Definition: One move creates two threats that cannot both be met conveniently.\n\nPractical application: Consider moves that threaten mate and material, or uncover one attack while making another; compare all defensive replies.\n\nObjective: Overload the opponent's response and win material or improve the position.\n\nConditions: Loose pieces, vulnerable kings and targets that can be attacked with tempo.\n\nCommon mistakes: Assuming any two threats are decisive when one defensive move can meet both.\n\nAliases: Twofold attack; fork is a single-piece form",
+            "difficulty_code": "BEGINNER",
+            "learning_order": 5,
+            "name": "Double Attack"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_double_attack",
+        "kind": "CONCEPT",
+        "source_hash": "0734d2bba86a28bf9bf683558f5944a74fb935cca1aae4952f7d18e33a040ae7"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "TACTIC",
+            "concept_code": "DOUBLE_CHECK",
+            "description": "Definition: One move checks the king with two pieces at the same time.\n\nPractical application: Typically move a blocker with check while uncovering another checking line; calculate the king's available escapes.\n\nObjective: Force a king move and support a mating attack.\n\nConditions: A discovered-check alignment where the moving piece can also give check.\n\nCommon mistakes: Trying to answer both checks by capturing or blocking just one attacker; a legal reply must move the king.\n\nAliases: Double discovered check in some positions",
+            "difficulty_code": "INTERMEDIATE",
+            "learning_order": 12,
+            "name": "Double Check"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_double_check",
+        "kind": "CONCEPT",
+        "source_hash": "b1c9d7dcf8810251af00c0fc33ce1343d25451e6d48b92aef6a03c7667245913"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "TACTIC",
+            "concept_code": "FORK",
+            "description": "Definition: One piece attacks two or more targets at once.\n\nPractical application: Look for a square from which a knight, pawn or other piece can attack both the king and a valuable piece; calculate which target can escape.\n\nObjective: Win material or force a useful concession because the defender cannot answer every threat.\n\nConditions: Loose pieces, an exposed king and targets on squares accessible to the same attacker.\n\nCommon mistakes: Counting two attacks as a win without checking whether the forking piece can be captured or a stronger counter-threat exists.\n\nAliases: Double attack with one piece; knight fork; pawn fork",
+            "difficulty_code": "BEGINNER",
+            "learning_order": 1,
+            "name": "Fork"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_fork",
+        "kind": "CONCEPT",
+        "source_hash": "257339927faf5b8eb44612419a5486ab494fa124adef812f4d0ae81f6eb07913"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "STRATEGY",
+            "concept_code": "GOOD_AND_BAD_BISHOPS",
+            "description": "Definition: A bishop's effectiveness depends partly on whether its own fixed pawns obstruct its colour complex.\n\nPractical application: Compare scope, targets and defensive duties; consider pawn breaks or rerouting before exchanging a restricted bishop.\n\nObjective: Understand which bishop to improve, exchange or retain.\n\nConditions: Fixed pawn chains and endings where one bishop has enduring targets.\n\nCommon mistakes: Assuming a bishop outside its pawn chain is always good or that a bad bishop has no defensive value.\n\nAliases: Bad bishop; good bishop; active bad bishop",
+            "difficulty_code": "BEGINNER",
+            "learning_order": 17,
+            "name": "Good and Bad Bishops"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_good_and_bad_bishops",
+        "kind": "CONCEPT",
+        "source_hash": "de4205e663ac9fb7c8ddbb67d57281e80fee7ec0a9064d4ef4a4071a3010a0f7"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "STRATEGY",
+            "concept_code": "IMPROVING_THE_WORST_PLACED_PIECE",
+            "description": "Definition: Improving the least useful piece strengthens the coordination of the whole army.\n\nPractical application: Identify which piece contributes least, choose a realistic better square and prepare its route without neglecting immediate threats.\n\nObjective: Increase overall activity when no forcing action is available.\n\nConditions: Quiet middlegames with a restricted bishop, misplaced knight or inactive rook.\n\nCommon mistakes: Spending several tempi on a cosmetic rerouting while the opponent has an urgent threat.\n\nAliases: Improve the worst piece; piece regrouping",
+            "difficulty_code": "BEGINNER",
+            "learning_order": 16,
+            "name": "Improving the Worst-Placed Piece"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_improving_the_worst_placed_piece",
+        "kind": "CONCEPT",
+        "source_hash": "a369f9307be59e59b86249008b69abc4033c7c411aa593c19df6b2a214331a51"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "STRATEGY",
+            "concept_code": "INITIATIVE",
+            "description": "Definition: The initiative is the ability to make useful threats that oblige the opponent to respond.\n\nPractical application: Develop with tempo and renew credible threats, then convert the gained time into a durable advantage before it fades.\n\nObjective: Control the direction of play and restrict opposing plans.\n\nConditions: A lead in development, an exposed king or a series of forcing moves.\n\nCommon mistakes: Making empty threats that worsen the position; the initiative is temporary and does not excuse unsound tactics.\n\nAliases: The move in practical attacking play; sustained pressure",
+            "difficulty_code": "INTERMEDIATE",
+            "learning_order": 6,
+            "name": "Initiative"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_initiative",
+        "kind": "CONCEPT",
+        "source_hash": "043787bde4438d5a3d364b18511ecbb1d745bf42b94a7a3c672c4764656a707d"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "TACTIC",
+            "concept_code": "INTERFERENCE",
+            "description": "Definition: A move blocks communication between enemy pieces or between a defender and its target.\n\nPractical application: Place a piece on the defensive line, often with tempo, and calculate what happens if either defender captures it.\n\nObjective: Cut off protection and make a target vulnerable.\n\nConditions: Enemy line-pieces defend across a file, rank or diagonal that can be interrupted.\n\nCommon mistakes: Blocking your own attack or overlooking a capture that restores the defensive line.\n\nAliases: Line interference; obstruction",
+            "difficulty_code": "INTERMEDIATE",
+            "learning_order": 17,
+            "name": "Interference"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_interference",
+        "kind": "CONCEPT",
+        "source_hash": "2f618617f37434436049975f283c7a69b1c4f93a0174b08c0d242e123357aa29"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "STRATEGY",
+            "concept_code": "KING_SAFETY",
+            "description": "Definition: A king is safer when enemy access is limited and friendly pieces can defend it.\n\nPractical application: Assess open lines, pawn cover and attacking forces before castling or advancing shelter pawns; in the endgame reassess whether the king can become active.\n\nObjective: Reduce mating threats and free pieces for useful work.\n\nConditions: An opening centre about to open or an attack gathering near either king.\n\nCommon mistakes: Assuming castling always makes the king safe or keeping it passive in a favourable endgame.\n\nAliases: King security; king shelter",
+            "difficulty_code": "BEGINNER",
+            "learning_order": 3,
+            "name": "King Safety"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_king_safety",
+        "kind": "CONCEPT",
+        "source_hash": "2e5d5a2a0ba6b9713fc38663ed209a663f5ac6947e031c08fa0996b04f1ca8fb"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "STRATEGY",
+            "concept_code": "KNIGHT_VERSUS_BISHOP",
+            "description": "Definition: The relative value of a knight and bishop depends on pawn structure, targets and mobility.\n\nPractical application: Favour secure knight posts in restricted positions and bishop diagonals in open play; compare concrete routes to weaknesses.\n\nObjective: Choose exchanges and pawn plans that favour the remaining minor piece.\n\nConditions: Unequal minor-piece endings and middlegames with a stable pawn structure.\n\nCommon mistakes: Applying the rule that bishops like open positions without checking king activity, pawn placement and tactical factors.\n\nAliases: Bishop versus knight; unequal minor pieces",
+            "difficulty_code": "INTERMEDIATE",
+            "learning_order": 19,
+            "name": "Knight versus Bishop"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_knight_versus_bishop",
+        "kind": "CONCEPT",
+        "source_hash": "b30dc3d4ba9d63ad0fc056b95daea0747a033070581fae92aed7f51e6ba2aca3"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "TACTIC",
+            "concept_code": "MATING_NET",
+            "description": "Definition: Coordinated pieces control a king's escape squares and maintain serious mating threats.\n\nPractical application: Restrict the king first, bring supporting pieces into the attack and calculate all checks and defensive resources.\n\nObjective: Create a mating attack that the king cannot evade.\n\nConditions: An exposed or confined king and attackers controlling complementary squares.\n\nCommon mistakes: Giving checks that release the king from the net, or treating a promising attack as forced mate without calculation.\n\nAliases: Mate net; king hunt when the king is chased",
+            "difficulty_code": "INTERMEDIATE",
+            "learning_order": 14,
+            "name": "Mating Net"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_mating_net",
+        "kind": "CONCEPT",
+        "source_hash": "1068cb217e86ba3a90dfc0a999280608178c4b06aa5533cdaf0764eee4adca46"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "STRATEGY",
+            "concept_code": "MINORITY_ATTACK",
+            "description": "Definition: A smaller pawn group advances against a larger enemy pawn group to create weaknesses.\n\nPractical application: In a suitable structure, prepare a flank advance that provokes exchanges and leaves a backward or isolated pawn to attack with pieces.\n\nObjective: Create a durable target rather than win a pawn immediately.\n\nConditions: A stable centre and a flank structure, such as a Carlsbad formation, where the smaller group has a useful lever.\n\nCommon mistakes: Pushing the minority without calculating the resulting structure or allowing a stronger kingside attack.\n\nAliases: Minority pawn attack; queenside minority attack",
+            "difficulty_code": "INTERMEDIATE",
+            "learning_order": 14,
+            "name": "Minority Attack"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_minority_attack",
+        "kind": "CONCEPT",
+        "source_hash": "16d14ed35aaaf6171f11eb5bdada1165fcfe979f049f01498a31d6f5d186c99a"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "STRATEGY",
+            "concept_code": "OPEN_FILES_AND_RANKS",
+            "description": "Definition: Files without pawns and useful horizontal lines provide routes for rooks and queens.\n\nPractical application: Occupy an open file, contest its entry squares and prepare penetration rather than merely placing a rook on it.\n\nObjective: Bring heavy pieces into the opponent's position.\n\nConditions: Pawn exchanges have opened lines, especially with accessible squares on the seventh or second rank.\n\nCommon mistakes: Controlling a file with no usable entry square or overlooking a tactical invasion on another line.\n\nAliases: Open lines; half-open file when only one side has a pawn",
+            "difficulty_code": "BEGINNER",
+            "learning_order": 8,
+            "name": "Open Files and Ranks"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_open_files_and_ranks",
+        "kind": "CONCEPT",
+        "source_hash": "1d1b898a38c6e37aa69fcfb2e67eb1bde0195fb795841b5e374963c0d397cf59"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "STRATEGY",
+            "concept_code": "OPPOSITE_SIDE_CASTLING_ATTACKS",
+            "description": "Definition: When the kings castle on different wings, each side can often advance pawns towards the opposing king.\n\nPractical application: Compare attacking speed, secure the centre and coordinate pieces with pawn advances; judge whether defence or counterattack is more urgent.\n\nObjective: Open lines against the enemy king while preserving your own shelter.\n\nConditions: Kings on opposite wings with clear pawn routes and opportunities to open files.\n\nCommon mistakes: Assuming the attack is only a race and ignoring a direct threat, central breakthrough or useful defensive move.\n\nAliases: Opposite-wing castling attacks; opposite castling",
+            "difficulty_code": "INTERMEDIATE",
+            "learning_order": 13,
+            "name": "Opposite-Side Castling Attacks"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_opposite_side_castling_attacks",
+        "kind": "CONCEPT",
+        "source_hash": "bf1161d789f86493ab4dd0f65a5f93ccde0c510ae9b67fb61c8e614992d34446"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "STRATEGY",
+            "concept_code": "OUTPOSTS",
+            "description": "Definition: An outpost is a useful advanced square where a piece can be securely supported, often beyond challenge by enemy pawns.\n\nPractical application: Establish a supported knight or other piece and use it to restrain pawns or attack nearby targets.\n\nObjective: Gain a stable, influential piece post.\n\nConditions: An enemy pawn advance has left a central hole and friendly pawns can support the square.\n\nCommon mistakes: Occupying a square that looks attractive but can be exchanged harmlessly or has no useful targets.\n\nAliases: Strongpoint; advanced post",
+            "difficulty_code": "INTERMEDIATE",
+            "learning_order": 9,
+            "name": "Outposts"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_outposts",
+        "kind": "CONCEPT",
+        "source_hash": "7ed6470f4b37f8edd06fde450703d456ef05b67faa2f59fbf873fd4a1a29a807"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "TACTIC",
+            "concept_code": "OVERLOADING",
+            "description": "Definition: A piece has more defensive duties than it can fulfil after a forcing sequence.\n\nPractical application: Identify the two duties, then attack one protected target so that meeting that threat abandons the other.\n\nObjective: Win material or force mate by exploiting incompatible obligations.\n\nConditions: A queen or rook protects several pieces, back-rank squares or a promotion square.\n\nCommon mistakes: Calling a piece overloaded when another defender can cover the second duty.\n\nAliases: Overworked piece; overburdened defender",
+            "difficulty_code": "INTERMEDIATE",
+            "learning_order": 9,
+            "name": "Overloading"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_overloading",
+        "kind": "CONCEPT",
+        "source_hash": "fe8c33e8a197ce8e1c203473afc5f3970f1370c96c545cb6342ff6b3a57ded32"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "STRATEGY",
+            "concept_code": "PASSED_PAWNS",
+            "description": "Definition: A passed pawn has no opposing pawn on its file or an adjacent file ahead of it that can stop its advance.\n\nPractical application: Support the pawn with king and pieces, calculate promotion races and use the threat of advancing to restrict defenders.\n\nObjective: Promote or divert enemy forces from other targets.\n\nConditions: Pawn majorities, exchanges that remove opposing pawns and endings with active supporting pieces.\n\nCommon mistakes: Pushing a passer so far that it is lost, or assuming it wins without support.\n\nAliases: Passer; connected passed pawns; outside passed pawn",
+            "difficulty_code": "BEGINNER",
+            "learning_order": 22,
+            "name": "Passed Pawns"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_passed_pawns",
+        "kind": "CONCEPT",
+        "source_hash": "7257196cfc3b9d6153998d8d1b68705530c8860735fe65cceb5a2041e7064fe4"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "STRATEGY",
+            "concept_code": "PAWN_BREAKS",
+            "description": "Definition: A pawn break challenges an opposing pawn formation to change the structure or open lines.\n\nPractical application: Prepare the advance with pieces, calculate resulting exchanges and choose a moment when the changed lines favour your army.\n\nObjective: Free pieces, undermine a centre or create a new weakness.\n\nConditions: A fixed centre or pawn chain with an attackable base or lever.\n\nCommon mistakes: Playing a thematic break automatically when it opens lines for better-placed enemy pieces.\n\nAliases: Pawn lever; freeing break; pawn thrust",
+            "difficulty_code": "INTERMEDIATE",
+            "learning_order": 11,
+            "name": "Pawn Breaks"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_pawn_breaks",
+        "kind": "CONCEPT",
+        "source_hash": "ab05f7352bff1085d7903740256e74bd759eabf1d2b862cd2b843add30ad15e2"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "TACTIC",
+            "concept_code": "PAWN_BREAKTHROUGH",
+            "description": "Definition: Pawn moves or sacrifices force a route to promotion through an opposing pawn barrier.\n\nPractical application: Calculate captures and races move by move, including king distances, before committing to the forcing pawn sequence.\n\nObjective: Create a passed pawn that can promote.\n\nConditions: Connected pawns face a compact pawn chain and the defending king is too far away.\n\nCommon mistakes: Relying on a familiar pattern without counting tempi or checking whether a king can stop the passer.\n\nAliases: Pawn breakthrough combination; promotion breakthrough",
+            "difficulty_code": "INTERMEDIATE",
+            "learning_order": 23,
+            "name": "Pawn Breakthrough"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_pawn_breakthrough",
+        "kind": "CONCEPT",
+        "source_hash": "3977fcc03e1a866587edd6be4f183f2276122e3b6f18a0dc4ddb813e4eaf5fac"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "STRATEGY",
+            "concept_code": "PAWN_STORMS",
+            "description": "Definition: A pawn storm is a coordinated advance of several pawns towards the opponent's king to gain space and open attacking lines.\n\nPractical application: Support the advancing pawns with pieces ready to use the files and diagonals they open. Pawn sacrifices can tear away the king's shelter or open a file for a rook. Opposite-side castling frequently encourages storms because advancing pawns on the attacking wing need not directly dismantle your own king's shelter.\n\nObjective: Open access to the enemy king and create sustained attacking pressure, potentially leading to sacrifices, discovered attacks or mating nets.\n\nConditions: A reasonably secure centre, supporting pieces near the attack and a king on the wing towards which the pawns can advance.\n\nCommon mistakes: Overextending pawns without piece support or ignoring a central counterbreak. A storm can weaken your own king, especially with same-side castling, and create targets if the attack stalls. This is a strategic attacking plan, not a guaranteed tactical combination.\n\nAliases: Pawn avalanche; kingside pawn storm; queenside pawn storm. Unlike an ordinary pawn advance, a storm coordinates several pawns against the king; a positional pawn break primarily changes a pawn structure, although a break can form part of a storm",
+            "difficulty_code": "INTERMEDIATE",
+            "learning_order": 12,
+            "name": "Pawn Storms"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_pawn_storms",
+        "kind": "CONCEPT",
+        "source_hash": "e27a8ecadf5ecbf2d423e5e4972222e3998e63e31225604f81b639ee7dcc5f48"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "STRATEGY",
+            "concept_code": "PAWN_STRUCTURE",
+            "description": "Definition: The arrangement of pawns determines lasting strengths, weaknesses and routes for pieces.\n\nPractical application: Identify pawn chains, weak pawns and likely pawn breaks, then place pieces where those features support them.\n\nObjective: Choose plans that fit the position's durable features.\n\nConditions: Closed centres, fixed pawn chains and exchanges that change the structure.\n\nCommon mistakes: Calling a pawn formation good or bad without considering piece activity and tactical demands.\n\nAliases: Pawn formation; pawn skeleton",
+            "difficulty_code": "BEGINNER",
+            "learning_order": 4,
+            "name": "Pawn Structure"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_pawn_structure",
+        "kind": "CONCEPT",
+        "source_hash": "a469934a9aa3f6f47264e3202f67336fcea9c666bfdc0b717b3a9e8df6d467a9"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "TACTIC",
+            "concept_code": "PERPETUAL_CHECK",
+            "description": "Definition: Repeated checks prevent the opponent from escaping without accepting a draw or worse.\n\nPractical application: Trace the checking cycle and test every king move, block and capture; claim the appropriate draw when repetition rules permit.\n\nObjective: Save a difficult position or secure a draw.\n\nConditions: An exposed king and a checking piece that cannot be chased away safely.\n\nCommon mistakes: Assuming checks alone guarantee a draw; perpetual check is a pattern, while the rules govern repetition and move counts.\n\nAliases: Perpetual; perpetual checking",
+            "difficulty_code": "INTERMEDIATE",
+            "learning_order": 20,
+            "name": "Perpetual Check"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_perpetual_check",
+        "kind": "CONCEPT",
+        "source_hash": "64bda05316a3c6bb9e0ba937d805f700975af6ca3d0e88e2fbc94ea902d82fc3"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "STRATEGY",
+            "concept_code": "PIECE_ACTIVITY",
+            "description": "Definition: An active piece influences relevant squares and contributes to concrete play.\n\nPractical application: Improve restricted pieces, seek useful open lines and coordinate threats rather than counting legal moves alone.\n\nObjective: Make the pieces effective in attack and defence.\n\nConditions: A passive army, newly opened lines or a chance to gain activity in exchange for a small concession.\n\nCommon mistakes: Choosing a flashy square that attacks nothing useful or neglects defensive duties.\n\nAliases: Active piece play; piece effectiveness",
+            "difficulty_code": "BEGINNER",
+            "learning_order": 5,
+            "name": "Piece Activity"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_piece_activity",
+        "kind": "CONCEPT",
+        "source_hash": "bccda4be06e55d18283b11e4e1c4aee3165477c1ef4027d6ec275955d971bcc8"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "STRATEGY",
+            "concept_code": "PIECE_DEVELOPMENT",
+            "description": "Definition: Bringing pieces from their starting squares to useful, coordinated posts prepares the army for action.\n\nPractical application: Develop minor pieces towards relevant squares, prepare king safety and connect the rooks while responding to concrete threats.\n\nObjective: Make more pieces available for the middlegame.\n\nConditions: The opening, especially when the centre may open quickly.\n\nCommon mistakes: Moving the same piece repeatedly or bringing out the queen early without a concrete reason.\n\nAliases: Development; mobilisation",
+            "difficulty_code": "BEGINNER",
+            "learning_order": 2,
+            "name": "Piece Development"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_piece_development",
+        "kind": "CONCEPT",
+        "source_hash": "1cb7d1d1bae5384f358f3edea39f82de61683b8a08a41550a265987b3ef2e177"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "TACTIC",
+            "concept_code": "PIN",
+            "description": "Definition: A piece is restricted because moving it would expose a more valuable target behind it to a line-piece attack.\n\nPractical application: Align a bishop, rook or queen with the target and increase pressure on the pinned piece; an absolute pin to the king prevents moves that expose check.\n\nObjective: Restrict a defender or win the pinned piece.\n\nConditions: Two enemy pieces on a file, rank or diagonal, with the more important target behind.\n\nCommon mistakes: Treating every pin as absolute: a piece pinned to the queen may legally move with a stronger threat.\n\nAliases: Absolute pin; relative pin; cross-pin",
+            "difficulty_code": "BEGINNER",
+            "learning_order": 2,
+            "name": "Pin"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_pin",
+        "kind": "CONCEPT",
+        "source_hash": "9235587dfcf1ab3b9ec569a67dc169aa46bcebbc40ff6ad8b92ccb34e467e953"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "STRATEGY",
+            "concept_code": "PROPHYLAXIS",
+            "description": "Definition: Prophylaxis anticipates an opponent's useful plan and limits it before it becomes dangerous.\n\nPractical application: Ask what the opponent would like to do next, then choose a useful move that also discourages or prevents that idea.\n\nObjective: Reduce counterplay while improving your own position.\n\nConditions: A quiet position where a freeing break, invasion or piece exchange is foreseeable.\n\nCommon mistakes: Playing passive moves against imaginary threats instead of pursuing a concrete plan.\n\nAliases: Preventive play; prophylactic thinking",
+            "difficulty_code": "INTERMEDIATE",
+            "learning_order": 15,
+            "name": "Prophylaxis"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_prophylaxis",
+        "kind": "CONCEPT",
+        "source_hash": "38e2a836afd88aefdb1bbb08459ac8fb222429fcd069272da886e28dfeb684b9"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "TACTIC",
+            "concept_code": "REMOVING_THE_DEFENDER",
+            "description": "Definition: A defender is captured, driven away or otherwise prevented from protecting a target.\n\nPractical application: Identify the piece supporting a critical square, then calculate a capture or forcing move that removes its protection before taking the target.\n\nObjective: Make an otherwise protected tactical target vulnerable.\n\nConditions: A key piece or mating square has only one effective defender.\n\nCommon mistakes: Removing a defender without checking whether another piece takes over its duty.\n\nAliases: Elimination of the defender; undermining a defender",
+            "difficulty_code": "INTERMEDIATE",
+            "learning_order": 6,
+            "name": "Removing the Defender"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_removing_the_defender",
+        "kind": "CONCEPT",
+        "source_hash": "ebdf9adf6cd57a32fdfc1a10af94560d786b9388c4cda531d738a25e1c356a66"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "STRATEGY",
+            "concept_code": "ROOK_ACTIVITY_AND_THE_SEVENTH_RANK",
+            "description": "Definition: An active rook uses open lines and may invade the opponent's seventh rank to attack pawns and confine the king.\n\nPractical application: Prepare entry squares, coordinate rooks and check whether the invasion can be maintained; Black's equivalent target is White's second rank.\n\nObjective: Attack several targets and restrict the enemy king.\n\nConditions: Open files and vulnerable pawns on their starting rank.\n\nCommon mistakes: Chasing a pawn while letting the rook become trapped or allowing decisive counterplay against your king.\n\nAliases: Rook on the seventh; seventh-rank invasion; pigs on the seventh for two rooks",
+            "difficulty_code": "INTERMEDIATE",
+            "learning_order": 20,
+            "name": "Rook Activity and the Seventh Rank"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_rook_activity_and_the_seventh_rank",
+        "kind": "CONCEPT",
+        "source_hash": "703ad911065cafb703b1145df1642587aafc6304da99b33e1cadd06d17bb2bc2"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "TACTIC",
+            "concept_code": "SACRIFICE",
+            "description": "Definition: Material is deliberately offered for compensation such as an attack, activity or a positional gain.\n\nPractical application: State what the offered material buys, then calculate forcing replies and assess the position if the offer is accepted or declined.\n\nObjective: Obtain compensation worth more than the material invested.\n\nConditions: An exposed king, blocked attacking lines, a promotion race or a lasting positional opportunity.\n\nCommon mistakes: Assuming every sacrifice forces a win; speculative sacrifices require judgement and may fail.\n\nAliases: Material investment; exchange sacrifice when a rook is offered for a minor piece",
+            "difficulty_code": "INTERMEDIATE",
+            "learning_order": 15,
+            "name": "Sacrifice"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_sacrifice",
+        "kind": "CONCEPT",
+        "source_hash": "ee90a9c487f950c20e7c3d9e49d22a191f6401d65a8cea82d0dfc0e945d91135"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "TACTIC",
+            "concept_code": "SKEWER",
+            "description": "Definition: A line-piece attacks a valuable piece with another target behind it.\n\nPractical application: Attack the front piece so that its retreat exposes the rear target; examine escape squares and exchanges before committing.\n\nObjective: Win the piece behind the first target.\n\nConditions: An exposed king or queen aligned with an undefended rook or another valuable piece.\n\nCommon mistakes: Confusing a skewer with a pin, or assuming the front piece must retreat when it can capture the attacker.\n\nAliases: Reverse pin; X-ray skewer",
+            "difficulty_code": "BEGINNER",
+            "learning_order": 3,
+            "name": "Skewer"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_skewer",
+        "kind": "CONCEPT",
+        "source_hash": "bc0985696ce9639416d3ea2cfd0a82f811cf1b9a2ebed0abd23bd56219fbdba9"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "STRATEGY",
+            "concept_code": "SPACE_ADVANTAGE",
+            "description": "Definition: Advanced control gives one side more room to manoeuvre and may cramp the opponent.\n\nPractical application: Keep pieces coordinated behind the advanced pawns, limit freeing breaks and transfer forces to a useful front.\n\nObjective: Improve manoeuvring freedom and restrict the opposing army.\n\nConditions: A stable advanced pawn chain or central wedge.\n\nCommon mistakes: Advancing beyond what the pieces can support, or exchanging automatically when the opponent is cramped.\n\nAliases: Space; territorial advantage",
+            "difficulty_code": "INTERMEDIATE",
+            "learning_order": 7,
+            "name": "Space Advantage"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_space_advantage",
+        "kind": "CONCEPT",
+        "source_hash": "d123d8ee7640d60ca56fdaf4bb01278e8f7f52a117422c9ba5f50c83fc95cc4f"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "TACTIC",
+            "concept_code": "STALEMATE_TRAP",
+            "description": "Definition: A player offers a way for the opponent to leave the side to move with no legal move while not in check.\n\nPractical application: In a lost position, look for ways to remove your remaining moves, sometimes by offering your last mobile piece.\n\nObjective: Salvage a draw.\n\nConditions: A confined king is not in check and few other legal moves remain.\n\nCommon mistakes: Confusing stalemate with checkmate or assuming the opponent must accept an offered piece.\n\nAliases: Stalemate resource; stalemate combination",
+            "difficulty_code": "INTERMEDIATE",
+            "learning_order": 25,
+            "name": "Stalemate Trap"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_stalemate_trap",
+        "kind": "CONCEPT",
+        "source_hash": "7538df87fe196f06565ba3dc48678af33345def45335f4b1bf6de695d5b38dba"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "STRATEGY",
+            "concept_code": "TRADING_AND_SIMPLIFICATION",
+            "description": "Definition: Exchanges change the balance of activity, king safety and endgame prospects.\n\nPractical application: Before trading, assess the resulting position: which weaknesses remain, whose king becomes active and whether the pawn ending is favourable.\n\nObjective: Reach a more manageable or favourable position and reduce the opponent's effective counterplay.\n\nConditions: A material advantage, a dangerous attacker to remove or an ending that suits your pawn structure.\n\nCommon mistakes: Exchanging automatically when ahead; a reduced position can be drawn or even lost if the remaining pieces and pawns favour the opponent.\n\nAliases: Exchanging pieces; simplification; liquidation",
+            "difficulty_code": "BEGINNER",
+            "learning_order": 24,
+            "name": "Trading and Simplification"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_trading_and_simplification",
+        "kind": "CONCEPT",
+        "source_hash": "901fc84f351d94ffcb7881a5acecb9cc6ddad9474b5509a2cd97f1eab4afc112"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "TACTIC",
+            "concept_code": "TRAPPED_PIECE",
+            "description": "Definition: A piece has no safe retreat and can be attacked or surrounded.\n\nPractical application: Control its escape squares before attacking it, and count captures or sacrifices that might rescue it.\n\nObjective: Win material by restricting mobility.\n\nConditions: An advanced queen, a bishop shut out by pawns or a knight with few retreat squares.\n\nCommon mistakes: Attacking too soon and driving the piece to safety, or trapping a piece at the cost of a stronger counterattack.\n\nAliases: Piece trap; domination when escape squares are controlled",
+            "difficulty_code": "BEGINNER",
+            "learning_order": 19,
+            "name": "Trapped Piece"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_trapped_piece",
+        "kind": "CONCEPT",
+        "source_hash": "2d6b4d49683a4570ef052c02c0b7ba39aaa16ed70ccb24ddbcfff4256b51be61"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "TACTIC",
+            "concept_code": "UNDERPROMOTION",
+            "description": "Definition: A pawn promotes to a rook, bishop or knight instead of a queen.\n\nPractical application: Compare all promotion choices when a queen would stalemate, miss a knight fork or permit an unwanted tactical reply.\n\nObjective: Achieve a result that queen promotion cannot secure.\n\nConditions: A promotion square creates a knight check or changes stalemate and mating patterns.\n\nCommon mistakes: Promoting to a lesser piece for show when a queen wins simply, or overlooking an underpromotion defence.\n\nAliases: Minor promotion; knight promotion; rook promotion; bishop promotion",
+            "difficulty_code": "INTERMEDIATE",
+            "learning_order": 24,
+            "name": "Underpromotion"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_underpromotion",
+        "kind": "CONCEPT",
+        "source_hash": "188491c456c71e991408e725012173b546767e14e8ac8b1100fd72a331c1f617"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "STRATEGY",
+            "concept_code": "WEAK_PAWNS_AND_PAWN_ISLANDS",
+            "description": "Definition: Pawns can become targets when they lack support or require repeated defence; separated pawn groups are pawn islands.\n\nPractical application: Assess isolated, backward and doubled pawns alongside their dynamic benefits, then attack a weakness with several pieces if feasible.\n\nObjective: Find durable targets and avoid tying the army to passive defence.\n\nConditions: Fixed structures, reduced material and positions where pawns cannot advance safely.\n\nCommon mistakes: Counting pawn islands as a verdict while ignoring activity, passed-pawn chances and whether a weakness can actually be attacked.\n\nAliases: Pawn weaknesses; isolated pawn; backward pawn; doubled pawns",
+            "difficulty_code": "BEGINNER",
+            "learning_order": 21,
+            "name": "Weak Pawns and Pawn Islands"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_weak_pawns_and_pawn_islands",
+        "kind": "CONCEPT",
+        "source_hash": "ee4622f234c3b4909e8eacf1c178891b21d8d7ce3725b52582f3ee7d59cd407a"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "STRATEGY",
+            "concept_code": "WEAK_SQUARES",
+            "description": "Definition: A weak square is difficult for its owner to defend or challenge, often because pawns can no longer control it.\n\nPractical application: Identify the square, arrange an entry route and determine whether a piece there would affect important targets.\n\nObjective: Create an enduring foothold or restriction.\n\nConditions: Fixed pawn structures and pawn moves that abandon key squares.\n\nCommon mistakes: Treating every pawn-unprotected square as exploitable when no piece can reach or use it.\n\nAliases: Hole; square weakness",
+            "difficulty_code": "INTERMEDIATE",
+            "learning_order": 10,
+            "name": "Weak Squares"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_weak_squares",
+        "kind": "CONCEPT",
+        "source_hash": "a2a6f945bc468db6e6e14771a0a757459afdfd24f2d64b65be67c4c4210cabaa"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "TACTIC",
+            "concept_code": "WINDMILL",
+            "description": "Definition: A repeated sequence of checks and discovered checks allows a piece to capture material between forced king responses.\n\nPractical application: Check the cycle carefully, collecting material only while the discovered checking pattern can be renewed.\n\nObjective: Win several pieces with repeated forcing moves.\n\nConditions: A rook and bishop or similar partnership can alternate direct and discovered checks against a confined king.\n\nCommon mistakes: Assuming the cycle can continue after a capture changes the line or gives the king an escape.\n\nAliases: See-saw; windmill combination",
+            "difficulty_code": "ADVANCED",
+            "learning_order": 21,
+            "name": "Windmill"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_windmill",
+        "kind": "CONCEPT",
+        "source_hash": "feb914a053f4d2f49148c7eadf87b364253f9e7992dd5fbe7569785b04b41193"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "TACTIC",
+            "concept_code": "X_RAY_ATTACK",
+            "description": "Definition: A line-piece exerts latent pressure through an intervening piece towards a target behind it.\n\nPractical application: Notice aligned pieces and calculate exchanges that remove the blocker and expose the distant target.\n\nObjective: Prepare a tactical gain through an alignment.\n\nConditions: Kings, queens or rooks share a line with intervening pieces likely to move or be exchanged.\n\nCommon mistakes: Treating the distant target as already attacked for legal move purposes; blockers still matter.\n\nAliases: X-ray; through attack",
+            "difficulty_code": "INTERMEDIATE",
+            "learning_order": 18,
+            "name": "X-Ray Attack"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_x_ray_attack",
+        "kind": "CONCEPT",
+        "source_hash": "7ceef4c18d07e5a6bfed74681e8b9f0d6f60dd225f9226b685ba2e3a5d9620b3"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "TACTIC",
+            "concept_code": "ZWISCHENZUG",
+            "description": "Definition: A useful forcing move is inserted before an expected recapture or continuation.\n\nPractical application: Before recapturing automatically, check for a stronger check, attack or threat; return to the original sequence only if it remains favourable.\n\nObjective: Improve the result of an exchange or reverse the tactical move order.\n\nConditions: An apparent forced exchange contains a moment to make a more urgent threat.\n\nCommon mistakes: Playing an attractive in-between move while allowing the original target to escape with a stronger reply.\n\nAliases: Intermediate move; intermezzo; in-between move",
+            "difficulty_code": "INTERMEDIATE",
+            "learning_order": 10,
+            "name": "Zwischenzug (Intermediate Move)"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_zwischenzug",
+        "kind": "CONCEPT",
+        "source_hash": "a8eccb8beb90aaeca2ae123c040ddd566d2d85863611d266ce5841b25dfc7924"
       }
     ],
-    "source_revision": "a013c234c1bc4c693b9ee79a18814f0d0969bd68fbfd245b8e23ac0e1c8f3e64"
+    "source_revision": "02bb680cf07e6a95c5d1e1c2efb084f0defd9ae7a6d7b3ecdfe7680e26ca0d96"
   },
   "content_sources": [
     {
@@ -122482,6 +123482,7 @@
   "format": 1,
   "videos": [
     {
+      "concept_keys": [],
       "creator": "ChessVibes",
       "description": "",
       "duration_seconds": null,
@@ -122495,6 +123496,7 @@
       "video_url": "https://www.youtube.com/watch?v=-ABcQWEz_m8"
     },
     {
+      "concept_keys": [],
       "creator": "ChessVibes",
       "description": "",
       "duration_seconds": null,
@@ -122508,6 +123510,7 @@
       "video_url": "https://www.youtube.com/watch?v=-Q22GOfwz0w"
     },
     {
+      "concept_keys": [],
       "creator": "ChessVibes",
       "description": "",
       "duration_seconds": null,
@@ -122521,6 +123524,7 @@
       "video_url": "https://www.youtube.com/watch?v=-YfteEm6G-o"
     },
     {
+      "concept_keys": [],
       "creator": "ChessVibes",
       "description": "",
       "duration_seconds": null,
@@ -122534,6 +123538,7 @@
       "video_url": "https://www.youtube.com/watch?v=0cQdqxCP0wo"
     },
     {
+      "concept_keys": [],
       "creator": "ChessVibes",
       "description": "ChessVibes instructional video presenting four levels of the interference tactic.",
       "duration_seconds": null,
@@ -122547,6 +123552,7 @@
       "video_url": "https://www.youtube.com/watch?v=0ehLrDd2pn4"
     },
     {
+      "concept_keys": [],
       "creator": "ChessVibes",
       "description": "",
       "duration_seconds": null,
@@ -122560,6 +123566,7 @@
       "video_url": "https://www.youtube.com/watch?v=3678IfgOGd0"
     },
     {
+      "concept_keys": [],
       "creator": "ChessVibes",
       "description": "",
       "duration_seconds": null,
@@ -122573,6 +123580,7 @@
       "video_url": "https://www.youtube.com/watch?v=5IV_cHgBpXw"
     },
     {
+      "concept_keys": [],
       "creator": "ChessVibes",
       "description": "",
       "duration_seconds": null,
@@ -122586,6 +123594,7 @@
       "video_url": "https://www.youtube.com/watch?v=6IZNJS8UcB8"
     },
     {
+      "concept_keys": [],
       "creator": "ChessVibes",
       "description": "",
       "duration_seconds": null,
@@ -122601,6 +123610,7 @@
       "video_url": "https://www.youtube.com/watch?v=8r6HdNDlBak"
     },
     {
+      "concept_keys": [],
       "creator": "ChessVibes",
       "description": "",
       "duration_seconds": null,
@@ -122614,6 +123624,7 @@
       "video_url": "https://www.youtube.com/watch?v=Bo93mIhnDz4"
     },
     {
+      "concept_keys": [],
       "creator": "ChessVibes",
       "description": "",
       "duration_seconds": null,
@@ -122627,6 +123638,7 @@
       "video_url": "https://www.youtube.com/watch?v=BuFW1OurBOY"
     },
     {
+      "concept_keys": [],
       "creator": "ChessVibes",
       "description": "",
       "duration_seconds": null,
@@ -122640,6 +123652,7 @@
       "video_url": "https://www.youtube.com/watch?v=DI2ahEJOqd8"
     },
     {
+      "concept_keys": [],
       "creator": "ChessVibes",
       "description": "",
       "duration_seconds": null,
@@ -122653,6 +123666,7 @@
       "video_url": "https://www.youtube.com/watch?v=DK81yWqkgi4"
     },
     {
+      "concept_keys": [],
       "creator": "Remote Chess Academy",
       "description": "",
       "duration_seconds": null,
@@ -122666,6 +123680,7 @@
       "video_url": "https://www.youtube.com/watch?v=Dk2sTeaFDGk"
     },
     {
+      "concept_keys": [],
       "creator": "ChessVibes",
       "description": "Grand Prix Attack",
       "duration_seconds": null,
@@ -122679,6 +123694,7 @@
       "video_url": "https://www.youtube.com/watch?v=J_Kkr4s7ANU"
     },
     {
+      "concept_keys": [],
       "creator": "Remote Chess Academy",
       "description": "",
       "duration_seconds": null,
@@ -122692,6 +123708,7 @@
       "video_url": "https://www.youtube.com/watch?v=KcxS3kfGbEw"
     },
     {
+      "concept_keys": [],
       "creator": "ChessVibes",
       "description": "",
       "duration_seconds": null,
@@ -122705,6 +123722,7 @@
       "video_url": "https://www.youtube.com/watch?v=LlD8peEUHCc"
     },
     {
+      "concept_keys": [],
       "creator": "Remote Chess Academy",
       "description": "",
       "duration_seconds": null,
@@ -122718,6 +123736,7 @@
       "video_url": "https://www.youtube.com/watch?v=Mh1B-FXFHKM"
     },
     {
+      "concept_keys": [],
       "creator": "ChessVibes",
       "description": "",
       "duration_seconds": null,
@@ -122731,6 +123750,7 @@
       "video_url": "https://www.youtube.com/watch?v=Nma7Cx1IoG8"
     },
     {
+      "concept_keys": [],
       "creator": "ChessVibes",
       "description": "",
       "duration_seconds": null,
@@ -122744,6 +123764,7 @@
       "video_url": "https://www.youtube.com/watch?v=RmOTovPOvJ0"
     },
     {
+      "concept_keys": [],
       "creator": "Gotham Chess",
       "description": null,
       "duration_seconds": null,
@@ -122759,6 +123780,7 @@
       "video_url": "https://www.youtube.com/watch?v=S6dozy6euxc"
     },
     {
+      "concept_keys": [],
       "creator": "ChessVibes",
       "description": "Nelson Lopez of ChessVibes\r\n\r\n📕Tune Your Chess Tactics Antenna Book📕\r\nNEW IN CHESS: https://www.newinchess.com/tune-your-...\r\nAMAZON: https://a.co/d/0hZ2Hs5R\r\n\r\n🏫 CHESS VIBES ACADEMY 🏫\r\nhttps://chessvibes.net/chess-vibes-ac...\r\n\r\n📝 Free 2 Minute Lessons Straight To Your Inbox 📝\r\nhttps://chessvibes.net/newsletter/\r\n\r\n📗 FREE MIDDLEGAME GUIDE 📗\r\n https://chessvibes.net/10-middlegame-...\r\n\r\n🚀 Breaking 1500 Course 🚀\r\nhttps://chessvibes.net/breaking1500\r\n\r\n👉 Play Chess Here:\r\nhttps://go.chess.com/ChessVibes",
       "duration_seconds": null,
@@ -122772,6 +123794,7 @@
       "video_url": "https://www.youtube.com/watch?v=WkJKjeP0fwI"
     },
     {
+      "concept_keys": [],
       "creator": "The Chess Giant",
       "description": "",
       "duration_seconds": null,
@@ -122785,6 +123808,7 @@
       "video_url": "https://www.youtube.com/watch?v=XHPWs6ibt-c"
     },
     {
+      "concept_keys": [],
       "creator": "ChessVibes",
       "description": "",
       "duration_seconds": null,
@@ -122798,6 +123822,7 @@
       "video_url": "https://www.youtube.com/watch?v=af8Air9_kKY"
     },
     {
+      "concept_keys": [],
       "creator": "ChessTeacher Games",
       "description": "",
       "duration_seconds": null,
@@ -122811,6 +123836,7 @@
       "video_url": "https://www.youtube.com/watch?v=dwSE222U37Y"
     },
     {
+      "concept_keys": [],
       "creator": "ChessVibes",
       "description": "",
       "duration_seconds": null,
@@ -122826,6 +123852,7 @@
       "video_url": "https://www.youtube.com/watch?v=eCkbChYLEd4"
     },
     {
+      "concept_keys": [],
       "creator": "ChessVibes",
       "description": "",
       "duration_seconds": null,
@@ -122839,6 +123866,7 @@
       "video_url": "https://www.youtube.com/watch?v=fuyecnGoiKQ"
     },
     {
+      "concept_keys": [],
       "creator": "ChessVibes",
       "description": "",
       "duration_seconds": null,
@@ -122852,6 +123880,7 @@
       "video_url": "https://www.youtube.com/watch?v=hPYvljiJWDk"
     },
     {
+      "concept_keys": [],
       "creator": "Remote Chess Academy",
       "description": "",
       "duration_seconds": null,
@@ -122865,6 +123894,7 @@
       "video_url": "https://www.youtube.com/watch?v=hn7mNdF2E_Q"
     },
     {
+      "concept_keys": [],
       "creator": "ChessVibes",
       "description": "Budapest Gambit",
       "duration_seconds": null,
@@ -122880,6 +123910,7 @@
       "video_url": "https://www.youtube.com/watch?v=iALyvNzPdJs"
     },
     {
+      "concept_keys": [],
       "creator": "Remote Chess Academy",
       "description": "",
       "duration_seconds": null,
@@ -122893,6 +123924,7 @@
       "video_url": "https://www.youtube.com/watch?v=k56f00GD59A"
     },
     {
+      "concept_keys": [],
       "creator": "ChessCenturion",
       "description": null,
       "duration_seconds": null,
@@ -122908,6 +123940,7 @@
       "video_url": "https://www.youtube.com/watch?v=lP6BgSkOPlY&t=432s"
     },
     {
+      "concept_keys": [],
       "creator": "ChessVibes",
       "description": "",
       "duration_seconds": null,
@@ -122921,6 +123954,7 @@
       "video_url": "https://www.youtube.com/watch?v=la6jIQyypNY"
     },
     {
+      "concept_keys": [],
       "creator": "ChessVibes",
       "description": "",
       "duration_seconds": null,
@@ -122934,6 +123968,7 @@
       "video_url": "https://www.youtube.com/watch?v=mJUpLyXVSVo"
     },
     {
+      "concept_keys": [],
       "creator": "ChessVibes",
       "description": "",
       "duration_seconds": null,
@@ -122947,6 +123982,7 @@
       "video_url": "https://www.youtube.com/watch?v=ns8bbZ5OJxw"
     },
     {
+      "concept_keys": [],
       "creator": "ChessVibes",
       "description": "",
       "duration_seconds": null,
@@ -122960,6 +123996,7 @@
       "video_url": "https://www.youtube.com/watch?v=o7ALEPcUaSU"
     },
     {
+      "concept_keys": [],
       "creator": "Remote Chess Academy",
       "description": "",
       "duration_seconds": null,
@@ -122973,6 +124010,7 @@
       "video_url": "https://www.youtube.com/watch?v=rXHnS9Dgo3c"
     },
     {
+      "concept_keys": [],
       "creator": "ChessTeacher Games",
       "description": "",
       "duration_seconds": null,
@@ -122986,6 +124024,7 @@
       "video_url": "https://www.youtube.com/watch?v=sXOTeHbszqg"
     },
     {
+      "concept_keys": [],
       "creator": "ChessVibes",
       "description": "",
       "duration_seconds": null,
@@ -122999,6 +124038,7 @@
       "video_url": "https://www.youtube.com/watch?v=uA-ybJodO70"
     },
     {
+      "concept_keys": [],
       "creator": "ChessVibes",
       "description": "",
       "duration_seconds": null,
@@ -123012,6 +124052,7 @@
       "video_url": "https://www.youtube.com/watch?v=ump_jFX5oXQ"
     },
     {
+      "concept_keys": [],
       "creator": "ChessVibes",
       "description": "",
       "duration_seconds": null,
@@ -123025,6 +124066,7 @@
       "video_url": "https://www.youtube.com/watch?v=wNic3uCaBTk"
     },
     {
+      "concept_keys": [],
       "creator": "ChessVibes",
       "description": "",
       "duration_seconds": null,
@@ -123038,6 +124080,7 @@
       "video_url": "https://www.youtube.com/watch?v=wdRIBdIySrg"
     },
     {
+      "concept_keys": [],
       "creator": "Remote Chess Academy",
       "description": "",
       "duration_seconds": null,
@@ -123051,6 +124094,7 @@
       "video_url": "https://www.youtube.com/watch?v=xd5rR7tCEuI"
     },
     {
+      "concept_keys": [],
       "creator": "ChesswithAkeem",
       "description": "",
       "duration_seconds": null,
@@ -123064,6 +124108,7 @@
       "video_url": "https://www.youtube.com/watch?v=y9ET5-Q35pg"
     },
     {
+      "concept_keys": [],
       "creator": "ChessVibes",
       "description": "",
       "duration_seconds": null,
@@ -123077,6 +124122,7 @@
       "video_url": "https://www.youtube.com/watch?v=yYgQ4WxJMBQ"
     },
     {
+      "concept_keys": [],
       "creator": "Yellow Rook",
       "description": "",
       "duration_seconds": null,

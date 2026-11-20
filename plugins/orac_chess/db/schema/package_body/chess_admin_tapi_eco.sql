@@ -229,18 +229,33 @@ create or replace package body orac_chess.chess_admin_tapi as
       raise;
   end;
   procedure save_concept(p_id in out number, p_expected_version in number, p_concept_code in varchar2, p_name in varchar2, p_category_code in varchar2, p_description in clob, p_new_version out number) is
+    l_order number;
+    l_difficulty varchar2(20);
+  begin
+    if p_id is not null then
+      select learning_order,difficulty_code into l_order,l_difficulty from chess_concept where concept_id=p_id;
+    end if;
+    save_concept(p_id,p_expected_version,p_concept_code,p_name,p_category_code,p_description,l_order,l_difficulty,p_new_version);
+  exception when no_data_found then raise_application_error(-20008,'Record does not exist.');
+  end;
+  procedure save_concept(p_id in out number, p_expected_version in number, p_concept_code in varchar2, p_name in varchar2, p_category_code in varchar2, p_description in clob, p_learning_order in number, p_difficulty_code in varchar2, p_new_version out number) is
     l_version number;
   begin
     savepoint chess_admin_save;
     chess_validation_api.lock_control;
     if p_id is null
     then
-      insert into chess_concept (concept_code, name, category_code, description)
-      values (p_concept_code, p_name, p_category_code, p_description) returning concept_id,row_version into p_id,p_new_version;
+      insert into chess_concept (concept_code, name, category_code, description, learning_order, difficulty_code)
+      values (p_concept_code, p_name, p_category_code, p_description, p_learning_order, p_difficulty_code) returning concept_id,row_version into p_id,p_new_version;
     else
       select row_version into l_version from chess_concept where concept_id=p_id for update;
+      declare l_code varchar2(100);
+      begin
+        select concept_code into l_code from chess_concept where concept_id=p_id;
+        if l_code != p_concept_code then raise_application_error(-20014,'Concept codes are immutable.'); end if;
+      end;
       chess_validation_api.require_version(l_version,p_expected_version);
-      update chess_concept set concept_code=p_concept_code, name=p_name, category_code=p_category_code, description=p_description, row_version=row_version+1
+      update chess_concept set concept_code=p_concept_code, name=p_name, category_code=p_category_code, description=p_description, learning_order=p_learning_order, difficulty_code=p_difficulty_code, row_version=row_version+1
       where concept_id=p_id returning row_version into p_new_version;
     end if;
   exception

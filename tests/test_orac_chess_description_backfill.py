@@ -44,11 +44,12 @@ def test_description_repair_is_narrow_atomic_and_api_mediated() -> None:
     assert sql.index('l_video.video_id := null') < sql.index('  end;\n  if l_video') < sql.index('save_video(')
 
 
-def test_description_repair_follows_the_released_starter_changeset() -> None:
-    """The existing post-ECO controller reaches exactly one later immutable repair."""
+def test_historical_description_repair_is_preserved_outside_current_seed_path() -> None:
+    """Current desired-state seeds supersede immutable retained historical batches."""
     controller = ROOT / 'db/liquibase/controllers/15_eco_seed_batches.xml'
     includes = [node.attrib['file'] for node in ET.parse(controller).getroot()]
     repair = '../../schema/seed_data/chess_descriptions_2026_11_10.sql'
     starter = '../../schema/seed_data/chess_batch_2026_11_10_starter_catalogue.sql'
-    assert includes.count(repair) == 1 and includes.index(starter) < includes.index(repair)
+    assert repair not in includes and starter not in includes
+    assert includes.index('18_catalogue_sync.xml') < includes.index('../../schema/seed_data/chess_catalogue.sql')
     assert (controller.parent / repair).is_file()

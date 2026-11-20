@@ -29,6 +29,8 @@ create or replace package orac_chess.chess_admin_tapi authid definer as
   procedure delete_gambit(p_id number, p_expected_version number);
   -- Insert when p_id is null; otherwise require the observed version. Return the new version.
   procedure save_concept(p_id in out number, p_expected_version in number, p_concept_code in varchar2, p_name in varchar2, p_category_code in varchar2, p_description in clob, p_new_version out number);
+  -- Metadata overload; the original signature preserves existing learning metadata.
+  procedure save_concept(p_id in out number, p_expected_version in number, p_concept_code in varchar2, p_name in varchar2, p_category_code in varchar2, p_description in clob, p_learning_order in number, p_difficulty_code in varchar2, p_new_version out number);
   -- Require the observed version and reject referenced rows; caller owns commit/rollback.
   procedure delete_concept(p_id number, p_expected_version number);
   -- Insert when p_id is null; otherwise require the observed version. Return the new version.

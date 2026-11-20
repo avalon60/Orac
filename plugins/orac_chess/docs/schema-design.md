@@ -976,8 +976,8 @@ metadata, not another reference catalogue. It has these columns:
 | Column | Role |
 | --- | --- |
 | `catalogue_key` | Stable source key, primary key, up to 100 characters |
-| `entity_kind` | `OPENING`, `GAMBIT` or `VARIATION` |
-| `opening_id`, `gambit_id`, `variation_id` | Individually unique nullable domain foreign keys; only the matching kind is populated |
+| `entity_kind` | `OPENING`, `GAMBIT`, `VARIATION` or `CONCEPT` |
+| `opening_id`, `gambit_id`, `variation_id`, `concept_id` | Individually unique nullable domain foreign keys; only the matching kind is populated |
 | `ownership` | `CREATED` or scalar-protected `ADOPTED` |
 | `source_revision` | Last reconciled semantic source revision |
 | `last_source_hash` | 32-byte SHA-256 of desired fields and sorted relationship sets |
@@ -1006,3 +1006,30 @@ projection and catalogue API are installed before the current complete desired
 state. Historical description and release batch files remain unchanged on disk
 and are retired from active includes. Catalogue compilation is explicitly repeated after view
 replacement. Gambit strategy has no historical rowtype consumer at that boundary.
+
+
+## Concept curriculum and catalogue ownership — 15-Nov-2026
+
+The existing `CHESS_CONCEPT` representation now adds nullable `learning_order`
+and `difficulty_code` through `alter_table/chess_concept_learning.sql`, before
+administration view/package replacement. Positive category-local learning ranks
+and BEGINNER/INTERMEDIATE/ADVANCED difficulty values are validated. Existing
+manual rows can retain null metadata. The old `save_concept` signature remains
+available and retains metadata on updates; a metadata-aware overload supports
+seed management. `CHESS_CONCEPT_V` exposes both fields.
+
+The existing private ledger gains `concept_id`, a unique constraint and an
+`ON DELETE SET NULL` foreign key, through `chess_catalogue_concept.sql` and its
+companion constraints. Forward checks permit `CONCEPT` and only its matching
+subject ID, preserving null tombstone IDs. No new ownership table is introduced.
+Controller `18_catalogue_sync.xml` applies those changes before compiling the
+extended catalogue API. Concept identity resolves through immutable
+`concept_code`, with the same adoption, field overrides and no-op handling as
+other catalogue entities.
+
+Concept-to-opening/gambit/variation links continue to use their existing tables
+and public APIs. Video links use `CHESS_VIDEO_CONCEPT`, alongside existing
+Opening, Gambit and Variation video links. No duplicate video metadata store or
+new grants are needed. Current catalogue SQL precedes current video SQL so all
+referenced concepts exist before link creation. The [concept guide](concepts.md)
+documents content maintenance and additive video-link policy.

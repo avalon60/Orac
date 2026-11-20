@@ -2690,6 +2690,7 @@ begin
 wwv_flow_imp_page.create_page(
  p_id=>0
 ,p_name=>'Global Page'
+
 ,p_step_title=>'Global Page'
 ,p_autocomplete_on_off=>'OFF'
 ,p_page_template_options=>'#DEFAULT#'
@@ -2711,6 +2712,32 @@ wwv_flow_imp_page.create_page_plug(
 ,p_plug_query_num_rows=>15
 ,p_ai_enabled=>false
 );
+wwv_flow_imp_page.create_page_da_event(
+ p_id=>wwv_flow_imp.id(97200000000000000)
+,p_name=>'Release closed Video date popup'
+,p_event_sequence=>90
+,p_bind_type=>'bind'
+,p_bind_event_type=>'ready'
+);
+wwv_flow_imp_page.create_page_da_action(
+ p_id=>wwv_flow_imp.id(97200000000000001)
+,p_event_id=>wwv_flow_imp.id(97200000000000000)
+,p_event_result=>'TRUE'
+,p_action_sequence=>10
+,p_execute_on_page_init=>'Y'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
+,p_attribute_01=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'// Author: Clive Bostock',
+'// Date: 15-Nov-2026',
+'// Purpose: Remove the closed Video drawer date popup before the next drawer opens.',
+'// Usage: Global page dialog close and cancel lifecycle.',
+'apex.jQuery(apex.gPageContext$).off("apexafterclosecanceldialog.chessVideoDateCleanup").on("apexafterclosecanceldialog.chessVideoDateCleanup", function(event, data) {',
+'  if (data && String(data.dialogPageId) === "41") {',
+'    apex.jQuery("#P41_PUBLISHED_ON_dialog.ui-dialog-content").remove();',
+'  }',
+'});'))
+);
+
 end;
 /
 prompt --application/pages/page_00001
@@ -2931,7 +2958,18 @@ wwv_flow_imp_page.create_page(
 '.chess-eco-list > details[open] { flex-basis: 100%; }',
 '.chess-eco-description { white-space: pre-wrap; overflow-wrap: anywhere; }'))
 -- END GENERATED ECO CSS_11
+ || chr(10) || '#chess-maintenance-actions { position:fixed; bottom:0; left:0; right:0; z-index:600; margin:0; padding-bottom:env(safe-area-inset-bottom); box-shadow:0 -2px 8px rgba(0,0,0,.12); } .t-Body-contentInner { padding-bottom:7rem; }'
 );
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(97100000000000011)
+,p_plug_name=>'Actions'
+,p_region_name=>'chess-maintenance-actions'
+,p_region_template_options=>'#DEFAULT#'
+,p_plug_template=>2126429139436695430
+,p_plug_display_sequence=>999
+,p_include_in_reg_disp_sel_yn=>'N'
+);
+
 -- BEGIN GENERATED ECO DIRECT_11
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(99100000000000011)
@@ -3141,36 +3179,36 @@ wwv_flow_imp_page.create_page_button(
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(27430604072874922)
 ,p_button_sequence=>10
-,p_button_plug_id=>wwv_flow_imp.id(27430604072874915)
+,p_button_plug_id=>wwv_flow_imp.id(97100000000000011)
 ,p_button_name=>'SAVE'
 ,p_button_action=>'SUBMIT'
-,p_button_template_options=>'#DEFAULT#'
+,p_button_template_options=>'#DEFAULT#:t-Button--hot'
 ,p_button_template_id=>4072362960822175091
 ,p_button_image_alt=>'Save'
-,p_button_position=>'CHANGE'
+,p_button_position=>'NEXT'
 );
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(27430604072874923)
 ,p_button_sequence=>20
-,p_button_plug_id=>wwv_flow_imp.id(27430604072874915)
+,p_button_plug_id=>wwv_flow_imp.id(97100000000000011)
 ,p_button_name=>'DELETE'
 ,p_button_action=>'SUBMIT'
-,p_button_template_options=>'#DEFAULT#'
+,p_button_template_options=>'#DEFAULT#:t-Button--danger'
 ,p_button_template_id=>4072362960822175091
 ,p_button_image_alt=>'Delete'
-,p_button_position=>'CHANGE'
+,p_button_position=>'DELETE'
 ,p_confirm_message=>'Delete this record? Referenced records cannot be deleted.'
 );
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(27430604072874924)
 ,p_button_sequence=>30
-,p_button_plug_id=>wwv_flow_imp.id(27430604072874915)
+,p_button_plug_id=>wwv_flow_imp.id(97100000000000011)
 ,p_button_name=>'CANCEL'
 ,p_button_action=>'REDIRECT_PAGE'
 ,p_button_template_options=>'#DEFAULT#'
 ,p_button_template_id=>4072362960822175091
 ,p_button_image_alt=>'Cancel'
-,p_button_position=>'CHANGE'
+,p_button_position=>'CLOSE'
 ,p_button_redirect_url=>'f?p=&APP_ID.:10:&APP_SESSION.::&DEBUG.::'
 );
 wwv_flow_imp_page.create_page_branch(
@@ -3677,18 +3715,18 @@ wwv_flow_imp_page.create_page_plug(
 '  l_duration varchar2(40);',
 'begin',
 '  if :P11_OPENING_ID is null then return ''<p>Save this opening before adding videos.</p>''; end if;',
-'  l_html := l_html || ''<p><button type="button" class="t-Button" onclick="chessVideoAction(''''DIALOG'''')">Create video</button></p><ul class="t-LinksList">'';',
+'  l_html := l_html || ''<ul class="t-LinksList">'';',
 '  for r in (select v.* from orac_chess.chess_video_v v join orac_chess.chess_video_opening_v m on m.video_id=v.video_id where m.opening_id=:P11_OPENING_ID order by v.title) loop',
 '    l_duration := case when r.duration_seconds is null then null when r.duration_seconds < 3600 then to_char(trunc(r.duration_seconds/60),''FM00'') || '':'' || to_char(mod(r.duration_seconds,60),''FM00'') else to_char(trunc(r.duration_seconds/3600),''FM9999999990'') || '':'' || to_char(trunc(mod(r.duration_seconds,3600)/60),''FM00'') || '':'' || to_char(mod(r.duration_seconds,60),''FM00'') end;',
-'    l_html := l_html || ''<li><strong>'' || apex_escape.html(r.title) || ''</strong> - '' || apex_escape.html(r.creator) || '' '' || apex_escape.html(l_duration);',
+'    l_html := l_html || ''<li><span class="chess-video-actions" style="display:inline-flex;align-items:center;gap:.5rem;white-space:nowrap;margin-right:.5rem">'';',
 '    if regexp_like(r.video_url,''^https?://'',''i'') then l_html := l_html || '' <a target="_blank" rel="noopener noreferrer" href="'' || apex_escape.html_attribute(r.video_url) || ''">Watch</a>''; end if;',
-'    l_html := l_html || '' <button type="button" class="t-Button t-Button--small" onclick="chessVideoAction(''''DIALOG'''','' || r.video_id || '')">Edit video</button> <button type="button" class="t-Button t-Button--small" onclick="chessVideoAction(''''UNLINK'''','' || r.video_id || '','' || r.row_version || '')">Unlink</button></li>'';',
+'    l_html := l_html || '' <button type="button" class="t-Button t-Button--small t-Button--noLabel t-Button--icon" aria-label="Edit video" title="Edit video" onclick="chessVideoAction(''''DIALOG'''','' || r.video_id || '')"><span class="t-Icon fa fa-pencil" aria-hidden="true"></span></button> <button type="button" class="t-Button t-Button--small t-Button--noLabel t-Button--icon" aria-label="Unlink video" title="Unlink video" onclick="chessVideoAction(''''UNLINK'''','' || r.video_id || '','' || r.row_version || '')"><span class="t-Icon fa fa-unlink" aria-hidden="true"></span></button></span><strong>'' || apex_escape.html(r.title) || ''</strong> - '' || apex_escape.html(r.creator) || '' '' || apex_escape.html(l_duration) || ''</li>'';',
 '  end loop;',
-'  l_html := l_html || ''</ul><details><summary>Link existing video</summary><label for="video_search">Search videos</label><input id="video_search" type="search" oninput="apex.region(''''related_videos'''').element.find(''''.chess-video-choice'''').each(function(){this.hidden=!this.textContent.toLowerCase().includes(document.getElementById(''''video_search'''').value.toLowerCase());})"><ul>'';',
+'  l_html := l_html || ''</ul><div style="display:flex;align-items:flex-start;gap:.5rem;margin-top:.75rem"><details style="flex:1;min-width:0"><summary class="t-Button t-Button--icon t-Button--iconRight" style="display:flex;align-items:center;justify-content:center;gap:.5rem;width:10rem;box-sizing:border-box;margin-left:auto"><span class="t-Button-label">Link video</span><span class="t-Icon fa fa-link" aria-hidden="true"></span></summary><label for="video_search">Search videos</label><input id="video_search" type="search" oninput="apex.region(''''related_videos'''').element.find(''''.chess-video-choice'''').each(function(){this.hidden=!this.textContent.toLowerCase().includes(document.getElementById(''''video_search'''').value.toLowerCase());})"><ul>'';',
 '  for r in (select v.video_id,v.title,v.creator,v.platform,v.row_version from orac_chess.chess_video_v v where not exists (select 1 from orac_chess.chess_video_opening_v m where m.video_id=v.video_id and m.opening_id=:P11_OPENING_ID) order by v.title) loop',
 '    l_html := l_html || ''<li class="chess-video-choice">'' || apex_escape.html(r.title) || '' - '' || apex_escape.html(r.creator) || '' - '' || apex_escape.html(r.platform) || '' <button type="button" class="t-Button t-Button--small" onclick="chessVideoAction(''''LINK'''','' || r.video_id || '','' || r.row_version || '')">Link</button></li>'';',
 '  end loop;',
-'  return l_html || ''</ul></details></div>'';',
+'  return l_html || ''</ul></details><button type="button" class="t-Button t-Button--icon t-Button--iconRight" style="display:flex;align-items:center;justify-content:center;gap:.5rem;width:10rem;box-sizing:border-box;flex-shrink:0" onclick="chessVideoAction(''''DIALOG'''')"><span class="t-Button-label">Create video</span><span class="t-Icon fa fa-plus" aria-hidden="true"></span></button></div></div>'';',
 'end;'))
 ,p_plug_source_type=>'NATIVE_DYNAMIC_CONTENT'
 ,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('expand_shortcuts','N','output_as','HTML','show_line_breaks','Y')).to_clob
@@ -4096,7 +4134,18 @@ wwv_flow_imp_page.create_page(
 '.chess-eco-list > details[open] { flex-basis: 100%; }',
 '.chess-eco-description { white-space: pre-wrap; overflow-wrap: anywhere; }'))
 -- END GENERATED ECO CSS_21
+ || chr(10) || '#chess-maintenance-actions { position:fixed; bottom:0; left:0; right:0; z-index:600; margin:0; padding-bottom:env(safe-area-inset-bottom); box-shadow:0 -2px 8px rgba(0,0,0,.12); } .t-Body-contentInner { padding-bottom:7rem; }'
 );
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(97100000000000021)
+,p_plug_name=>'Actions'
+,p_region_name=>'chess-maintenance-actions'
+,p_region_template_options=>'#DEFAULT#'
+,p_plug_template=>2126429139436695430
+,p_plug_display_sequence=>999
+,p_include_in_reg_disp_sel_yn=>'N'
+);
+
 -- BEGIN GENERATED ECO DIRECT_21
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(99100000000000021)
@@ -4245,36 +4294,36 @@ wwv_flow_imp_page.create_page_button(
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(27430604072874968)
 ,p_button_sequence=>10
-,p_button_plug_id=>wwv_flow_imp.id(27430604072874963)
+,p_button_plug_id=>wwv_flow_imp.id(97100000000000021)
 ,p_button_name=>'SAVE'
 ,p_button_action=>'SUBMIT'
-,p_button_template_options=>'#DEFAULT#'
+,p_button_template_options=>'#DEFAULT#:t-Button--hot'
 ,p_button_template_id=>4072362960822175091
 ,p_button_image_alt=>'Save'
-,p_button_position=>'CHANGE'
+,p_button_position=>'NEXT'
 );
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(27430604072874969)
 ,p_button_sequence=>20
-,p_button_plug_id=>wwv_flow_imp.id(27430604072874963)
+,p_button_plug_id=>wwv_flow_imp.id(97100000000000021)
 ,p_button_name=>'DELETE'
 ,p_button_action=>'SUBMIT'
-,p_button_template_options=>'#DEFAULT#'
+,p_button_template_options=>'#DEFAULT#:t-Button--danger'
 ,p_button_template_id=>4072362960822175091
 ,p_button_image_alt=>'Delete'
-,p_button_position=>'CHANGE'
+,p_button_position=>'DELETE'
 ,p_confirm_message=>'Delete this record? Referenced records cannot be deleted.'
 );
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(27430604072874970)
 ,p_button_sequence=>30
-,p_button_plug_id=>wwv_flow_imp.id(27430604072874963)
+,p_button_plug_id=>wwv_flow_imp.id(97100000000000021)
 ,p_button_name=>'CANCEL'
 ,p_button_action=>'REDIRECT_PAGE'
 ,p_button_template_options=>'#DEFAULT#'
 ,p_button_template_id=>4072362960822175091
 ,p_button_image_alt=>'Cancel'
-,p_button_position=>'CHANGE'
+,p_button_position=>'CLOSE'
 ,p_button_redirect_url=>'f?p=&APP_ID.:20:&APP_SESSION.::&DEBUG.::'
 );
 wwv_flow_imp_page.create_page_branch(
@@ -4710,18 +4759,18 @@ wwv_flow_imp_page.create_page_plug(
 '  l_duration varchar2(40);',
 'begin',
 '  if :P21_GAMBIT_ID is null then return ''<p>Save this gambit before adding videos.</p>''; end if;',
-'  l_html := l_html || ''<p><button type="button" class="t-Button" onclick="chessVideoAction(''''DIALOG'''')">Create video</button></p><ul class="t-LinksList">'';',
+'  l_html := l_html || ''<ul class="t-LinksList">'';',
 '  for r in (select v.* from orac_chess.chess_video_v v join orac_chess.chess_video_gambit_v m on m.video_id=v.video_id where m.gambit_id=:P21_GAMBIT_ID order by v.title) loop',
 '    l_duration := case when r.duration_seconds is null then null when r.duration_seconds < 3600 then to_char(trunc(r.duration_seconds/60),''FM00'') || '':'' || to_char(mod(r.duration_seconds,60),''FM00'') else to_char(trunc(r.duration_seconds/3600),''FM9999999990'') || '':'' || to_char(trunc(mod(r.duration_seconds,3600)/60),''FM00'') || '':'' || to_char(mod(r.duration_seconds,60),''FM00'') end;',
-'    l_html := l_html || ''<li><strong>'' || apex_escape.html(r.title) || ''</strong> - '' || apex_escape.html(r.creator) || '' '' || apex_escape.html(l_duration);',
+'    l_html := l_html || ''<li><span class="chess-video-actions" style="display:inline-flex;align-items:center;gap:.5rem;white-space:nowrap;margin-right:.5rem">'';',
 '    if regexp_like(r.video_url,''^https?://'',''i'') then l_html := l_html || '' <a target="_blank" rel="noopener noreferrer" href="'' || apex_escape.html_attribute(r.video_url) || ''">Watch</a>''; end if;',
-'    l_html := l_html || '' <button type="button" class="t-Button t-Button--small" onclick="chessVideoAction(''''DIALOG'''','' || r.video_id || '')">Edit video</button> <button type="button" class="t-Button t-Button--small" onclick="chessVideoAction(''''UNLINK'''','' || r.video_id || '','' || r.row_version || '')">Unlink</button></li>'';',
+'    l_html := l_html || '' <button type="button" class="t-Button t-Button--small t-Button--noLabel t-Button--icon" aria-label="Edit video" title="Edit video" onclick="chessVideoAction(''''DIALOG'''','' || r.video_id || '')"><span class="t-Icon fa fa-pencil" aria-hidden="true"></span></button> <button type="button" class="t-Button t-Button--small t-Button--noLabel t-Button--icon" aria-label="Unlink video" title="Unlink video" onclick="chessVideoAction(''''UNLINK'''','' || r.video_id || '','' || r.row_version || '')"><span class="t-Icon fa fa-unlink" aria-hidden="true"></span></button></span><strong>'' || apex_escape.html(r.title) || ''</strong> - '' || apex_escape.html(r.creator) || '' '' || apex_escape.html(l_duration) || ''</li>'';',
 '  end loop;',
-'  l_html := l_html || ''</ul><details><summary>Link existing video</summary><label for="video_search">Search videos</label><input id="video_search" type="search" oninput="apex.region(''''related_videos'''').element.find(''''.chess-video-choice'''').each(function(){this.hidden=!this.textContent.toLowerCase().includes(document.getElementById(''''video_search'''').value.toLowerCase());})"><ul>'';',
+'  l_html := l_html || ''</ul><div style="display:flex;align-items:flex-start;gap:.5rem;margin-top:.75rem"><details style="flex:1;min-width:0"><summary class="t-Button t-Button--icon t-Button--iconRight" style="display:flex;align-items:center;justify-content:center;gap:.5rem;width:10rem;box-sizing:border-box;margin-left:auto"><span class="t-Button-label">Link video</span><span class="t-Icon fa fa-link" aria-hidden="true"></span></summary><label for="video_search">Search videos</label><input id="video_search" type="search" oninput="apex.region(''''related_videos'''').element.find(''''.chess-video-choice'''').each(function(){this.hidden=!this.textContent.toLowerCase().includes(document.getElementById(''''video_search'''').value.toLowerCase());})"><ul>'';',
 '  for r in (select v.video_id,v.title,v.creator,v.platform,v.row_version from orac_chess.chess_video_v v where not exists (select 1 from orac_chess.chess_video_gambit_v m where m.video_id=v.video_id and m.gambit_id=:P21_GAMBIT_ID) order by v.title) loop',
 '    l_html := l_html || ''<li class="chess-video-choice">'' || apex_escape.html(r.title) || '' - '' || apex_escape.html(r.creator) || '' - '' || apex_escape.html(r.platform) || '' <button type="button" class="t-Button t-Button--small" onclick="chessVideoAction(''''LINK'''','' || r.video_id || '','' || r.row_version || '')">Link</button></li>'';',
 '  end loop;',
-'  return l_html || ''</ul></details></div>'';',
+'  return l_html || ''</ul></details><button type="button" class="t-Button t-Button--icon t-Button--iconRight" style="display:flex;align-items:center;justify-content:center;gap:.5rem;width:10rem;box-sizing:border-box;flex-shrink:0" onclick="chessVideoAction(''''DIALOG'''')"><span class="t-Button-label">Create video</span><span class="t-Icon fa fa-plus" aria-hidden="true"></span></button></div></div>'';',
 'end;'))
 ,p_plug_source_type=>'NATIVE_DYNAMIC_CONTENT'
 ,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('expand_shortcuts','N','output_as','HTML','show_line_breaks','Y')).to_clob
@@ -5324,19 +5373,6 @@ wwv_flow_imp_page.create_page_plug(
   'show_line_breaks', 'Y')).to_clob
 );
 wwv_flow_imp_page.create_page_button(
- p_id=>wwv_flow_imp.id(99680000000001030)
-,p_button_sequence=>10
-,p_button_plug_id=>wwv_flow_imp.id(27430604072874975)
-,p_button_name=>'CREATE_BOTTOM'
-,p_button_action=>'REDIRECT_PAGE'
-,p_button_template_options=>'#DEFAULT#'
-,p_button_template_id=>4072362960822175091
-,p_button_is_hot=>'Y'
-,p_button_image_alt=>'Create variation'
-,p_button_position=>'CHANGE'
-,p_button_redirect_url=>'f?p=&APP_ID.:31:&APP_SESSION.::&DEBUG.:31:'
-);
-wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(84715302036390572)
 ,p_button_sequence=>10
 ,p_button_plug_id=>wwv_flow_imp.id(27430604072874975)
@@ -5347,6 +5383,19 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_is_hot=>'Y'
 ,p_button_image_alt=>'Create variation'
 ,p_button_position=>'RIGHT_OF_IR_SEARCH_BAR'
+,p_button_redirect_url=>'f?p=&APP_ID.:31:&APP_SESSION.::&DEBUG.:31:'
+);
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(99680000000001030)
+,p_button_sequence=>10
+,p_button_plug_id=>wwv_flow_imp.id(27430604072874975)
+,p_button_name=>'CREATE_BOTTOM'
+,p_button_action=>'REDIRECT_PAGE'
+,p_button_template_options=>'#DEFAULT#'
+,p_button_template_id=>4072362960822175091
+,p_button_is_hot=>'Y'
+,p_button_image_alt=>'Create variation'
+,p_button_position=>'CHANGE'
 ,p_button_redirect_url=>'f?p=&APP_ID.:31:&APP_SESSION.::&DEBUG.:31:'
 );
 wwv_flow_imp_page.create_page_da_event(
@@ -5393,6 +5442,17 @@ wwv_flow_imp_page.create_page(
 '.chess-eco-description { white-space: pre-wrap; overflow-wrap: anywhere; }'))
 -- END GENERATED ECO CSS_31
 );
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(97100000000000031)
+,p_plug_name=>'Actions'
+,p_region_name=>'chess-maintenance-actions'
+,p_region_template_options=>'#DEFAULT#'
+,p_plug_template=>2126429139436695430
+,p_plug_display_sequence=>999
+,p_include_in_reg_disp_sel_yn=>'N'
+,p_plug_display_point=>'REGION_POSITION_03'
+);
+
 -- BEGIN GENERATED ECO DIRECT_31
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(99100000000000031)
@@ -5468,25 +5528,25 @@ wwv_flow_imp_page.create_page_plug(
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(84715302036390553)
 ,p_button_sequence=>10
-,p_button_plug_id=>wwv_flow_imp.id(27430604072874988)
+,p_button_plug_id=>wwv_flow_imp.id(97100000000000031)
 ,p_button_name=>'SAVE'
 ,p_button_action=>'SUBMIT'
-,p_button_template_options=>'#DEFAULT#'
+,p_button_template_options=>'#DEFAULT#:t-Button--hot'
 ,p_button_template_id=>4072362960822175091
 ,p_button_is_hot=>'Y'
 ,p_button_image_alt=>'Save'
-,p_button_position=>'CHANGE'
+,p_button_position=>'NEXT'
 );
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(84715302036390554)
 ,p_button_sequence=>20
-,p_button_plug_id=>wwv_flow_imp.id(27430604072874988)
+,p_button_plug_id=>wwv_flow_imp.id(97100000000000031)
 ,p_button_name=>'DELETE'
 ,p_button_action=>'SUBMIT'
 ,p_button_template_options=>'#DEFAULT#:t-Button--danger'
 ,p_button_template_id=>4072362960822175091
 ,p_button_image_alt=>'Delete'
-,p_button_position=>'CHANGE'
+,p_button_position=>'DELETE'
 ,p_button_execute_validations=>'N'
 ,p_confirm_message=>'Delete this variation? Referenced records cannot be deleted.'
 ,p_confirm_style=>'danger'
@@ -5496,13 +5556,13 @@ wwv_flow_imp_page.create_page_button(
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(27430604072875002)
 ,p_button_sequence=>30
-,p_button_plug_id=>wwv_flow_imp.id(27430604072874988)
+,p_button_plug_id=>wwv_flow_imp.id(97100000000000031)
 ,p_button_name=>'CANCEL'
 ,p_button_action=>'REDIRECT_PAGE'
 ,p_button_template_options=>'#DEFAULT#'
 ,p_button_template_id=>4072362960822175091
 ,p_button_image_alt=>'Cancel'
-,p_button_position=>'CHANGE'
+,p_button_position=>'CLOSE'
 ,p_button_redirect_url=>'javascript:apex.navigation.dialog.cancel(true);'
 );
 wwv_flow_imp_page.create_page_item(
@@ -6323,8 +6383,31 @@ wwv_flow_imp_page.create_page(
 ,p_protection_level=>'C'
 );
 wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(97100000000000041)
+,p_plug_name=>'Actions'
+,p_region_name=>'chess-maintenance-actions'
+,p_region_template_options=>'#DEFAULT#'
+,p_plug_template=>2126429139436695430
+,p_plug_display_sequence=>999
+,p_include_in_reg_disp_sel_yn=>'N'
+,p_plug_display_point=>'REGION_POSITION_03'
+);
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(97000000000000041)
+,p_plug_name=>'View'
+,p_plug_template=>4501440665235496320
+,p_plug_display_sequence=>5
+,p_plug_source_type=>'NATIVE_DISPLAY_SELECTOR'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'display_region_icons', 'N',
+  'include_show_all', 'N',
+  'rds_mode', 'STANDARD',
+  'remember_selection', 'N')).to_clob
+);
+wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(27430604072875020)
 ,p_plug_name=>'Video details'
+,p_include_in_reg_disp_sel_yn=>'Y'
 ,p_region_template_options=>'#DEFAULT#'
 ,p_plug_template=>4072358936313175081
 ,p_plug_display_sequence=>10
@@ -6335,7 +6418,8 @@ wwv_flow_imp_page.create_page_plug(
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(27430604072875038)
-,p_plug_name=>'Video Opening'
+,p_plug_name=>'Openings'
+,p_include_in_reg_disp_sel_yn=>'Y'
 ,p_region_template_options=>'#DEFAULT#'
 ,p_plug_template=>4072358936313175081
 ,p_plug_display_sequence=>51
@@ -6387,7 +6471,8 @@ wwv_flow_imp_page.create_worksheet_rpt(
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(27430604072875047)
-,p_plug_name=>'Video Gambit'
+,p_plug_name=>'Gambits'
+,p_include_in_reg_disp_sel_yn=>'Y'
 ,p_region_template_options=>'#DEFAULT#'
 ,p_plug_template=>4072358936313175081
 ,p_plug_display_sequence=>52
@@ -6439,7 +6524,8 @@ wwv_flow_imp_page.create_worksheet_rpt(
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(27430604072875056)
-,p_plug_name=>'Video Variation'
+,p_plug_name=>'Variations'
+,p_include_in_reg_disp_sel_yn=>'Y'
 ,p_region_template_options=>'#DEFAULT#'
 ,p_plug_template=>4072358936313175081
 ,p_plug_display_sequence=>53
@@ -6558,24 +6644,24 @@ wwv_flow_imp_page.create_page_button(
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(27430604072875031)
 ,p_button_sequence=>10
-,p_button_plug_id=>wwv_flow_imp.id(27430604072875020)
+,p_button_plug_id=>wwv_flow_imp.id(97100000000000041)
 ,p_button_name=>'SAVE'
 ,p_button_action=>'SUBMIT'
-,p_button_template_options=>'#DEFAULT#'
+,p_button_template_options=>'#DEFAULT#:t-Button--hot'
 ,p_button_template_id=>4072362960822175091
 ,p_button_image_alt=>'Save'
-,p_button_position=>'CHANGE'
+,p_button_position=>'NEXT'
 );
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(27430604072875032)
 ,p_button_sequence=>20
-,p_button_plug_id=>wwv_flow_imp.id(27430604072875020)
+,p_button_plug_id=>wwv_flow_imp.id(97100000000000041)
 ,p_button_name=>'DELETE'
 ,p_button_action=>'SUBMIT'
-,p_button_template_options=>'#DEFAULT#'
+,p_button_template_options=>'#DEFAULT#:t-Button--danger'
 ,p_button_template_id=>4072362960822175091
 ,p_button_image_alt=>'Delete'
-,p_button_position=>'CHANGE'
+,p_button_position=>'DELETE'
 ,p_button_execute_validations=>'N'
 ,p_button_condition=>'P41_VIDEO_ID'
 ,p_button_condition_type=>'ITEM_IS_NOT_NULL'
@@ -6585,13 +6671,13 @@ wwv_flow_imp_page.create_page_button(
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(27430604072875033)
 ,p_button_sequence=>30
-,p_button_plug_id=>wwv_flow_imp.id(27430604072875020)
+,p_button_plug_id=>wwv_flow_imp.id(97100000000000041)
 ,p_button_name=>'CANCEL'
 ,p_button_action=>'REDIRECT_PAGE'
 ,p_button_template_options=>'#DEFAULT#'
 ,p_button_template_id=>4072362960822175091
 ,p_button_image_alt=>'Cancel'
-,p_button_position=>'CHANGE'
+,p_button_position=>'CLOSE'
 ,p_button_redirect_url=>'javascript:apex.navigation.dialog.cancel(true);'
 ,p_button_execute_validations=>'N'
 );
@@ -6624,7 +6710,9 @@ wwv_flow_imp_page.create_page_item(
 wwv_flow_imp_page.create_page_item(
  p_id=>wwv_flow_imp.id(27430604072875023)
 ,p_name=>'P41_PLATFORM'
-,p_item_sequence=>10
+,p_item_sequence=>40
+,p_begin_on_new_line=>'Y'
+,p_colspan=>6
 ,p_item_plug_id=>wwv_flow_imp.id(27430604072875020)
 ,p_prompt=>'Platform'
 ,p_display_as=>'NATIVE_SELECT_LIST'
@@ -6638,7 +6726,9 @@ wwv_flow_imp_page.create_page_item(
 wwv_flow_imp_page.create_page_item(
  p_id=>wwv_flow_imp.id(27430604072875024)
 ,p_name=>'P41_EXTERNAL_VIDEO_ID'
-,p_item_sequence=>12
+,p_item_sequence=>30
+,p_begin_on_new_line=>'Y'
+,p_colspan=>12
 ,p_item_plug_id=>wwv_flow_imp.id(27430604072875020)
 ,p_prompt=>'External Video Id'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -6653,7 +6743,9 @@ wwv_flow_imp_page.create_page_item(
 wwv_flow_imp_page.create_page_item(
  p_id=>wwv_flow_imp.id(27430604072875025)
 ,p_name=>'P41_VIDEO_URL'
-,p_item_sequence=>11
+,p_item_sequence=>20
+,p_begin_on_new_line=>'Y'
+,p_colspan=>12
 ,p_item_plug_id=>wwv_flow_imp.id(27430604072875020)
 ,p_prompt=>'Video Url'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -6668,7 +6760,9 @@ wwv_flow_imp_page.create_page_item(
 wwv_flow_imp_page.create_page_item(
  p_id=>wwv_flow_imp.id(27430604072875026)
 ,p_name=>'P41_TITLE'
-,p_item_sequence=>13
+,p_item_sequence=>10
+,p_begin_on_new_line=>'Y'
+,p_colspan=>12
 ,p_item_plug_id=>wwv_flow_imp.id(27430604072875020)
 ,p_prompt=>'Title'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -6683,7 +6777,9 @@ wwv_flow_imp_page.create_page_item(
 wwv_flow_imp_page.create_page_item(
  p_id=>wwv_flow_imp.id(27430604072875027)
 ,p_name=>'P41_CREATOR'
-,p_item_sequence=>14
+,p_item_sequence=>50
+,p_begin_on_new_line=>'N'
+,p_colspan=>6
 ,p_item_plug_id=>wwv_flow_imp.id(27430604072875020)
 ,p_prompt=>'Creator'
 ,p_display_as=>'NATIVE_POPUP_LOV'
@@ -6707,7 +6803,9 @@ wwv_flow_imp_page.create_page_item(
  p_id=>wwv_flow_imp.id(27430604072875028)
 ,p_name=>'P41_DESCRIPTION'
 ,p_data_type=>'CLOB'
-,p_item_sequence=>15
+,p_item_sequence=>60
+,p_begin_on_new_line=>'Y'
+,p_colspan=>12
 ,p_item_plug_id=>wwv_flow_imp.id(27430604072875020)
 ,p_prompt=>'Description'
 ,p_display_as=>'NATIVE_TEXTAREA'
@@ -6719,7 +6817,9 @@ wwv_flow_imp_page.create_page_item(
 wwv_flow_imp_page.create_page_item(
  p_id=>wwv_flow_imp.id(27430604072875029)
 ,p_name=>'P41_DURATION_SECONDS'
-,p_item_sequence=>16
+,p_item_sequence=>70
+,p_begin_on_new_line=>'Y'
+,p_colspan=>6
 ,p_item_plug_id=>wwv_flow_imp.id(27430604072875020)
 ,p_prompt=>'Duration (MM:SS or HH:MM:SS)'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
@@ -6732,7 +6832,9 @@ wwv_flow_imp_page.create_page_item(
 wwv_flow_imp_page.create_page_item(
  p_id=>wwv_flow_imp.id(27430604072875030)
 ,p_name=>'P41_PUBLISHED_ON'
-,p_item_sequence=>17
+,p_item_sequence=>80
+,p_begin_on_new_line=>'N'
+,p_colspan=>6
 ,p_item_plug_id=>wwv_flow_imp.id(27430604072875020)
 ,p_prompt=>'Published On'
 ,p_format_mask=>'DD-Mon-YYYY'
@@ -6827,6 +6929,73 @@ wwv_flow_imp_page.create_page_da_action(
 '        apex.item("P41_EXTERNAL_VIDEO_ID").setValue(id);',
 '    }',
 '}());'))
+);
+wwv_flow_imp_page.create_page_da_event(
+ p_id=>wwv_flow_imp.id(84715302036390903)
+,p_name=>'Normalise published date on change'
+,p_event_sequence=>20
+,p_triggering_element_type=>'ITEM'
+,p_triggering_element=>'P41_PUBLISHED_ON'
+,p_bind_event_type=>'change'
+,p_bind_type=>'bind'
+,p_execution_type=>'IMMEDIATE'
+);
+wwv_flow_imp_page.create_page_da_action(
+ p_id=>wwv_flow_imp.id(84715302036390904)
+,p_event_id=>wwv_flow_imp.id(84715302036390903)
+,p_event_result=>'TRUE'
+,p_action_sequence=>10
+,p_execute_on_page_init=>'N'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
+,p_attribute_01=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'(function normalisePublishedDate() {',
+'    // Author: Clive Bostock; Date: 15-Nov-2026',
+'    // Purpose: Accept space-separated dates without changing date validation.',
+'    // Usage: Published On change and before page submission dynamic actions.',
+'    var item = apex.item("P41_PUBLISHED_ON");',
+'    var value = item.getValue();',
+'    var normalised = value.replace(/^ +| +$/g, "").replace(/ +/g, "-");',
+'    if (normalised !== value) { item.setValue(normalised, null, true); }',
+'}());'))
+);
+wwv_flow_imp_page.create_page_da_event(
+ p_id=>wwv_flow_imp.id(84715302036390905)
+,p_name=>'Normalise published date before submit'
+,p_event_sequence=>30
+,p_triggering_element_type=>'JAVASCRIPT_EXPRESSION'
+,p_triggering_element=>'apex.gPageContext$'
+,p_bind_event_type=>'apexbeforepagesubmit'
+,p_bind_type=>'bind'
+,p_execution_type=>'IMMEDIATE'
+);
+wwv_flow_imp_page.create_page_da_action(
+ p_id=>wwv_flow_imp.id(84715302036390906)
+,p_event_id=>wwv_flow_imp.id(84715302036390905)
+,p_event_result=>'TRUE'
+,p_action_sequence=>10
+,p_execute_on_page_init=>'N'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
+,p_attribute_01=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'(function normalisePublishedDate() {',
+'    // Author: Clive Bostock; Date: 15-Nov-2026',
+'    // Purpose: Accept space-separated dates without changing date validation.',
+'    // Usage: Published On change and before page submission dynamic actions.',
+'    var item = apex.item("P41_PUBLISHED_ON");',
+'    var value = item.getValue();',
+'    var normalised = value.replace(/^ +| +$/g, "").replace(/ +/g, "-");',
+'    if (normalised !== value) { item.setValue(normalised, null, true); }',
+'}());'))
+);
+wwv_flow_imp_page.create_page_process(
+ p_id=>wwv_flow_imp.id(84715302036390907)
+,p_process_sequence=>10
+,p_process_point=>'ON_SUBMIT_BEFORE_COMPUTATION'
+,p_process_type=>'NATIVE_PLSQL'
+,p_process_name=>'Normalise published date'
+,p_process_sql_clob=>':P41_PUBLISHED_ON := regexp_replace(trim(:P41_PUBLISHED_ON),'' +'',''-'');'
+,p_process_clob_language=>'PLSQL'
+,p_process_when=>'SAVE'
+,p_process_when_type=>'REQUEST_EQUALS_CONDITION'
 );
 wwv_flow_imp_page.create_page_process(
  p_id=>wwv_flow_imp.id(27430604072875035)
@@ -7091,7 +7260,8 @@ wwv_flow_imp_page.create_page_process(
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(99600000000004100)
-,p_plug_name=>'Video Concept'
+,p_plug_name=>'Concepts'
+,p_include_in_reg_disp_sel_yn=>'Y'
 ,p_region_template_options=>'#DEFAULT#'
 ,p_plug_template=>4072358936313175081
 ,p_plug_display_sequence=>54
@@ -7389,6 +7559,16 @@ wwv_flow_imp_page.create_page(
 ,p_page_template_options=>'#DEFAULT#'
 ,p_required_role=>wwv_flow_imp.id(21969436581161538)
 ,p_protection_level=>'C'
+,p_inline_css=>'#chess-maintenance-actions { position:fixed; bottom:0; left:0; right:0; z-index:600; margin:0; padding-bottom:env(safe-area-inset-bottom); box-shadow:0 -2px 8px rgba(0,0,0,.12); } .t-Body-contentInner { padding-bottom:7rem; }'
+);
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(97100000000000051)
+,p_plug_name=>'Actions'
+,p_region_name=>'chess-maintenance-actions'
+,p_region_template_options=>'#DEFAULT#'
+,p_plug_template=>2126429139436695430
+,p_plug_display_sequence=>999
+,p_include_in_reg_disp_sel_yn=>'N'
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(99600000000005103)
@@ -7406,10 +7586,11 @@ wwv_flow_imp_page.create_page_plug(
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(27430604072875074)
-,p_plug_name=>'Concept details'
+,p_plug_name=>'Concept Synopsis'
 ,p_region_template_options=>'#DEFAULT#'
 ,p_plug_template=>4072358936313175081
-,p_plug_display_sequence=>10
+,p_plug_display_sequence=>30
+,p_include_in_reg_disp_sel_yn=>'Y'
 ,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
   'expand_shortcuts', 'N',
   'output_as', 'TEXT',
@@ -7619,36 +7800,36 @@ wwv_flow_imp_page.create_page_button(
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(27430604072875081)
 ,p_button_sequence=>10
-,p_button_plug_id=>wwv_flow_imp.id(27430604072875074)
+,p_button_plug_id=>wwv_flow_imp.id(97100000000000051)
 ,p_button_name=>'SAVE'
 ,p_button_action=>'SUBMIT'
-,p_button_template_options=>'#DEFAULT#'
+,p_button_template_options=>'#DEFAULT#:t-Button--hot'
 ,p_button_template_id=>4072362960822175091
 ,p_button_image_alt=>'Save'
-,p_button_position=>'CHANGE'
+,p_button_position=>'NEXT'
 );
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(27430604072875082)
 ,p_button_sequence=>20
-,p_button_plug_id=>wwv_flow_imp.id(27430604072875074)
+,p_button_plug_id=>wwv_flow_imp.id(97100000000000051)
 ,p_button_name=>'DELETE'
 ,p_button_action=>'SUBMIT'
-,p_button_template_options=>'#DEFAULT#'
+,p_button_template_options=>'#DEFAULT#:t-Button--danger'
 ,p_button_template_id=>4072362960822175091
 ,p_button_image_alt=>'Delete'
-,p_button_position=>'CHANGE'
+,p_button_position=>'DELETE'
 ,p_confirm_message=>'Delete this record? Referenced records cannot be deleted.'
 );
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(27430604072875083)
 ,p_button_sequence=>30
-,p_button_plug_id=>wwv_flow_imp.id(27430604072875074)
+,p_button_plug_id=>wwv_flow_imp.id(97100000000000051)
 ,p_button_name=>'CANCEL'
 ,p_button_action=>'REDIRECT_PAGE'
 ,p_button_template_options=>'#DEFAULT#'
 ,p_button_template_id=>4072362960822175091
 ,p_button_image_alt=>'Cancel'
-,p_button_position=>'CHANGE'
+,p_button_position=>'CLOSE'
 ,p_button_redirect_url=>'f?p=&APP_ID.:50:&APP_SESSION.::&DEBUG.::'
 );
 wwv_flow_imp_page.create_page_branch(
@@ -7683,9 +7864,9 @@ wwv_flow_imp_page.create_page_item(
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_field_template=>1609121967514267634
 ,p_item_template_options=>'#DEFAULT#'
-,p_protection_level=>'S'
+,p_protection_level=>'N'
 ,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'value_protected', 'Y')).to_clob
+  'value_protected', 'N')).to_clob
 );
 wwv_flow_imp_page.create_page_item(
  p_id=>wwv_flow_imp.id(27430604072875077)
@@ -7926,18 +8107,18 @@ wwv_flow_imp_page.create_page_plug(
 '  l_duration varchar2(40);',
 'begin',
 '  if :P51_CONCEPT_ID is null then return ''<p>Save this concept before adding videos.</p>''; end if;',
-'  l_html := l_html || ''<p><button type="button" class="t-Button" onclick="chessVideoAction(''''DIALOG'''')">Create video</button></p><ul class="t-LinksList">'';',
+'  l_html := l_html || ''<ul class="t-LinksList">'';',
 '  for r in (select v.* from orac_chess.chess_video_v v join orac_chess.chess_video_concept_v m on m.video_id=v.video_id where m.concept_id=:P51_CONCEPT_ID order by v.title) loop',
 '    l_duration := case when r.duration_seconds is null then null when r.duration_seconds < 3600 then to_char(trunc(r.duration_seconds/60),''FM00'') || '':'' || to_char(mod(r.duration_seconds,60),''FM00'') else to_char(trunc(r.duration_seconds/3600),''FM9999999990'') || '':'' || to_char(trunc(mod(r.duration_seconds,3600)/60),''FM00'') || '':'' || to_char(mod(r.duration_seconds,60),''FM00'') end;',
-'    l_html := l_html || ''<li><strong>'' || apex_escape.html(r.title) || ''</strong> - '' || apex_escape.html(r.creator) || '' '' || apex_escape.html(l_duration);',
+'    l_html := l_html || ''<li><span class="chess-video-actions" style="display:inline-flex;align-items:center;gap:.5rem;white-space:nowrap;margin-right:.5rem">'';',
 '    if regexp_like(r.video_url,''^https?://'',''i'') then l_html := l_html || '' <a target="_blank" rel="noopener noreferrer" href="'' || apex_escape.html_attribute(r.video_url) || ''">Watch</a>''; end if;',
-'    l_html := l_html || '' <button type="button" class="t-Button t-Button--small" onclick="chessVideoAction(''''DIALOG'''','' || r.video_id || '')">Edit video</button> <button type="button" class="t-Button t-Button--small" onclick="chessVideoAction(''''UNLINK'''','' || r.video_id || '','' || r.row_version || '')">Unlink</button></li>'';',
+'    l_html := l_html || '' <button type="button" class="t-Button t-Button--small t-Button--noLabel t-Button--icon" aria-label="Edit video" title="Edit video" onclick="chessVideoAction(''''DIALOG'''','' || r.video_id || '')"><span class="t-Icon fa fa-pencil" aria-hidden="true"></span></button> <button type="button" class="t-Button t-Button--small t-Button--noLabel t-Button--icon" aria-label="Unlink video" title="Unlink video" onclick="chessVideoAction(''''UNLINK'''','' || r.video_id || '','' || r.row_version || '')"><span class="t-Icon fa fa-unlink" aria-hidden="true"></span></button></span><strong>'' || apex_escape.html(r.title) || ''</strong> - '' || apex_escape.html(r.creator) || '' '' || apex_escape.html(l_duration) || ''</li>'';',
 '  end loop;',
-'  l_html := l_html || ''</ul><details><summary>Link existing video</summary><label for="video_search">Search videos</label><input id="video_search" type="search" oninput="apex.region(''''related_videos'''').element.find(''''.chess-video-choice'''').each(function(){this.hidden=!this.textContent.toLowerCase().includes(document.getElementById(''''video_search'''').value.toLowerCase());})"><ul>'';',
+'  l_html := l_html || ''</ul><div style="display:flex;align-items:flex-start;gap:.5rem;margin-top:.75rem"><details style="flex:1;min-width:0"><summary class="t-Button t-Button--icon t-Button--iconRight" style="display:flex;align-items:center;justify-content:center;gap:.5rem;width:10rem;box-sizing:border-box;margin-left:auto"><span class="t-Button-label">Link video</span><span class="t-Icon fa fa-link" aria-hidden="true"></span></summary><label for="video_search">Search videos</label><input id="video_search" type="search" oninput="apex.region(''''related_videos'''').element.find(''''.chess-video-choice'''').each(function(){this.hidden=!this.textContent.toLowerCase().includes(document.getElementById(''''video_search'''').value.toLowerCase());})"><ul>'';',
 '  for r in (select v.video_id,v.title,v.creator,v.platform,v.row_version from orac_chess.chess_video_v v where not exists (select 1 from orac_chess.chess_video_concept_v m where m.video_id=v.video_id and m.concept_id=:P51_CONCEPT_ID) order by v.title) loop',
 '    l_html := l_html || ''<li class="chess-video-choice">'' || apex_escape.html(r.title) || '' - '' || apex_escape.html(r.creator) || '' - '' || apex_escape.html(r.platform) || '' <button type="button" class="t-Button t-Button--small" onclick="chessVideoAction(''''LINK'''','' || r.video_id || '','' || r.row_version || '')">Link</button></li>'';',
 '  end loop;',
-'  return l_html || ''</ul></details></div>'';',
+'  return l_html || ''</ul></details><button type="button" class="t-Button t-Button--icon t-Button--iconRight" style="display:flex;align-items:center;justify-content:center;gap:.5rem;width:10rem;box-sizing:border-box;flex-shrink:0" onclick="chessVideoAction(''''DIALOG'''')"><span class="t-Button-label">Create video</span><span class="t-Icon fa fa-plus" aria-hidden="true"></span></button></div></div>'';',
 'end;'))
 ,p_plug_source_type=>'NATIVE_DYNAMIC_CONTENT'
 ,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('expand_shortcuts','N','output_as','HTML','show_line_breaks','Y')).to_clob
@@ -8141,19 +8322,6 @@ wwv_flow_imp_page.create_worksheet_rpt(
 ,p_report_columns=>'GAME_ID:WHITE_PLAYER:BLACK_PLAYER:EVENT_NAME:SITE:GAME_DATE:RESULT_CODE:ECO_CODE:OPENING_ID:SOURCE_URL'
 );
 wwv_flow_imp_page.create_page_button(
- p_id=>wwv_flow_imp.id(99680000000001060)
-,p_button_sequence=>10
-,p_button_plug_id=>wwv_flow_imp.id(27430604072875115)
-,p_button_name=>'CREATE_BOTTOM'
-,p_button_action=>'REDIRECT_PAGE'
-,p_button_template_options=>'#DEFAULT#'
-,p_button_template_id=>4072362960822175091
-,p_button_is_hot=>'Y'
-,p_button_image_alt=>'Create game'
-,p_button_position=>'CHANGE'
-,p_button_redirect_url=>'f?p=&APP_ID.:61:&APP_SESSION.::&DEBUG.:61:'
-);
-wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(84715302036393572)
 ,p_button_sequence=>10
 ,p_button_plug_id=>wwv_flow_imp.id(27430604072875115)
@@ -8164,6 +8332,19 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_is_hot=>'Y'
 ,p_button_image_alt=>'Create game'
 ,p_button_position=>'RIGHT_OF_IR_SEARCH_BAR'
+,p_button_redirect_url=>'f?p=&APP_ID.:61:&APP_SESSION.::&DEBUG.:61:'
+);
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(99680000000001060)
+,p_button_sequence=>10
+,p_button_plug_id=>wwv_flow_imp.id(27430604072875115)
+,p_button_name=>'CREATE_BOTTOM'
+,p_button_action=>'REDIRECT_PAGE'
+,p_button_template_options=>'#DEFAULT#'
+,p_button_template_id=>4072362960822175091
+,p_button_is_hot=>'Y'
+,p_button_image_alt=>'Create game'
+,p_button_position=>'CHANGE'
 ,p_button_redirect_url=>'f?p=&APP_ID.:61:&APP_SESSION.::&DEBUG.:61:'
 );
 end;

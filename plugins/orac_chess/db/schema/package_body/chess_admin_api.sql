@@ -31,6 +31,10 @@ create or replace package body orac_chess.chess_admin_api as
   begin
     chess_admin_tapi.save_concept(p_id, p_expected_version, p_concept_code, p_name, p_category_code, p_description, p_new_version);
   end;
+  procedure save_concept(p_id in out number, p_expected_version in number, p_concept_code in varchar2, p_name in varchar2, p_category_code in varchar2, p_description in clob, p_learning_order in number, p_difficulty_code in varchar2, p_new_version out number) is
+  begin
+    chess_admin_tapi.save_concept(p_id,p_expected_version,p_concept_code,p_name,p_category_code,p_description,p_learning_order,p_difficulty_code,p_new_version);
+  end;
   procedure delete_concept(p_id number, p_expected_version number) is
   begin
     chess_admin_tapi.delete_concept(p_id,p_expected_version);

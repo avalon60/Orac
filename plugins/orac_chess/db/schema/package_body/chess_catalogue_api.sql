@@ -116,7 +116,7 @@ create or replace package body orac_chess.chess_catalogue_api as
       begin
         select catalogue_key into l_result from orac_chess.chess_catalogue_entry
         where (p_kind='OPENING' and opening_id=p_id) or (p_kind='GAMBIT' and gambit_id=p_id)
-          or (p_kind='VARIATION' and variation_id=p_id);
+          or (p_kind='VARIATION' and variation_id=p_id) or (p_kind='CONCEPT' and concept_id=p_id);
         return l_result;
       exception when no_data_found then return '#'||to_char(p_id); end;
     end;
@@ -132,6 +132,7 @@ create or replace package body orac_chess.chess_catalogue_api as
         l_result:=to_number(substr(p_key,2));
         if p_kind='OPENING' then select count(*) into l_count from orac_chess.chess_opening_v where opening_id=l_result;
         elsif p_kind='GAMBIT' then select count(*) into l_count from orac_chess.chess_gambit_v where gambit_id=l_result;
+        elsif p_kind='CONCEPT' then select count(*) into l_count from orac_chess.chess_concept_v where concept_id=l_result;
         else select count(*) into l_count from orac_chess.chess_variation_v where variation_id=l_result; end if;
         if l_count!=1 then raise_application_error(-20013,'Missing preserved user relationship'); end if;
         return l_result;
@@ -140,7 +141,7 @@ create or replace package body orac_chess.chess_catalogue_api as
         if p_kind is not null and l_kinds(p_key)!=p_kind then raise_application_error(-20022,'Catalogue dependency has wrong entity kind'); end if;
         return l_ids(p_key);
       end if;
-      select coalesce(opening_id,gambit_id,variation_id),entity_kind into l_result,l_actual_kind
+      select coalesce(opening_id,gambit_id,variation_id,concept_id),entity_kind into l_result,l_actual_kind
       from orac_chess.chess_catalogue_entry where catalogue_key=p_key;
       if p_kind is not null and l_actual_kind!=p_kind then raise_application_error(-20022,'Catalogue dependency has wrong entity kind'); end if;
       if l_result is null then raise_application_error(-20013,'Deleted catalogue dependency: '||p_key); end if;
@@ -155,7 +156,7 @@ create or replace package body orac_chess.chess_catalogue_api as
       if l_blocked.exists(p_key) then return true; end if;
       if l_ids.exists(p_key) then return false; end if;
       begin
-        select coalesce(opening_id,gambit_id,variation_id) into l_id
+        select coalesce(opening_id,gambit_id,variation_id,concept_id) into l_id
         from orac_chess.chess_catalogue_entry where catalogue_key=p_key;
         return l_id is null;
       exception when no_data_found then return false; end;
@@ -177,6 +178,7 @@ create or replace package body orac_chess.chess_catalogue_api as
       l_opening orac_chess.chess_opening_v%rowtype;
       l_gambit orac_chess.chess_gambit_v%rowtype;
       l_variation orac_chess.chess_variation_v%rowtype;
+      l_concept orac_chess.chess_concept_v%rowtype;
     begin
       if p_kind='OPENING' then
         select opening_id,name,opening_type,description,strategy,parent_opening_id,row_version into l_opening
@@ -199,6 +201,22 @@ create or replace package body orac_chess.chess_catalogue_api as
         l_sets.put('eco_codes',sorted_values(l_values)); l_values:=json_array_t();
         for e in (select opening_id from orac_chess.chess_opening_gambit_v where gambit_id=p_id order by opening_id) loop l_values.append(reverse_key('OPENING',e.opening_id)); end loop;
         l_sets.put('opening_keys',sorted_values(l_values));
+      elsif p_kind='CONCEPT' then
+        select concept_id,concept_code,name,category_code,description,learning_order,difficulty_code,row_version
+        into l_concept from orac_chess.chess_concept_v where concept_id=p_id;
+        p_version:=l_concept.row_version;
+        l_fields.put('concept_code',l_concept.concept_code); l_fields.put('name',l_concept.name);
+        l_fields.put('category_code',l_concept.category_code); l_fields.put('description',l_concept.description);
+        l_fields.put('learning_order',l_concept.learning_order); l_fields.put('difficulty_code',l_concept.difficulty_code);
+        l_values:=json_array_t();
+        for e in (select opening_id from orac_chess.chess_concept_opening_v where concept_id=p_id order by opening_id) loop l_values.append(reverse_key('OPENING',e.opening_id)); end loop;
+        l_sets.put('opening_keys',sorted_values(l_values));
+        l_values:=json_array_t();
+        for e in (select gambit_id from orac_chess.chess_concept_gambit_v where concept_id=p_id order by gambit_id) loop l_values.append(reverse_key('GAMBIT',e.gambit_id)); end loop;
+        l_sets.put('gambit_keys',sorted_values(l_values));
+        l_values:=json_array_t();
+        for e in (select variation_id from orac_chess.chess_concept_variation_v where concept_id=p_id order by variation_id) loop l_values.append(reverse_key('VARIATION',e.variation_id)); end loop;
+        l_sets.put('variation_keys',sorted_values(l_values));
       else
         select variation_id,opening_id,gambit_id,variation_type,parent_variation_id,branch_ply,name,line_kind,pgn,starting_fen,annotation,row_version
         into l_variation from orac_chess.chess_variation_v where variation_id=p_id;
@@ -494,12 +512,19 @@ create or replace package body orac_chess.chess_catalogue_api as
       l_pgn clob;
       l_annotation clob;
       l_write boolean := p_existing is null;
+      l_name varchar2(200):=l_fields.get_string('name');
+      l_count number;
     begin
       if p_existing is not null then
         l_write:=not equal_json(l_fields,p_existing.get('fields'));
-        if l_kind!='OPENING' then l_write:=l_write or not equal_json(l_sets.get('eco_codes'),p_existing.get_object('relationships').get('eco_codes')); end if;
+        if l_kind in ('GAMBIT','VARIATION') then l_write:=l_write or not equal_json(l_sets.get('eco_codes'),p_existing.get_object('relationships').get('eco_codes')); end if;
       end if;
       validate_sets(p_value);
+      if l_kind='CONCEPT' and l_write then
+        select count(*) into l_count from orac_chess.chess_concept_v
+        where lower(trim(name))=lower(trim(l_name)) and (l_id is null or concept_id!=l_id);
+        if l_count>0 then raise_application_error(-20009,'Concept name conflicts with another immutable identity'); end if;
+      end if;
       if not l_write then return; end if;
       if l_kind='VARIATION' then validate_variation(p_value); end if;
       if not p_apply then
@@ -513,6 +538,10 @@ create or replace package body orac_chess.chess_catalogue_api as
       elsif l_kind='GAMBIT' then
         l_description:=l_fields.get_clob('description');
         orac_chess.chess_admin_api.save_gambit_with_eco(l_id,l_version,l_fields.get_string('name'),l_description,l_strategy,selection(l_sets.get_array('eco_codes')),l_next);
+      elsif l_kind='CONCEPT' then
+        l_description:=l_fields.get_clob('description');
+        orac_chess.chess_admin_api.save_concept(l_id,l_version,l_fields.get_string('concept_code'),l_fields.get_string('name'),
+          l_fields.get_string('category_code'),l_description,l_fields.get_number('learning_order'),l_fields.get_string('difficulty_code'),l_next);
       else
         l_owner:=resolve_key(l_fields.get_string('owner_key'),l_fields.get_string('owner_kind')); l_parent:=resolve_key(l_fields.get_string('parent_key'),'VARIATION');
         if l_fields.get_string('owner_kind')='OPENING' then l_opening:=l_owner; else l_gambit:=l_owner; end if;
@@ -535,6 +564,10 @@ create or replace package body orac_chess.chess_catalogue_api as
         l_values:=l_sets.get_array(l_keys(n));
         if l_keys(n)='opening_keys' then
           for j in 0..l_values.get_size-1 loop l_target:=resolve_key(l_values.get_string(j),'OPENING'); end loop;
+        elsif l_keys(n)='gambit_keys' then
+          for j in 0..l_values.get_size-1 loop l_target:=resolve_key(l_values.get_string(j),'GAMBIT'); end loop;
+        elsif l_keys(n)='variation_keys' then
+          for j in 0..l_values.get_size-1 loop l_target:=resolve_key(l_values.get_string(j),'VARIATION'); end loop;
         elsif l_keys(n)='eco_codes' then
           for j in 0..l_values.get_size-1 loop
             l_code:=l_values.get_string(j);
@@ -558,7 +591,7 @@ create or replace package body orac_chess.chess_catalogue_api as
       if not p_apply then return; end if;
       for n in 1..l_names.count loop
         l_name:=l_names(n);
-        if l_kind='OPENING' or l_name='opening_keys' then
+        if l_kind in ('OPENING','CONCEPT') or l_name='opening_keys' then
           l_values:=p_value.get_object('relationships').get_array(l_name);
           l_existing:=p_current.get_object('relationships').get_array(l_name);
           for pass in 1..2 loop
@@ -575,6 +608,15 @@ create or replace package body orac_chess.chess_catalogue_api as
                   elsif l_kind='GAMBIT' and l_name='opening_keys' then
                     l_target:=resolve_key(l_value,'OPENING');
                     orac_chess.chess_admin_api.link_gambit_opening(l_id,l_target,l_version,l_link,l_next);
+                  elsif l_kind='CONCEPT' and l_name='opening_keys' then
+                    l_target:=resolve_key(l_value,'OPENING');
+                    orac_chess.chess_admin_api.link_concept_opening(l_id,l_target,l_version,l_link,l_next);
+                  elsif l_kind='CONCEPT' and l_name='gambit_keys' then
+                    l_target:=resolve_key(l_value,'GAMBIT');
+                    orac_chess.chess_admin_api.link_concept_gambit(l_id,l_target,l_version,l_link,l_next);
+                  elsif l_kind='CONCEPT' and l_name='variation_keys' then
+                    l_target:=resolve_key(l_value,'VARIATION');
+                    orac_chess.chess_admin_api.link_concept_variation(l_id,l_target,l_version,l_link,l_next);
                   else raise_application_error(-20014,'Unsupported catalogue relationship');
                   end if;
                   l_version:=l_next;
@@ -636,6 +678,8 @@ create or replace package body orac_chess.chess_catalogue_api as
       l_found number;
       l_fields json_object_t:=l_desired.get_object('fields');
       l_name varchar2(200):=l_fields.get_string('name');
+      l_code varchar2(100):=l_fields.get_string('concept_code');
+      l_collisions number;
       l_owner number;
       l_owner_kind varchar2(12);
     begin
@@ -643,6 +687,14 @@ create or replace package body orac_chess.chess_catalogue_api as
         select opening_id into l_found from orac_chess.chess_opening_v where name=l_name;
       elsif l_kind='GAMBIT' then
         select gambit_id into l_found from orac_chess.chess_gambit_v where name=l_name;
+      elsif l_kind='CONCEPT' then
+        begin
+          select concept_id into l_found from orac_chess.chess_concept_v where concept_code=l_code;
+        exception when no_data_found then
+          select count(*) into l_collisions from orac_chess.chess_concept_v where lower(trim(name))=lower(trim(l_name));
+          if l_collisions>0 then raise_application_error(-20009,'Concept name already exists with another code; review the immutable identity before seeding'); end if;
+          return null;
+        end;
       else
         l_owner:=resolve_key(l_fields.get_string('owner_key'),l_fields.get_string('owner_kind')); l_owner_kind:=l_fields.get_string('owner_kind');
         if l_owner<0 then return null; end if;
@@ -667,7 +719,7 @@ create or replace package body orac_chess.chess_catalogue_api as
       dbms_application_info.set_action(substr(case when p_apply then 'apply ' else 'plan ' end||to_char(i+1)||'/'||to_char(l_entries.get_size),1,32));
       l_item:=treat(l_entries.get(i) as json_object_t); l_key:=l_item.get_string('key'); l_kind:=l_item.get_string('kind');
       l_source:=l_item.get_object('desired'); l_desired:=json_object_t.parse(l_source.to_clob); l_id:=null; l_version:=null; l_ownership:=null;
-      if l_key is null or l_kind is null or not regexp_like(l_key,'^[a-z0-9_]{1,100}$') or l_kind not in ('OPENING','GAMBIT','VARIATION') then raise_application_error(-20014,'Invalid catalogue identity'); end if;
+      if l_key is null or l_kind is null or not regexp_like(l_key,'^[a-z0-9_]{1,100}$') or l_kind not in ('OPENING','GAMBIT','VARIATION','CONCEPT') then raise_application_error(-20014,'Invalid catalogue identity'); end if;
       if l_seen.exists(l_key) then raise_application_error(-20009,'Duplicate catalogue key: '||l_key); end if;
       l_seen(l_key):=true;
       if l_item.get_string('source_hash') is null or not regexp_like(l_item.get_string('source_hash'),'^[0-9a-f]{64}$') then raise_application_error(-20014,'Invalid semantic source hash'); end if;
@@ -683,13 +735,14 @@ create or replace package body orac_chess.chess_catalogue_api as
           l_name:=l_keys(n);
           l_supported:=(l_kind='OPENING' and l_name in ('name','description','strategy','opening_type','parent_key'))
             or (l_kind='GAMBIT' and l_name in ('name','description','strategy'))
+            or (l_kind='CONCEPT' and l_name in ('concept_code','name','category_code','description','learning_order','difficulty_code'))
             or (l_kind='VARIATION' and l_name in ('name','annotation','pgn','line_kind','branch_ply','starting_fen','owner_kind','owner_key','parent_key'));
           if not l_supported then conflict(l_name,'Field is not supported by the public writer'); l_fields.remove(l_name); end if;
         end loop;
         l_keys:=l_sets.get_keys;
         for n in 1..l_keys.count loop
           l_name:=l_keys(n);
-          l_supported:=l_name='eco_codes' or (l_kind='OPENING' and l_name='aliases') or (l_kind='GAMBIT' and l_name='opening_keys');
+          l_supported:=(l_kind!='CONCEPT' and l_name='eco_codes') or (l_kind='CONCEPT' and l_name in ('opening_keys','gambit_keys','variation_keys')) or (l_kind='OPENING' and l_name='aliases') or (l_kind='GAMBIT' and l_name='opening_keys');
           if not l_supported then conflict(l_name,'Relationship is not supported by the public writer'); l_sets.remove(l_name); end if;
         end loop;
         for name in (select 'parent_key' value from dual union all select 'owner_key' from dual) loop
@@ -697,13 +750,22 @@ create or replace package body orac_chess.chess_catalogue_api as
             and not regexp_like(l_fields.get_string(name.value),'^[a-z0-9_]{1,100}$')
           then raise_application_error(-20014,'Source dependencies require stable catalogue keys'); end if;
         end loop;
-        if l_sets.has('opening_keys') then
-          declare l_values json_array_t:=l_sets.get_array('opening_keys');
+        for edge in (select 'opening_keys' value from dual union all select 'gambit_keys' from dual union all select 'variation_keys' from dual) loop
+        if l_sets.has(edge.value) then
+          declare l_values json_array_t:=l_sets.get_array(edge.value);
           begin
             for n in 0..l_values.get_size-1 loop
               if not regexp_like(l_values.get_string(n),'^[a-z0-9_]{1,100}$') then raise_application_error(-20014,'Source edges require stable catalogue keys'); end if;
             end loop;
           end;
+        end if;
+        end loop;
+        if l_kind='CONCEPT' then
+          if l_fields.get_string('concept_code') is null or not regexp_like(l_fields.get_string('concept_code'),'^[A-Z][A-Z0-9_]{0,99}$')
+            or l_fields.get_string('category_code') is null or l_fields.get_string('category_code') not in ('TACTIC','STRATEGY','STRUCTURE','MATE_PATTERN','OTHER')
+            or (l_fields.get_number('learning_order') is not null and (l_fields.get_number('learning_order')<1 or l_fields.get_number('learning_order')!=trunc(l_fields.get_number('learning_order'))))
+            or (l_fields.get_string('difficulty_code') is not null and l_fields.get_string('difficulty_code') not in ('BEGINNER','INTERMEDIATE','ADVANCED'))
+          then raise_application_error(-20014,'Invalid concept learning metadata'); end if;
         end if;
         l_desired.put('fields',l_fields); l_desired.put('relationships',l_sets);
       end;
@@ -713,7 +775,7 @@ create or replace package body orac_chess.chess_catalogue_api as
       exception when no_data_found then l_has_old:=false; end;
       l_overrides:=json_object_t();
       if l_has_old and l_old.entity_kind!=l_kind then raise_application_error(-20014,'Catalogue key changed entity kind'); end if;
-      if l_has_old and coalesce(l_old.opening_id,l_old.gambit_id,l_old.variation_id) is null then
+      if l_has_old and coalesce(l_old.opening_id,l_old.gambit_id,l_old.variation_id,l_old.concept_id) is null then
         l_tombstones:=l_tombstones+1; l_blocked(l_key):=true;
         conflict('entity','Deleted tracked identity is not recreated'); continue;
       end if;
@@ -724,25 +786,32 @@ create or replace package body orac_chess.chess_catalogue_api as
         if deleted_dependency(l_fields.get_string('parent_key')) then conflict('parent_key','Deleted or blocked parent; dependent entry skipped'); l_block:=true; end if;
         if l_kind='VARIATION' and deleted_dependency(l_fields.get_string('owner_key')) then conflict('owner_key','Deleted owner; dependent entry skipped'); l_block:=true; end if;
         if l_block then l_blocked(l_key):=true; l_skipped:=l_skipped+1; continue; end if;
-        if l_kind='GAMBIT' then
+        if l_kind in ('GAMBIT','CONCEPT') then
           declare
             l_sets json_object_t:=l_desired.get_object('relationships');
-            l_values json_array_t:=l_sets.get_array('opening_keys');
-            l_retained json_array_t:=json_array_t();
+            l_names json_key_list:=l_sets.get_keys;
+            l_values json_array_t;
+            l_retained json_array_t;
             l_value varchar2(100);
           begin
-            for n in 0..l_values.get_size-1 loop
-              l_value:=l_values.get_string(n);
-              if deleted_dependency(l_value) then conflict('relationships.opening_keys.'||l_value,'Deleted endpoint; source edge skipped');
-              else l_retained.append(l_value); end if;
+            for edge in 1..l_names.count loop
+              if l_names(edge) in ('opening_keys','gambit_keys','variation_keys') then
+                l_values:=l_sets.get_array(l_names(edge)); l_retained:=json_array_t();
+                for n in 0..l_values.get_size-1 loop
+                  l_value:=l_values.get_string(n);
+                  if deleted_dependency(l_value) then conflict('relationships.'||l_names(edge)||'.'||l_value,'Deleted endpoint; source edge skipped');
+                  else l_retained.append(l_value); end if;
+                end loop;
+                l_sets.put(l_names(edge),l_retained);
+              end if;
             end loop;
-            l_sets.put('opening_keys',l_retained); l_desired.put('relationships',l_sets);
+            l_desired.put('relationships',l_sets);
           end;
         end if;
       end;
       if l_has_old then
         if l_old.entity_kind!=l_kind then raise_application_error(-20014,'Catalogue key changed entity kind'); end if;
-        l_id:=coalesce(l_old.opening_id,l_old.gambit_id,l_old.variation_id); l_ownership:=l_old.ownership;
+        l_id:=coalesce(l_old.opening_id,l_old.gambit_id,l_old.variation_id,l_old.concept_id); l_ownership:=l_old.ownership;
         if l_id is null then l_tombstones:=l_tombstones+1; l_blocked(l_key):=true; conflict('entity','Deleted tracked identity is not recreated'); continue; end if;
         l_baseline:=json_object_t.parse(l_old.baseline_json); l_applied:=l_baseline.get_object('applied'); l_overrides:=l_baseline.get_object('overrides');
       else
@@ -756,6 +825,9 @@ create or replace package body orac_chess.chess_catalogue_api as
         l_created:=l_created+1;
       else
         l_current:=snapshot(l_kind,l_id,l_version);
+        if l_kind='CONCEPT' and not equal_json(l_current.get_object('fields').get('concept_code'),l_desired.get_object('fields').get('concept_code')) then
+          raise_application_error(-20014,'Concept codes are immutable');
+        end if;
         if not l_has_old then
           l_applied:=treat(l_current.clone as json_object_t); l_adopted:=l_adopted+1;
           if l_kind in ('OPENING','GAMBIT') and l_current.get_object('fields').get_clob('strategy') is null then
@@ -785,7 +857,7 @@ create or replace package body orac_chess.chess_catalogue_api as
               end loop;
             end if;
             -- Existing gambit/variation direct ECO is creation-only, as in the starter contract.
-            if l_kind!='OPENING' then
+            if l_kind in ('GAMBIT','VARIATION') then
               l_values:=l_desired.get_object('relationships').get_array('eco_codes');
               for j in 0..l_values.get_size-1 loop l_overrides.put('relationships.eco_codes.'||l_values.get_string(j),true); end loop;
             end if;
@@ -834,12 +906,14 @@ create or replace package body orac_chess.chess_catalogue_api as
           opening_id=case when l_pending(l_key).entity_kind='OPENING' then l_pending(l_key).entity_id end,
           gambit_id=case when l_pending(l_key).entity_kind='GAMBIT' then l_pending(l_key).entity_id end,
           variation_id=case when l_pending(l_key).entity_kind='VARIATION' then l_pending(l_key).entity_id end,
+          concept_id=case when l_pending(l_key).entity_kind='CONCEPT' then l_pending(l_key).entity_id end,
           ownership=l_pending(l_key).ownership,source_revision=l_revision,last_source_hash=l_pending(l_key).source_hash,baseline_json=l_pending(l_key).baseline
-        when not matched then insert (catalogue_key,entity_kind,opening_id,gambit_id,variation_id,ownership,source_revision,last_source_hash,baseline_json)
+        when not matched then insert (catalogue_key,entity_kind,opening_id,gambit_id,variation_id,concept_id,ownership,source_revision,last_source_hash,baseline_json)
         values (l_key,l_pending(l_key).entity_kind,
           case when l_pending(l_key).entity_kind='OPENING' then l_pending(l_key).entity_id end,
           case when l_pending(l_key).entity_kind='GAMBIT' then l_pending(l_key).entity_id end,
           case when l_pending(l_key).entity_kind='VARIATION' then l_pending(l_key).entity_id end,
+          case when l_pending(l_key).entity_kind='CONCEPT' then l_pending(l_key).entity_id end,
           l_pending(l_key).ownership,l_revision,l_pending(l_key).source_hash,l_pending(l_key).baseline);
         l_key:=l_pending.next(l_key);
       end loop;

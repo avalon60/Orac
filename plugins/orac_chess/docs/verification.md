@@ -1826,3 +1826,187 @@ Local evidence is retained under `/tmp/chess-concept-apex-20261115/`: fresh
 `import.log`, the scoped importer and `verify_export.py`. No authenticated
 browser rendering or interactive Concept video workflow was exercised during
 this deployment; visual layout and browser interaction remain unverified.
+
+
+### Tactical and strategic curriculum — 15-Nov-2026 source verification
+
+The maintained snapshot now contains exactly 25 TACTIC and 25 STRATEGY concepts,
+with category-local ranks, suggested difficulty and six instructional sections.
+No FEN/PGN examples or invented video associations are supplied. The existing
+refresh command exports concepts and subject/video links, supports repeatable
+`--only` selection, and regenerates current catalogue and video seeds. Concept
+selection processes its video edges automatically.
+
+The focused concept, refresh, schema and seed-controller run passed 49 tests
+(`test_orac_chess_concepts.py`, `test_orac_chess_seed_refresh.py`,
+`test_orac_chess_schema.py`, `test_orac_chess_description_backfill.py`). Full-suite runs also detected
+concurrent APEX edits with a stale recovery export; those files are outside this
+change and were preserved. Seed reproducibility, selective concept reproducibility,
+documentation relative links and whitespace checks were executed successfully.
+
+`db/acceptance/verify_concept_catalogue.sql` is a rollback-only, explicitly gated
+isolated-owner harness. It checks source-created updates, unchanged replay,
+legacy save compatibility, manual overrides, adoption, deleted-identity
+tombstones, generated video-link replay, many-to-many links, identity collisions
+and atomic failure. These database assertions have **not been executed** for
+this change. No live schema migration, package compilation, managed upgrade or
+fresh installation was performed. Source tests cannot establish Oracle runtime
+correctness or installed Liquibase history; those require an authorised target
+and the existing managed deployment route. No authenticated APEX browser check
+was performed or required by these seed/API changes.
+
+
+#### Concept curriculum — authorised DEV deployment
+
+On 15-Nov-2026 at 13:31:13, the user-authorised scoped managed Liquibase upgrade
+completed against `ORAC_CHESS` in DEV `FREEPDB1`. The payload included concept
+learning metadata, the concept ledger extension, administration/catalogue
+packages, compile checks and the 50 concept entries rendered by the existing
+seed generator. Other catalogue entries, publishers, videos and APEX assets
+were excluded from this deployment. Canonical SQL paths and changeset IDs were
+retained; no history/checksum reset was used. A later normal full deployment
+can apply the full current runOnChange catalogue through its existing path.
+
+Pre-deployment inspection found that final ECO package replacements lacked the
+new metadata overload. All four ECO API/TAPI specification/body variants now
+preserve that overload and the legacy metadata-retaining wrapper. An install-order
+regression test and existing ECO tests passed (25 tests).
+
+The managed preview covered 28 changesets. Update completed successfully with
+payload checksum `8ff3be8033369e0234ae9470ec96e37615a137e45683693d9f8daf4c2e214e77`.
+The managed log is
+`/home/oracle/orac/logs/liquibase/plugins/orac_chess/ORAC_CHESS/20261115_133105/update.log`.
+Preparation, preview, update log, concept-only snapshot and verification SQL are
+retained under `/tmp/chess-concepts-seed-deploy-20261115/`.
+
+Host SQLcl used CSV-mapped DEV provisioning alias `orac-db`, verifying SYSTEM /
+SYSTEM / FREEPDB1 before inspection and bounded verification. Admin visibility
+was needed for object validity, private ledger and deployment history; deployment
+itself used the host-managed owner runner. Post-deployment checks confirmed:
+
+- All 50 exact concept codes, names, classifications, ranks and difficulty values,
+  with populated descriptions; each category has 25 distinct ranks from 1 to 25.
+- Fifty source-created ledger mappings and no invalid Chess objects.
+- Concept metadata migration, ledger migration and current seed history EXECUTED.
+- Rollback-only replay through the actual staged seed reported created 0,
+  updated 0, unchanged 50 and ledger_changes 0; entity versions and identity
+  counts remained unchanged.
+- Existing Openings 128 / version sum 1,669, Gambits 612 / 2,454, Variations
+  4,558 / 4,558 and Videos 48 / 58 remain exactly as before deployment.
+- Existing video links remain two Opening links, three Gambit links and zero
+  Variation or Concept links. No video associations were invented.
+
+The preceding unexecuted-deployment statement records the implementation-stage
+status; this subsection supersedes it for the scoped DEV upgrade and no-op
+replay only. Full isolated fresh installation, the broader fixture acceptance
+harness and authenticated APEX interaction remain unverified.
+
+### Video published date space normalisation — 15-Nov-2026
+
+Repository page 41 now normalises leading/trailing spaces and internal space
+runs on change and immediately before submission. A SAVE-only server process
+applies the same conversion before APEX item validation; the strict English
+DD-Mon-YYYY parser and native calendar picker remain unchanged. The recovery
+export was regenerated from the canonical source.
+
+The administration test module passed all 31 tests, including execution of both
+exports' actual Dynamic Action JavaScript for single/repeated spaces, canonical
+values, blanks and invalid values. Recovery generation `--check` and
+`git diff --check` passed. The generated duration/date acceptance assertions
+passed through host SQLcl using the mapped DEV inspection alias `orac`, verified
+as ORAC / FREEPDB1. Under French session date language, the actual exported
+normalisation, strict English parsing and formatting accepted spaced/canonical
+values and blanks and rejected invalid dates and malformed formats. The script
+made no application data writes and ended with rollback. Host SQLcl was used
+after restricted/empty MCP responses and the sandbox network failure.
+
+This date change has not been imported. Native picker event ordering,
+authenticated typed/pasted input, immediate Save and saved-date reopening still
+require browser verification after a separately approved import. These source
+and conversion checks do not establish those live behaviours.
+
+### Maintenance actions and Video views (15-Nov-2026)
+
+The canonical and regenerated recovery exports define separate selector-excluded
+Actions regions on Opening, Gambit, Variation, Video and Concept. Focused
+maintenance, selector and PGN viewer checks passed (53 tests); ECO and recovery
+generator checks also passed. The DEV application was updated through a scoped,
+backup-derived, receipt-aware APEX import, preserving existing live definitions
+outside the reviewed layout properties. Authenticated rendered verification at
+wide and narrow widths remains pending; source checks alone do not establish
+visual acceptance. The reported date-picker behaviour is a separate investigation.
+
+Post-import export comparison confirmed the original application name
+**Orac Chess Explorer**, six new layout components, 31 existing components
+changed only in reviewed layout properties, and no removed page components.
+All five Actions regions exist and each Save/Delete/Cancel reference resolves to
+its page's Actions region. The Orac runner was restored and its TCP bridge was
+verified listening after maintenance. The browser verification session requires
+sign-in before authenticated visual checks can finish.
+
+### Reopened Video date picker (15-Nov-2026)
+
+Observed in a fresh authenticated browser: selecting a date in the first Video
+Create drawer updated Published On, but after Cancel and reopening Create, the
+popup closed without updating the current field. The old native popup remained
+in the parent document. A Global Page Load Dynamic Action now installs a scoped
+handler for the public dialog close/cancel event and removes only the retained
+Video publication-date popup when page 41 closes. This gives the next drawer a
+fresh native popup lifecycle. Other date handling and timeout settings are
+unchanged.
+
+The focused maintenance, selector and viewer checks passed (54 tests), including
+execution of the exported cleanup code for numeric/string Video page IDs,
+missing/unrelated event data, repeated initialization and repeated close events.
+ECO and recovery generator checks passed. A fresh DEV backup-derived import
+added only the two Global Page Dynamic Action components. Post-import export
+comparison found no existing page-component property changes or removals, and
+preserved the application name Orac Chess Explorer.
+
+Authenticated browser verification then passed in a fresh Videos (page 40)
+session. In the first Create drawer, choosing 25 November 2026 set Published On
+to `25-Nov-2026`. Cancel removed the parent document's retained
+`#P41_PUBLISHED_ON_dialog` popup (count zero). After reopening Create, choosing
+26 November 2026 set the current field to `26-Nov-2026`; closing with X again
+left zero retained date popups. Screenshot inspection confirmed the date field
+and drawer footer. No records were saved, created or deleted during these checks.
+
+Runtime timeout inspection confirmed `initTimeouts(300, ...)`, a 3,600,000 ms
+idle limit (60 minutes), and an approximately eight-hour session lifetime.
+The requested 60-minute idle setting was retained; this fix changes no timeout
+code or configuration.
+
+### Concept Synopsis selector — 15-Nov-2026
+
+The approved correction was imported into DEV FREEPDB1, workspace ORAC,
+application 10030, parsing schema ORAC_APX_PUB, through the host receipt-aware
+APEX installer. A fresh live export was used to preserve unrelated installed
+changes. Only the Concept details region changed: its name is now Concept
+Synopsis, its sequence is 30 (after View and before Videos), and it participates
+in the native region selector. Both packaged exports and the administration
+guide reflect this layout; all 32 administration tests passed.
+
+A fresh post-import SQLcl export matched all 652 prepared component definitions,
+excluding the managed receipt value/version as usual. Comparison with the
+pre-import export confirmed exactly one component changed and only the three
+approved properties changed. The Orac runner was restored and its TCP bridge
+was verified listening. Evidence is retained in
+`/tmp/chess-concept-synopsis-20261115/`. Rendered verification remains pending:
+the existing Concept browser tab belongs to another automation session and
+could not be controlled from this chat.
+
+
+### Matching video action buttons — 20-Nov-2026
+
+Opening 11, Gambit 21 and Concept 51 now show equal-width Link video and Create
+video buttons together at the right of Related videos, with Create video on the
+right and both icons following their labels. Canonical and recovery exports
+match. All 34 administration checks and scoped whitespace checks passed.
+
+The receipt-aware DEV import succeeded for FREEPDB1 / ORAC / 10030 /
+ORAC_APX_PUB. A fresh SQLcl export confirms all three installed region sources
+match the maintained source. Only three presentation lines per region changed;
+reversing those changes reproduced the pre-import export. The governed runner
+was restored and its listener restarted. Authenticated visual inspection of
+Vienna Game confirmed matching button dimensions, trailing icons and order.
+Evidence: `/tmp/chess-video-order-20261120/`.

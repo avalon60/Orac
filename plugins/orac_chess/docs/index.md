@@ -13,6 +13,8 @@ and the optional governed reference query capability. Queries ship disabled pend
 - [Comprehensive catalogue mapping](comprehensive-catalogue.md): pinned source, stable identities, hierarchy, coverage and explicit omissions.
 - [Refresh installation seeds](bootstrap-seeds.md): save APEX-maintained data
   with `refresh_seeds.py`, check generated files, and consult historical CSV batches.
+- [Concept catalogue](concepts.md): 25 tactical and 25 strategic ideas, learning
+  order, authored updates and instructional video links.
 - [Verification](verification.md): recorded deployment evidence and outstanding
   checks.
 - [MLE deployment scope](mle-deployment-scope.md): production validator assets

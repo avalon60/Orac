@@ -245,7 +245,7 @@ for (const [platform, url, expected] of CASES) {
 def test_video_url_precedes_editable_external_id_as_requested() -> None:
     """The stakeholder explicitly requested URL before the editable ID field."""
     source = (ROOT / 'apex/orac_chess_admin.sql').read_text()
-    for item, sequence in (('P41_VIDEO_URL', 11), ('P41_EXTERNAL_VIDEO_ID', 12)):
+    for item, sequence in (('P41_VIDEO_URL', 20), ('P41_EXTERNAL_VIDEO_ID', 30)):
         definition = source.split(f"p_name=>'{item}'", 1)[1].split('\n);', 1)[0]
         assert f'p_item_sequence=>{sequence}\n' in definition
         assert "p_display_as=>'NATIVE_TEXT_FIELD'" in definition
@@ -641,24 +641,195 @@ def test_related_video_descriptors_use_encoding_safe_html_separators() -> None:
             assert "apex_escape.html(r.platform)" in region
 
 
+def test_link_video_disclosures_look_like_buttons() -> None:
+    """All video pickers use theme buttons with native keyboard disclosure behaviour."""
+    for export in ('apex/orac_chess_admin.sql', 'apex/recovery/orac_chess_admin_readonly.sql'):
+        source = (ROOT / export).read_text()
+        summaries = re.findall(r'<summary([^>]*)>(.*?)</summary>', source)
+        controls = [(attributes, label) for attributes, label in summaries
+                    if 'Link video' in label]
+        assert len(controls) == 3
+        for attributes, label in controls:
+            assert 'class="t-Button t-Button--icon t-Button--iconRight"' in attributes
+            assert 'width:10rem' in attributes
+            assert label.index('Link video') < label.index('fa-link')
+            assert '<span class="t-Button-label">Link video</span>' in label
+            assert '<span class="t-Icon fa fa-link" aria-hidden="true"></span>' in label
+            assert 'onclick=' not in attributes
+            assert 'tabindex=' not in attributes
+            assert 'role=' not in attributes
+
+
+def test_linked_video_actions_lead_rows_with_accessible_icons() -> None:
+    """Watch, pencil and unlink lead every video row without losing names or URL safety."""
+    for export in ('apex/orac_chess_admin.sql', 'apex/recovery/orac_chess_admin_readonly.sql'):
+        source = (ROOT / export).read_text()
+        for page in (11, 21, 51):
+            content = source.split(f'prompt --application/pages/page_{page:05d}', 1)[1].split('prompt --application/pages/', 1)[0]
+            region = next(block for block in re.findall(r'create_page_plug\(.*?\n\);', content, re.S)
+                          if "p_region_name=>'related_videos'" in block)
+            linked_row = region.split('class="chess-video-actions"', 1)[1].split("'  end loop;',", 1)[0]
+            assert linked_row.index('>Watch</a>') < linked_row.index('aria-label="Edit video"')
+            assert linked_row.index('aria-label="Edit video"') < linked_row.index('aria-label="Unlink video"')
+            assert linked_row.index('aria-label="Unlink video"') < linked_row.index('apex_escape.html(r.title)')
+            assert 'display:inline-flex' in linked_row and 'white-space:nowrap' in linked_row
+            assert "regexp_like(r.video_url,''^https?://'',''i'')" in linked_row
+            assert 'target="_blank" rel="noopener noreferrer"' in linked_row
+            assert 'apex_escape.html_attribute(r.video_url)' in linked_row
+            for label, icon in (('Edit video', 'pencil'), ('Unlink video', 'unlink')):
+                button = next(button for button in re.findall(r'<button.*?</button>', linked_row)
+                              if f'aria-label="{label}"' in button)
+                assert 'type="button"' in button
+                assert f'title="{label}"' in button
+                assert 't-Button--noLabel t-Button--icon' in button
+                assert f'<span class="t-Icon fa fa-{icon}" aria-hidden="true"></span>' in button
+            assert "chessVideoAction(''''DIALOG'''','' || r.video_id || '')" in linked_row
+            assert "chessVideoAction(''''UNLINK'''','' || r.video_id || '','' || r.row_version || '')" in linked_row
+
+
 def test_concept_video_tabs_and_reciprocal_controls() -> None:
-    """Keep details above ordered native tabs and preserve reciprocal version checks."""
+    """Keep synopsis first in native tabs and preserve reciprocal version checks."""
     for filename in ('orac_chess_admin.sql', 'recovery/orac_chess_admin_readonly.sql'):
         source = (ROOT / 'apex' / filename).read_text()
         concept = source.split('prompt --application/pages/page_00051', 1)[1].split('prompt --application/pages/', 1)[0]
         regions = re.findall(r'create_page_plug\(.*?\n\);', concept, re.S)
         tabs = [region for region in regions if "p_include_in_reg_disp_sel_yn=>'Y'" in region]
         names = [re.search(r"p_plug_name=>'([^']+)'", region)[1] for region in sorted(tabs, key=lambda region: int(re.search(r'p_plug_display_sequence=>(\d+)', region)[1]))]
-        assert names == ['Videos', 'Openings', 'Gambits', 'Variations']
-        details = next(region for region in regions if "p_plug_name=>'Concept details'" in region)
-        assert "p_include_in_reg_disp_sel_yn=>'Y'" not in details
+        assert names == ['Concept Synopsis', 'Videos', 'Openings', 'Gambits', 'Variations']
+        details = next(region for region in regions if "p_plug_name=>'Concept Synopsis'" in region)
+        assert "p_include_in_reg_disp_sel_yn=>'Y'" in details
         selector = next(region for region in regions if "p_plug_source_type=>'NATIVE_DISPLAY_SELECTOR'" in region)
+        assert int(re.search(r"p_plug_display_sequence=>(\d+)", selector)[1]) < int(re.search(r"p_plug_display_sequence=>(\d+)", details)[1])
         assert "'remember_selection', 'N'" in selector
         assert "'include_show_all', 'N'" in selector
         assert "set_subject_video_link(''CONCEPT''" in concept
         assert 'chess_video_concept_v' in concept
+        items = re.findall(r'create_page_item\(.*?\n\);', concept, re.S)
+        version = next(item for item in items if "p_name=>'P51_ROW_VERSION'" in item)
+        identity = next(item for item in items if "p_name=>'P51_CONCEPT_ID'" in item)
+        # Video actions return a new version which must survive the next form submit.
+        assert "p_protection_level=>'N'" in version
+        assert "'value_protected', 'N'" in version
+        assert "p_protection_level=>'S'" in identity
+        assert "'value_protected', 'Y'" in identity
+        assert 'save_concept(:P51_CONCEPT_ID,  :P51_ROW_VERSION,' in concept
         video = source.split('prompt --application/pages/page_00041', 1)[1].split('prompt --application/pages/', 1)[0]
         assert "p_name=>'P41_LINK_CONCEPT_ID'" in video
         assert 'link_video_concept(:P41_VIDEO_ID,:P41_LINK_CONCEPT_ID,:P41_ROW_VERSION' in video
         assert "P41_ORIGIN_TYPE=''CONCEPT''" in video
         assert 'targetPage:51,targetId:#CONCEPT_ID#' in video
+
+
+def test_video_published_date_normalises_spaces_before_validation() -> None:
+    """Exported actions handle completed entry and immediate Save consistently."""
+    import subprocess
+
+    cases = [
+        ('07 Nov 2026', '07-Nov-2026'),
+        (' 07  Nov   2026 ', '07-Nov-2026'),
+        ('07-Nov-2026', '07-Nov-2026'),
+        ('', ''), ('   ', ''),
+        ('31 Apr 2026', '31-Apr-2026'),
+        ('invalid', 'invalid'),
+        ('07/Nov/2026', '07/Nov/2026'),
+        ('07\tNov\t2026', '07\tNov\t2026'),
+    ]
+    for path in ('apex/orac_chess_admin.sql', 'apex/recovery/orac_chess_admin_readonly.sql'):
+        source = (ROOT / path).read_text()
+        page = source.split('prompt --application/pages/page_00041', 1)[1].split(
+            'prompt --application/pages/', 1
+        )[0]
+        for name, event in (
+            ('Normalise published date on change', 'change'),
+            ('Normalise published date before submit', 'apexbeforepagesubmit'),
+        ):
+            action = page.split(f"p_name=>'{name}'", 1)[1]
+            assert f"p_bind_event_type=>'{event}'" in action.split('\n);', 1)[0]
+            code = action.split('p_attribute_01=>wwv_flow_string.join(wwv_flow_t_varchar2(\n', 1)[1].split('\n);', 1)[0]
+            javascript = '\n'.join(re.findall(r"^'((?:[^']|'')*)'(?:,|\)\))?$", code, re.M)).replace("''", "'")
+            harness = '''const assert = require('node:assert/strict');
+const code = CODE;
+for (const [input, expected] of CASES) {
+    let value = input;
+    const apex = {item: name => {
+        assert.equal(name, 'P41_PUBLISHED_ON');
+        return {getValue: () => value, setValue: (next, display, suppressChange) => {
+            assert.equal(suppressChange, true);
+            value = next;
+        }};
+    }};
+    new Function('apex', code)(apex);
+    assert.equal(value, expected);
+    new Function('apex', code)(apex);
+    assert.equal(value, expected, 'Normalisation must be idempotent');
+}
+'''.replace('CODE', json.dumps(javascript)).replace('CASES', json.dumps(cases))
+            subprocess.run(['node', '-e', harness], check=True, text=True, timeout=30)
+        process = page.split('p_id=>wwv_flow_imp.id(84715302036390907)', 1)[1].split('\n);', 1)[0]
+        assert "p_process_point=>'ON_SUBMIT_BEFORE_COMPUTATION'" in process
+        assert "p_process_when=>'SAVE'" in process
+        assert ":P41_PUBLISHED_ON := regexp_replace(trim(:P41_PUBLISHED_ON),'' +'',''-'');" in process
+        item = page.split("p_name=>'P41_PUBLISHED_ON'", 1)[1].split('\n);', 1)[0]
+        assert "p_display_as=>'NATIVE_DATE_PICKER_APEX'" in item
+
+
+def test_generated_date_acceptance_uses_early_server_normalisation() -> None:
+    """The data-preserving SQL check exercises normalisation and strict parsing."""
+    import subprocess
+    import sys
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as directory:
+        output = Path(directory) / 'acceptance.sql'
+        subprocess.run(
+            [sys.executable, str(ROOT / 'tools/generate_duration_date_acceptance.py'),
+             '--output', str(output)], check=True, timeout=30,
+        )
+        script = output.read_text()
+    assert "l_value := regexp_replace(trim(l_value),' +','-');" in script
+    assert "to_date(l_value,'FXDD-Mon-YYYY','NLS_DATE_LANGUAGE=English')" in script
+    assert "parse_date(' 07  Nov 2026 ')" in script
+    assert "parse_date('   ') is not null" in script
+    assert "reject_date('29 Feb 2023')" in script
+
+
+def test_video_date_popup_cleanup_follows_dialog_close_and_cancel() -> None:
+    """Closing Video releases its popup while other dialogs remain untouched."""
+    import subprocess
+
+    for path in ('apex/orac_chess_admin.sql', 'apex/recovery/orac_chess_admin_readonly.sql'):
+        source = (ROOT / path).read_text()
+        page = source.split('prompt --application/pages/page_00000\n', 1)[1].split(
+            'prompt --application/pages/', 1)[0]
+        assert "p_bind_event_type=>'ready'" in page
+        action = page.split('p_id=>wwv_flow_imp.id(97200000000000001)', 1)[1].split('\n);', 1)[0]
+        code = action.split('p_attribute_01=>wwv_flow_string.join(wwv_flow_t_varchar2(\n', 1)[1]
+        javascript = '\n'.join(re.findall(r"^'((?:[^']|'')*)'(?:,|\)\))?$", code, re.M)).replace("''", "'")
+        harness = r'''const assert = require('node:assert/strict');
+const context = {}, handlers = new Map();
+let removals = 0, popupPresent = true;
+const eventName = 'apexafterclosecanceldialog.chessVideoDateCleanup';
+const chain = {
+    off: name => { assert.equal(name,eventName); handlers.delete(name); return chain; },
+    on: (name, handler) => { assert.equal(name,eventName); handlers.set(name,handler); return chain; }
+};
+const apex = {gPageContext$:context,jQuery:target=>{
+    if (target===context) return chain;
+    assert.equal(target,'#P41_PUBLISHED_ON_dialog.ui-dialog-content');
+    return {remove:()=>{if (popupPresent) {removals++; popupPresent=false;}}};
+}};
+const install = () => new Function('apex',CODE)(apex);
+install(); install();
+assert.equal(handlers.size,1,'Repeated global initialization cannot duplicate cleanup');
+const close = handlers.get(eventName);
+for (const data of [undefined,{}, {dialogPageId:31}, {dialogPageId:'51'}]) close({},data);
+assert.equal(removals,0,'Other drawer popups must survive');
+close({}, {dialogPageId:41});
+assert.equal(removals,1,'Video close removes exactly its retained date popup');
+close({}, {dialogPageId:41});
+assert.equal(removals,1,'Repeated close without a popup is harmless');
+popupPresent = true; // A freshly opened drawer owns a new popup.
+close({}, {dialogPageId:'41'});
+assert.equal(removals,2,'String page IDs from cancel use the same cleanup');
+'''.replace('CODE', json.dumps(javascript))
+        subprocess.run(['node', '-e', harness], check=True, text=True, timeout=30)

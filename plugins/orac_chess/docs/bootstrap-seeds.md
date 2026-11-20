@@ -44,7 +44,9 @@ rules; `--dsn`/`--user` require an already authorised account.
 The public APEX reader and saved-connection export mode do not read the private
 catalogue identity ledger. Without
 `--ledger`, capture reuses keys by exact owner/name from the previous snapshot;
-a rename cannot reliably be recognised this way. Use an explicitly authorised direct
+an opening, gambit or variation rename cannot reliably be recognised this way.
+Concepts reuse their immutable `concept_code`, so a display-name change preserves
+identity even through the public views. Use an explicitly authorised direct
 Chess owner connection with `--ledger` when capturing renamed entities: this reads
 only the key, kind and entity identity columns, preserving keys across renames.
 It does not export ownership, tombstones or baseline JSON. No grants are added.
@@ -61,8 +63,7 @@ MERGEs: it validates and resolves parents, preserves stable identities, applies
 safe three-way changes to source-created rows, and protects adopted user rows,
 user overrides and recorded tombstones. `chess_video.sql` uses the public video
 and link APIs. It inserts missing platform/external-ID videos with captured
-metadata, preserves existing video values, and adds missing opening, gambit and
-variation links. It removes no links. Videos have no ownership ledger, so a
+metadata, preserves existing video values, and adds missing opening, gambit, variation and concept links. It removes no links. Videos have no ownership ledger, so a
 missing video can be reinserted on a later seed rerun; deliberate video deletion
 must also remove it from the reviewed snapshot. Graph tombstones remain protected.
 
@@ -80,6 +81,55 @@ SQL. The historical bootstrap, starter, description and catalogue release files
 remain unchanged on disk; their data includes are retired from active deployment.
 Existing Liquibase history remains intact, and new current identities work for
 both fresh installation and upgrade. No checksum clearing is required.
+
+## Tactical and strategic concepts
+
+The current snapshot includes 25 `TACTIC` and 25 `STRATEGY` entries in the
+existing catalogue payload. See the [concept guide](concepts.md) for the ordered
+curriculum, content standards, stable codes and maintenance examples.
+`chess_catalogue.sql` applies them through the same ownership ledger as openings,
+gambits and variations. `chess_video.sql` processes all four video association
+tables: `CHESS_VIDEO_OPENING`, `CHESS_VIDEO_GAMBIT`,
+`CHESS_VIDEO_VARIATION` and `CHESS_VIDEO_CONCEPT`. Each endpoint is resolved from
+stable portable identities. Existing link APIs support many-to-many concepts
+and videos. No new video URLs, IDs or inferred teaching associations are supplied.
+
+The default full command includes all groups. Repeat `--only` to select
+`content-sources`, `eco`, `openings`, `gambits`, `variations`, `concepts` or
+`videos`. For example:
+
+```bash
+.venv/bin/python plugins/orac_chess/tools/refresh_seeds.py \
+  --from-snapshot plugins/orac_chess/seed/current.json --only concepts
+.venv/bin/python plugins/orac_chess/tools/refresh_seeds.py \
+  --from-snapshot plugins/orac_chess/seed/current.json \
+  --only content-sources --only videos --check
+```
+
+Selective refresh requires an existing `--snapshot` (default `seed/current.json`)
+to retain unselected content. All catalogue kinds share `chess_catalogue.sql`;
+refreshing one kind retains the other kinds from that previous snapshot. The
+merged graph is validated before writing, so a selected record referring to an
+absent dependency is rejected. Select the required dependency group too when
+adding a new provider, opening or other endpoint. Concept selection also handles
+its associated video links. Unselected independent SQL files remain untouched.
+Live capture still reads one complete coherent graph in a read-only transaction.
+
+These commands capture or regenerate packaged seed files; they do not execute
+DML against the source database. Apply reviewed changes through the existing
+managed plugin workflow, on an explicitly authorised target:
+
+```bash
+bin/orac-plugin.sh install --bundled orac_chess
+```
+
+The host deploys the existing Liquibase chain, including concept metadata and
+ledger migrations, administration APIs, catalogue API, current catalogue data,
+then current videos and links. Content changes rerun the practical data-group
+changesets, without a changeset per concept. Manually edited concept fields are
+protected by the same three-way baseline logic; adopted manual records keep
+their scalar content. Video links remain additive: dropping a link from the
+snapshot does not delete an existing relationship.
 
 ## Historical CSV batches
 
