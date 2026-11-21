@@ -9610,7 +9610,8 @@ wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(99100000000000011)
 ,p_plug_name=>'ECO Codes'
 ,p_plug_template=>4072358936313175081
-,p_plug_display_sequence=>2
+,p_include_in_reg_disp_sel_yn=>'Y'
+,p_plug_display_sequence=>60
 ,p_function_body_language=>'PLSQL'
 ,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
 'declare',
@@ -10925,7 +10926,8 @@ wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(99100000000000021)
 ,p_plug_name=>'ECO Codes'
 ,p_plug_template=>4072358936313175081
-,p_plug_display_sequence=>2
+,p_include_in_reg_disp_sel_yn=>'Y'
+,p_plug_display_sequence=>60
 ,p_function_body_language=>'PLSQL'
 ,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
 'declare',

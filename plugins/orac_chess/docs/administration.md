@@ -36,10 +36,10 @@ recovery exports embed the same bytes.
 | 110 / 111 | Content Sources | Creator / publisher, author and notes |
 | 9999 | Login | Existing Oracle APEX Accounts |
 
-Opening and Gambit details keep the selected saved name and direct ECO codes
-above **View**. The selector opens on the subject **Synopsis**, followed by
+Opening and Gambit details keep the selected saved name above **View**. The selector opens on the subject **Synopsis**, followed by
 **PGN Viewer** and **Variations**. Opening also offers **Aliases** and **Gambits**; Gambit offers
-**Linked openings**. The selector does not remember the previous selection.
+**Linked openings**. **ECO Codes** is the final view on both pages and appears
+only when selected. The selector does not remember the previous selection.
 Aliases and Gambits appear only when their View tab is selected.
 The read-only Variations report lists names, line kinds, parents and branch ply
 with native pagination. Opening includes direct variations and variations of
@@ -699,8 +699,8 @@ unsaved PGN using **Update preview**. See [PGN move viewer](pgn-viewer.md) for
 controls, strict input support, child-line semantics and local asset maintenance.
 
 Gambit maintenance groups **Gambit Synopsis**, **PGN Viewer**, **Variations**
-and **Linked openings** using View. Its saved name and direct ECO codes stay
-visible above View; related videos remain visible. On Opening, Gambit and
+and **Linked openings** using View, with **ECO Codes** last and visible only
+when selected. Its saved name stays visible above View; related videos remain visible. On Opening, Gambit and
 Concept pages, **Link video** sits beside **Create video**, to its left, with matching button dimensions. Both buttons place their icons after the text. **Link video** has a link icon and is a button-style disclosure: select it
 to show or hide the searchable video Popup LOV and confirmation action. It supports keyboard
 activation and retains the theme focus indicator. Each linked-video row starts

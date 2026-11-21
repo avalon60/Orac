@@ -8,11 +8,11 @@
   },
   "DIRECT_11": {
     "type": "disclosure",
-    "include_in_selector": false,
+    "include_in_selector": true,
     "id": 99100000000000011,
     "name": "ECO Codes",
     "query": "'  for r in (select cast(null as varchar2(500)) source_label,m.eco_code,e.description from orac_chess.chess_opening_eco_v m join orac_chess.chess_eco_code_v e on e.eco_code=m.eco_code where m.opening_id=:P11_OPENING_ID order by m.eco_code) loop',",
-    "sequence": 2
+    "sequence": 60
   },
   "EDITOR_21": {
     "type": "editor",
@@ -26,8 +26,8 @@
     "id": 99100000000000021,
     "name": "ECO Codes",
     "query": "'  for r in (select cast(null as varchar2(500)) source_label,m.eco_code,e.description from orac_chess.chess_gambit_eco_v m join orac_chess.chess_eco_code_v e on e.eco_code=m.eco_code where m.gambit_id=:P21_GAMBIT_ID order by m.eco_code) loop',",
-    "include_in_selector": false,
-    "sequence": 2
+    "include_in_selector": true,
+    "sequence": 60
   },
   "RELATED_21": {
     "type": "disclosure",

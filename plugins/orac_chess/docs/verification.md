@@ -2306,3 +2306,31 @@ and 6 failed: existing checks on Save first HTML attribute formatting, closed
 link disclosure CSS, and video identity protection declarations. These failures
 concern other pages and were not changed by this footer correction. The earlier
 63-test result above predates the refreshed APEX export formatting.
+
+
+## ORAC-CHESS-2 — ECO Codes selector placement (21-Nov-2026)
+
+Opening (11) and Gambit (21) now include their existing ECO Codes region in
+View at sequence 60, after all other selectable regions. Synopsis remains the
+initial selection; Show All and remembered selection remain disabled. The
+canonical source, ECO component configuration and generated recovery export
+agree. Six focused selector checks passed, recovery generation `--check` and
+`git diff --check` passed. Existing broader Chess checks still encounter
+refreshed-export formatting assumptions, including missing ECO generator markers;
+the ECO generator was not run in write mode.
+
+The receipt-aware APEX-only DEV import succeeded for FREEPDB1 / ORAC / 10030 /
+ORAC_APX_PUB, preserving the name Orac Chess Explorer and alias ORAC_CHESS_ADMIN.
+A fresh live backup was patched only at regions 99100000000000011 and
+99100000000000021; reversing the prepared changes reproduced that backup exactly.
+The post-import export confirmed exactly the two sequence and two selector
+properties. After reversing those properties, remaining differences were the
+export timestamp, version SCNs and the host-owned installation receipt. No
+Liquibase or plugin database deployment ran. The original governed runner was
+restored and its listener started on 127.0.0.1:8765. Evidence is retained under
+`/tmp/chess-eco-selector-20261121/`.
+
+Rendered verification was attempted through the existing Openings browser tab.
+Selecting Edit redirected to the application login because the session had
+expired. Desktop and narrow-width visual checks of initial Synopsis, ECO
+selection/hiding and Save/Cancel accessibility therefore remain unverified.

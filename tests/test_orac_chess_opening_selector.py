@@ -1,4 +1,4 @@
-"""Protect the five native views on the Chess Opening detail page."""
+"""Protect the six native views on the Chess Opening detail page."""
 # Author: Clive Bostock
 # Date: 14-Nov-2026
 # Description: Verify Opening selector targets and existing form connections.
@@ -15,8 +15,8 @@ ROOT = Path(__file__).resolve().parents[1] / 'plugins/orac_chess'
 
 @pytest.mark.parametrize('relative', ['orac_chess_admin.sql',
                                      'recovery/orac_chess_admin_readonly.sql'])
-def test_opening_selector_preserves_five_views_and_controls(relative: str) -> None:
-    """Select PGN first while preserving the existing regions and actions."""
+def test_opening_selector_preserves_six_views_and_controls(relative: str) -> None:
+    """Select Synopsis first while preserving the existing regions and actions."""
     source = (ROOT / 'apex' / relative).read_text(encoding='utf-8')
     page = source.split('prompt --application/pages/page_00011\n', 1)[1].split(
         'prompt --application/pages/page_00020\n', 1)[0]
@@ -30,12 +30,13 @@ def test_opening_selector_preserves_five_views_and_controls(relative: str) -> No
                     "'rds_mode', 'STANDARD'", "'display_region_icons', 'N'"):
         assert setting in selector
     targets = [r for r in regions if "p_include_in_reg_disp_sel_yn=>'Y'" in r]
-    assert len(targets) == 5
+    assert len(targets) == 6
     expected = [(27430604072874915, 'Opening Synopsis', 8),
                 (98900000000001101, 'Variations', 30),
                 (98700000000000011, 'PGN Viewer', 20),
                 (27430604072874929, 'Aliases', 51),
-                (27430604072874947, 'Gambits', 53)]
+                (27430604072874947, 'Gambits', 53),
+                (99100000000000011, 'ECO Codes', 60)]
     for region_id, name, sequence in expected:
         region = next(r for r in targets if f'id({region_id})' in r)
         assert f"p_plug_name=>'{name}'" in region
@@ -179,3 +180,25 @@ def test_video_selector_starts_with_details_and_preserves_field_contracts(relati
     assert "p_format_mask=>'DD-Mon-YYYY'" in page
     assert "p_named_lov=>'CHESS_CONTENT_SOURCES'" in page
     assert 'FXDD-Mon-YYYY' in page
+
+
+@pytest.mark.parametrize('relative', ['orac_chess_admin.sql',
+                                     'recovery/orac_chess_admin_readonly.sql'])
+@pytest.mark.parametrize('number', [11, 21])
+def test_subject_eco_codes_are_last_selector_view(relative: str, number: int) -> None:
+    """Show ECO Codes only as the final view on each maintenance page."""
+    source = (ROOT / 'apex' / relative).read_text(encoding='utf-8')
+    page = source.split(f'prompt --application/pages/page_{number:05d}\n', 1)[1].split(
+        'prompt --application/', 1)[0]
+    regions = re.findall(r'create_page_plug\((.*?)\n\);', page, re.S)
+    selector = next(r for r in regions if "'NATIVE_DISPLAY_SELECTOR'" in r)
+    for setting in ("'include_show_all', 'N'", "'remember_selection', 'N'",
+                    "'rds_mode', 'STANDARD'"):
+        assert setting in selector
+    targets = [r for r in regions if "p_include_in_reg_disp_sel_yn=>'Y'" in r]
+    ordered = sorted(targets, key=lambda r: int(re.search(r'p_plug_display_sequence=>(\d+)', r)[1]))
+    assert "p_plug_name=>'ECO Codes'" in ordered[-1]
+    assert f'id({99100000000000000 + number})' in ordered[-1]
+    assert 'p_plug_display_sequence=>60\n' in ordered[-1]
+    assert "Synopsis'" in ordered[0]
+    assert sum("p_plug_name=>'ECO Codes'" in r for r in regions) == 1
