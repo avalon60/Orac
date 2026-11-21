@@ -194,7 +194,7 @@ def test_live_alien_videos_and_associations_are_packaged() -> None:
     packaged = decode((refresh.SEEDS / 'chess_video.sql').read_text())
     assert packaged == data['videos']
     sources = {r['creator']: r for r in data['content_sources']}
-    assert sources['Gotham Chess'] == {'creator': 'Gotham Chess', 'author': 'Levy Rozman', 'notes': 'IM'}
+    assert sources['GothamChess'] == {'creator': 'GothamChess', 'author': 'Levy Rozman', 'notes': 'IM'}
 
 
 def sqlcl_output() -> str:
@@ -241,3 +241,65 @@ def test_sqlcl_capture_refuses_partial_or_wrong_target(problem: str) -> None:
         output = output.replace('SEED_COMPLETE', '')
     with pytest.raises(ValueError):
         refresh.parse_sqlcl_capture(output, 'ORAC_APX_PUB', 'FREEPDB1')
+
+
+def test_creator_sources_and_corrections_remain_coherent() -> None:
+    """Protect corrected operational fields, late migration and exact-source fixtures."""
+    root = Path(__file__).resolve().parents[1] / 'plugins/orac_chess'
+    data = json.loads((root / 'seed/current.json').read_text())
+    publishers = {row['creator']: row for row in data['content_sources']}
+    mappings = (
+        ('ChessVibes', 'Chess Vibes', 'Nelson Lopez', 'NM'),
+        ('Gotham Chess', 'GothamChess', 'Levy Rozman', 'IM'),
+        ('ChessCenturion', 'Chess Centurion', 'Alex', '~2000'),
+    )
+    old_names = {old for old, _, _, _ in mappings}
+    for old, new, author, notes in mappings:
+        assert old not in publishers
+        assert publishers[new] == {'creator': new, 'author': author, 'notes': notes}
+        assert any(row['creator'] == new for row in data['videos'])
+    assert all(row['creator'] not in old_names for row in data['videos'])
+    generated_sources = decode((root / 'db/schema/seed_data/chess_content_source.sql').read_text())
+    generated_videos = decode((root / 'db/schema/seed_data/chess_video.sql').read_text())
+    assert {row['creator'] for row in generated_sources} == set(publishers)
+    assert all(row['creator'] not in old_names for row in generated_videos)
+    names = ('chess_creator_chess_vibes_2026_11_21.sql', 'chess_creator_gothamchess_2026_11_21.sql',
+             'chess_creator_chess_centurion_2026_11_21.sql')
+    controller = ET.parse(root / 'db/liquibase/pluginController.xml').getroot()
+    includes = [node.attrib['file'] for node in controller]
+    corrections = ['../schema/seed_data/' + name for name in names]
+    position = includes.index('controllers/17_continuation.xml')
+    assert includes[position + 1:position + len(names) + 2] == corrections + ['../schema/seed_data/chess_content_source.sql']
+    assert position + len(names) + 2 == includes.index('controllers/12_seed_batches.xml')
+    assert includes.index('controllers/12_seed_batches.xml') < includes.index('controllers/15_eco_seed_batches.xml')
+    early = (root / 'db/liquibase/controllers/08_content_source.xml').read_text()
+    assert '../../schema/seed_data/chess_content_source.sql' not in early
+    assert early.index('chess_content_source_existing.sql') < early.index('chs_vid_creator_fk.sql')
+    assert all(includes.count(path) == 1 for path in corrections)
+    acceptance = (root / 'db/acceptance/verify_chess_vibes_correction.sql').read_text()
+    embedded = re.findall(r"q'~(.*?)~';", acceptance, re.S)
+    migrations = [(root / 'db/schema/seed_data' / name).read_text() for name in names]
+    blocks = [migration[migration.index('declare\n'):migration.index('\n/\n')] for migration in migrations]
+    assert embedded == blocks
+    migration, block = migrations[0], blocks[0]
+    assert "where creator='Gotham Chess'" in blocks[1]
+    assert "where creator='ChessCenturion'" in blocks[2]
+    assert 'for scenario in 1..3 loop' in acceptance
+    assert 'runOnChange' not in migration
+    assert '--rollback select 1 from dual;' in migration
+    assert not re.search(r'\b(?:commit|alter table|disable|truncate)\b', block, re.I)
+    assert block.index('insert into') < block.index('update orac_chess.chess_video') < block.index('delete from')
+    assert "where creator='ChessVibes'" in block
+    assert 'rollback to correction_acceptance;' in acceptance
+
+
+def test_current_publisher_seed_preserves_curated_fields_and_versions() -> None:
+    """The generated publisher MERGE has no matched mutation path; ECO still updates."""
+    source = refresh.reference_sql('content_source', [{'creator': 'GothamChess', 'author': 'Seed author', 'notes': 'Seed notes'}])
+    assert decode(source) == [{'creator': 'GothamChess', 'author': 'Seed author', 'notes': 'Seed notes'}]
+    merge = source[source.index('    merge into'):source.index('  end loop;')]
+    assert 'when not matched then insert (creator,author,notes)' in merge
+    assert 'when matched' not in merge
+    assert not re.search(r'\b(?:update|delete)\b', merge, re.I)
+    assert 'updated_on' not in merge and 'row_version' not in merge
+    assert 'when matched then update set t.description=s.description' in refresh.reference_sql('eco_code', [])

@@ -10,4 +10,7 @@
   <include file="../../schema/constraint_other/chs_con_learning_ck.sql" relativeToChangelogFile="true"/>
   <include file="../../schema/constraint_other/chs_con_difficulty_ck.sql" relativeToChangelogFile="true"/>
   <include file="../../schema/comment/chess_concept_learning.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/alter_table/chess_video_identity.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/index/chs_vid_identity_ux.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/constraint_uc/chs_vid_identity_uk.sql" relativeToChangelogFile="true"/>
 </databaseChangeLog>

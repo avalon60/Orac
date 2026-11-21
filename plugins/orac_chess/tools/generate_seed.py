@@ -211,7 +211,7 @@ def video_identity(row: dict[str, object]) -> tuple[str, str]:
         parsed.port
     except ValueError as exc:
         fail(row, "Video URL", str(exc))
-    external = field(row, "External Video Id", 255)
+    external = field(row, "External Video Id", 2048)
     if platform.casefold() == "youtube":
         platform = "YouTube"
         host = parsed.hostname.lower()
@@ -227,7 +227,7 @@ def video_identity(row: dict[str, object]) -> tuple[str, str]:
             "youtube.com",
             "www.youtube.com",
             "m.youtube.com",
-        ) and re.fullmatch(r"/(shorts|embed)/[^/]+/?", parsed.path):
+        ) and re.fullmatch(r"/(shorts|embed|live)/[^/]+/?", parsed.path):
             derived = parsed.path.strip("/").split("/")[1]
         elif host in ("youtu.be", "www.youtu.be") and re.fullmatch(
             r"/[^/]+/?", parsed.path
@@ -240,8 +240,8 @@ def video_identity(row: dict[str, object]) -> tuple[str, str]:
         if external and external != derived:
             fail(row, "External Video Id", "conflicts with URL identity")
         external = derived
-    elif not external:
-        fail(row, "External Video Id", "required for non-YouTube platforms")
+    else:
+        external = url
     return platform, external
 
 
@@ -379,6 +379,8 @@ def generate(batch: Path) -> str:
     if (batch / "variations.csv").exists():
         template_name = "seed_runtime_branches.sql"
     template = (ROOT / "tools" / template_name).read_text(encoding="utf-8")
+    if any(len(video['external_video_id']) > 255 for video in load_batch(batch)['videos']):
+        template = template.replace('l_external varchar2(255)', 'l_external varchar2(2048)')
     return template.replace("@BATCH@", batch.name).replace(
         "-- @PAYLOAD@", assignments.rstrip()
     )

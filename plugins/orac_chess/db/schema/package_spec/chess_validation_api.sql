@@ -14,6 +14,8 @@ create or replace package orac_chess.chess_validation_api authid definer as
   procedure require_version(p_actual number, p_expected number);
   -- Private validation operation; never granted to the APEX parsing schema.
   procedure validate_url(p_url varchar2);
+  -- Shared strict identity parser; raises -20014 for unsupported YouTube URLs.
+  function youtube_video_id(p_video_url varchar2) return varchar2;
   -- Private validation operation; never granted to the APEX parsing schema.
   procedure validate_opening(p_id number, p_parent_id number);
   -- Private validation operation; never granted to the APEX parsing schema.

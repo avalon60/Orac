@@ -20,6 +20,11 @@
   <include file="controllers/14_eco_relationships.xml" relativeToChangelogFile="true"/>
   <include file="controllers/11_admin_compile.xml" relativeToChangelogFile="true"/>
   <include file="controllers/17_continuation.xml" relativeToChangelogFile="true"/>
+  <!-- Correct existing identities before inserting missing current sources and videos. -->
+  <include file="../schema/seed_data/chess_creator_chess_vibes_2026_11_21.sql" relativeToChangelogFile="true"/>
+  <include file="../schema/seed_data/chess_creator_gothamchess_2026_11_21.sql" relativeToChangelogFile="true"/>
+  <include file="../schema/seed_data/chess_creator_chess_centurion_2026_11_21.sql" relativeToChangelogFile="true"/>
+  <include file="../schema/seed_data/chess_content_source.sql" relativeToChangelogFile="true"/>
   <include file="controllers/12_seed_batches.xml" relativeToChangelogFile="true"/>
   <include file="controllers/15_eco_seed_batches.xml" relativeToChangelogFile="true"/>
   <include file="controllers/16_query_reference.xml" relativeToChangelogFile="true"/>

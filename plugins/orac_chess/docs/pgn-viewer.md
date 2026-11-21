@@ -6,7 +6,7 @@ viewer. Opening page 11, Gambit page 21 and the Gambit Details drawer on page 22
 show the subject's principal lines and child variations. On Opening, Gambit and Variation pages, select **PGN Viewer** in the region display
 selector to see the board in its own region selection. Gambit also groups
 Synopsis, Variations and Linked openings, with related videos remaining visible.
-The read-only Gambit Details drawer has its own titled viewer region. The Variation drawer opens on **PGN Viewer**; its **View** selector also offers **Variation details** and **ECO Codes**, each with a dedicated display. The Opening includes
+The read-only Gambit Details drawer has its own titled viewer region. The Variation drawer opens on **Variation details**; its **View** selector also offers **Variation details** and **ECO Codes**, each with a dedicated display. The Opening includes
 lines belonging to its linked gambits. Existing maintenance controls, ECO
 links and disclosures remain alongside the viewer. Variation drawer 31 previews
 the current unsaved PGN; **Update preview** reads the current editor values.
@@ -124,8 +124,8 @@ Serve over HTTP so the browser can load ES modules and SVG sprites. The fixture
 contains no external requests. Catalogue examples must be checked against the
 installed catalogue rather than inferred from their display names.
 
-Opening and Gambit details open with PGN Viewer selected. The saved subject name
-and direct ECO descriptions remain visible above View. Synopsis follows PGN Viewer
+Opening and Gambit details open with Synopsis selected. The saved subject name
+and direct ECO descriptions remain visible above View. PGN Viewer follows Synopsis
 and precedes Variations. The paginated read-only Variations report lists relevant
 lines without loading PGN text. Opening includes variations of linked gambits.
 

@@ -4,7 +4,6 @@
   <include file="../../schema/index/chs_csr_creator_ux.sql" relativeToChangelogFile="true"/>
   <include file="../../schema/constraint_pk/chs_csr_pk.sql" relativeToChangelogFile="true"/>
   <include file="../../schema/constraint_other/chs_csr_ck.sql" relativeToChangelogFile="true"/>
-  <include file="../../schema/seed_data/chess_content_source.sql" relativeToChangelogFile="true"/>
   <include file="../../schema/seed_data/chess_content_source_existing.sql" relativeToChangelogFile="true"/>
   <include file="../../schema/index/chs_vid_creator_ix.sql" relativeToChangelogFile="true"/>
   <include file="../../schema/constraint_fk/chs_vid_creator_fk.sql" relativeToChangelogFile="true"/>

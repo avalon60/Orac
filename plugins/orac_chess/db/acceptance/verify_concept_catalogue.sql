@@ -122,7 +122,7 @@ declare
   l_target number;
   l_description clob;
   l_platform varchar2(50);
-  l_external varchar2(255);
+  l_external varchar2(2048);
   l_key varchar2(100);
   function text_value(p_name varchar2) return varchar2 is
   begin

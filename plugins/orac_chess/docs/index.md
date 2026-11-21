@@ -7,6 +7,8 @@ and the optional governed reference query capability. Queries ship disabled pend
 - [Query reference data](reference-query.md): chat and session-bound Query Chess, supported scope and release gates.
 - [Administration](administration.md): application workflows, public APIs,
   installation, access boundaries and maintenance.
+- [Configure YouTube metadata lookup](administration.md#configure-youtube-metadata-lookup):
+  obtain a Google API key, enter it in the existing workspace credential and configure outbound HTTPS.
 - [PGN move viewer](pgn-viewer.md): browser replay, variation exploration, local assets and maintainer API.
 - [Schema design](schema-design.md): relational model, catalogue ownership and
   forward migrations.

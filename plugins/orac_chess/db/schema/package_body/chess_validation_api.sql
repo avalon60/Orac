@@ -37,6 +37,33 @@ create or replace package body orac_chess.chess_validation_api as
       raise_application_error(-20002, 'Use a valid HTTP or HTTPS URL.');
     end if;
   end;
+  function youtube_video_id(p_video_url varchar2) return varchar2 is
+    l_id varchar2(2048);
+    l_url varchar2(32767) := p_video_url;
+  begin
+    validate_url(l_url);
+    if length(p_video_url)>2048 or regexp_like(l_url, '[[:cntrl:][:space:]]')
+      or regexp_like(l_url, '%(0[0-9a-f]|1[0-9a-f]|7f)', 'i')
+      or regexp_like(l_url, '[?&][^=&#]*%[^=&#]*=', 'i')
+    then
+      raise_application_error(-20014, 'Use a recognised YouTube video URL.');
+    end if;
+    if regexp_like(l_url, '^https?://(www\.)?youtu\.be/', 'i')
+    then
+      l_id := regexp_substr(l_url, '^https?://(www\.)?youtu\.be/([A-Za-z0-9_-]{11})/?([?#]|$)',1,1,'i',2);
+    elsif regexp_like(l_url, '^https?://(www\.|m\.)?youtube\.com/watch\?', 'i')
+    then
+      l_id := regexp_substr(l_url, '[?&]v=([A-Za-z0-9_-]{11})(&|#|$)',1,1,'c',1);
+    elsif regexp_like(l_url, '^https?://(www\.|m\.)?youtube\.com/(shorts|embed|live)/', 'i')
+    then
+      l_id := regexp_substr(l_url, '^https?://(www\.|m\.)?youtube\.com/(shorts|embed|live)/([A-Za-z0-9_-]{11})/?([?#]|$)',1,1,'i',3);
+    end if;
+    if l_id is null or regexp_count(l_url, '[?&]v=',1,'c')>1
+    then
+      raise_application_error(-20014, 'Video URL must contain one recognised YouTube video ID.');
+    end if;
+    return l_id;
+  end youtube_video_id;
   procedure validate_opening(p_id number, p_parent_id number) is
     l_count number;
   begin

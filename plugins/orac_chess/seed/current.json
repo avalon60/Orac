@@ -121337,19 +121337,24 @@
       "notes": "Alexandra: WFM"
     },
     {
+      "author": "Alex",
+      "creator": "Chess Centurion",
+      "notes": "~2000"
+    },
+    {
       "author": "Andras Toth",
       "creator": "Chess Coach Andras",
       "notes": "FIDE Instructor"
     },
     {
+      "author": "Nelson Lopez",
+      "creator": "Chess Vibes",
+      "notes": "NM"
+    },
+    {
       "author": "Sagar Shah and Amruta Mokal",
       "creator": "ChessBase India",
       "notes": "Sagar: IM"
-    },
-    {
-      "author": "Alex",
-      "creator": "ChessCenturion",
-      "notes": "~2000"
     },
     {
       "author": "Jerry",
@@ -121360,11 +121365,6 @@
       "author": null,
       "creator": "ChessTeacher Games",
       "notes": null
-    },
-    {
-      "author": "Nelson Lopez",
-      "creator": "ChessVibes",
-      "notes": "NM"
     },
     {
       "author": "Eric Hansen and Aman Hambleton",
@@ -121408,7 +121408,7 @@
     },
     {
       "author": "Levy Rozman",
-      "creator": "Gotham Chess",
+      "creator": "GothamChess",
       "notes": "IM"
     },
     {
@@ -123483,7 +123483,7 @@
   "videos": [
     {
       "concept_keys": [],
-      "creator": "ChessVibes",
+      "creator": "Chess Vibes",
       "description": "",
       "duration_seconds": null,
       "external_video_id": "-ABcQWEz_m8",
@@ -123497,7 +123497,7 @@
     },
     {
       "concept_keys": [],
-      "creator": "ChessVibes",
+      "creator": "Chess Vibes",
       "description": "",
       "duration_seconds": null,
       "external_video_id": "-Q22GOfwz0w",
@@ -123511,7 +123511,7 @@
     },
     {
       "concept_keys": [],
-      "creator": "ChessVibes",
+      "creator": "Chess Vibes",
       "description": "",
       "duration_seconds": null,
       "external_video_id": "-YfteEm6G-o",
@@ -123525,7 +123525,7 @@
     },
     {
       "concept_keys": [],
-      "creator": "ChessVibes",
+      "creator": "Chess Vibes",
       "description": "",
       "duration_seconds": null,
       "external_video_id": "0cQdqxCP0wo",
@@ -123539,7 +123539,7 @@
     },
     {
       "concept_keys": [],
-      "creator": "ChessVibes",
+      "creator": "Chess Vibes",
       "description": "ChessVibes instructional video presenting four levels of the interference tactic.",
       "duration_seconds": null,
       "external_video_id": "0ehLrDd2pn4",
@@ -123553,7 +123553,7 @@
     },
     {
       "concept_keys": [],
-      "creator": "ChessVibes",
+      "creator": "Chess Vibes",
       "description": "",
       "duration_seconds": null,
       "external_video_id": "3678IfgOGd0",
@@ -123567,7 +123567,7 @@
     },
     {
       "concept_keys": [],
-      "creator": "ChessVibes",
+      "creator": "Chess Vibes",
       "description": "",
       "duration_seconds": null,
       "external_video_id": "5IV_cHgBpXw",
@@ -123581,7 +123581,7 @@
     },
     {
       "concept_keys": [],
-      "creator": "ChessVibes",
+      "creator": "Chess Vibes",
       "description": "",
       "duration_seconds": null,
       "external_video_id": "6IZNJS8UcB8",
@@ -123595,7 +123595,7 @@
     },
     {
       "concept_keys": [],
-      "creator": "ChessVibes",
+      "creator": "Chess Vibes",
       "description": "",
       "duration_seconds": null,
       "external_video_id": "8r6HdNDlBak",
@@ -123611,7 +123611,7 @@
     },
     {
       "concept_keys": [],
-      "creator": "ChessVibes",
+      "creator": "Chess Vibes",
       "description": "",
       "duration_seconds": null,
       "external_video_id": "Bo93mIhnDz4",
@@ -123625,7 +123625,7 @@
     },
     {
       "concept_keys": [],
-      "creator": "ChessVibes",
+      "creator": "Chess Vibes",
       "description": "",
       "duration_seconds": null,
       "external_video_id": "BuFW1OurBOY",
@@ -123639,7 +123639,7 @@
     },
     {
       "concept_keys": [],
-      "creator": "ChessVibes",
+      "creator": "Chess Vibes",
       "description": "",
       "duration_seconds": null,
       "external_video_id": "DI2ahEJOqd8",
@@ -123653,7 +123653,7 @@
     },
     {
       "concept_keys": [],
-      "creator": "ChessVibes",
+      "creator": "Chess Vibes",
       "description": "",
       "duration_seconds": null,
       "external_video_id": "DK81yWqkgi4",
@@ -123681,7 +123681,7 @@
     },
     {
       "concept_keys": [],
-      "creator": "ChessVibes",
+      "creator": "Chess Vibes",
       "description": "Grand Prix Attack",
       "duration_seconds": null,
       "external_video_id": "J_Kkr4s7ANU",
@@ -123709,7 +123709,7 @@
     },
     {
       "concept_keys": [],
-      "creator": "ChessVibes",
+      "creator": "Chess Vibes",
       "description": "",
       "duration_seconds": null,
       "external_video_id": "LlD8peEUHCc",
@@ -123737,7 +123737,7 @@
     },
     {
       "concept_keys": [],
-      "creator": "ChessVibes",
+      "creator": "Chess Vibes",
       "description": "",
       "duration_seconds": null,
       "external_video_id": "Nma7Cx1IoG8",
@@ -123751,7 +123751,7 @@
     },
     {
       "concept_keys": [],
-      "creator": "ChessVibes",
+      "creator": "Chess Vibes",
       "description": "",
       "duration_seconds": null,
       "external_video_id": "RmOTovPOvJ0",
@@ -123765,7 +123765,7 @@
     },
     {
       "concept_keys": [],
-      "creator": "Gotham Chess",
+      "creator": "GothamChess",
       "description": null,
       "duration_seconds": null,
       "external_video_id": "S6dozy6euxc",
@@ -123781,7 +123781,7 @@
     },
     {
       "concept_keys": [],
-      "creator": "ChessVibes",
+      "creator": "Chess Vibes",
       "description": "Nelson Lopez of ChessVibes\r\n\r\n📕Tune Your Chess Tactics Antenna Book📕\r\nNEW IN CHESS: https://www.newinchess.com/tune-your-...\r\nAMAZON: https://a.co/d/0hZ2Hs5R\r\n\r\n🏫 CHESS VIBES ACADEMY 🏫\r\nhttps://chessvibes.net/chess-vibes-ac...\r\n\r\n📝 Free 2 Minute Lessons Straight To Your Inbox 📝\r\nhttps://chessvibes.net/newsletter/\r\n\r\n📗 FREE MIDDLEGAME GUIDE 📗\r\n https://chessvibes.net/10-middlegame-...\r\n\r\n🚀 Breaking 1500 Course 🚀\r\nhttps://chessvibes.net/breaking1500\r\n\r\n👉 Play Chess Here:\r\nhttps://go.chess.com/ChessVibes",
       "duration_seconds": null,
       "external_video_id": "WkJKjeP0fwI",
@@ -123809,7 +123809,7 @@
     },
     {
       "concept_keys": [],
-      "creator": "ChessVibes",
+      "creator": "Chess Vibes",
       "description": "",
       "duration_seconds": null,
       "external_video_id": "af8Air9_kKY",
@@ -123837,7 +123837,7 @@
     },
     {
       "concept_keys": [],
-      "creator": "ChessVibes",
+      "creator": "Chess Vibes",
       "description": "",
       "duration_seconds": null,
       "external_video_id": "eCkbChYLEd4",
@@ -123853,7 +123853,7 @@
     },
     {
       "concept_keys": [],
-      "creator": "ChessVibes",
+      "creator": "Chess Vibes",
       "description": "",
       "duration_seconds": null,
       "external_video_id": "fuyecnGoiKQ",
@@ -123867,7 +123867,7 @@
     },
     {
       "concept_keys": [],
-      "creator": "ChessVibes",
+      "creator": "Chess Vibes",
       "description": "",
       "duration_seconds": null,
       "external_video_id": "hPYvljiJWDk",
@@ -123895,7 +123895,7 @@
     },
     {
       "concept_keys": [],
-      "creator": "ChessVibes",
+      "creator": "Chess Vibes",
       "description": "Budapest Gambit",
       "duration_seconds": null,
       "external_video_id": "iALyvNzPdJs",
@@ -123925,7 +123925,7 @@
     },
     {
       "concept_keys": [],
-      "creator": "ChessCenturion",
+      "creator": "Chess Centurion",
       "description": null,
       "duration_seconds": null,
       "external_video_id": "lP6BgSkOPlY",
@@ -123941,7 +123941,7 @@
     },
     {
       "concept_keys": [],
-      "creator": "ChessVibes",
+      "creator": "Chess Vibes",
       "description": "",
       "duration_seconds": null,
       "external_video_id": "la6jIQyypNY",
@@ -123955,7 +123955,7 @@
     },
     {
       "concept_keys": [],
-      "creator": "ChessVibes",
+      "creator": "Chess Vibes",
       "description": "",
       "duration_seconds": null,
       "external_video_id": "mJUpLyXVSVo",
@@ -123969,7 +123969,7 @@
     },
     {
       "concept_keys": [],
-      "creator": "ChessVibes",
+      "creator": "Chess Vibes",
       "description": "",
       "duration_seconds": null,
       "external_video_id": "ns8bbZ5OJxw",
@@ -123983,7 +123983,7 @@
     },
     {
       "concept_keys": [],
-      "creator": "ChessVibes",
+      "creator": "Chess Vibes",
       "description": "",
       "duration_seconds": null,
       "external_video_id": "o7ALEPcUaSU",
@@ -124025,7 +124025,7 @@
     },
     {
       "concept_keys": [],
-      "creator": "ChessVibes",
+      "creator": "Chess Vibes",
       "description": "",
       "duration_seconds": null,
       "external_video_id": "uA-ybJodO70",
@@ -124039,7 +124039,7 @@
     },
     {
       "concept_keys": [],
-      "creator": "ChessVibes",
+      "creator": "Chess Vibes",
       "description": "",
       "duration_seconds": null,
       "external_video_id": "ump_jFX5oXQ",
@@ -124053,7 +124053,7 @@
     },
     {
       "concept_keys": [],
-      "creator": "ChessVibes",
+      "creator": "Chess Vibes",
       "description": "",
       "duration_seconds": null,
       "external_video_id": "wNic3uCaBTk",
@@ -124067,7 +124067,7 @@
     },
     {
       "concept_keys": [],
-      "creator": "ChessVibes",
+      "creator": "Chess Vibes",
       "description": "",
       "duration_seconds": null,
       "external_video_id": "wdRIBdIySrg",
@@ -124109,7 +124109,7 @@
     },
     {
       "concept_keys": [],
-      "creator": "ChessVibes",
+      "creator": "Chess Vibes",
       "description": "",
       "duration_seconds": null,
       "external_video_id": "yYgQ4WxJMBQ",

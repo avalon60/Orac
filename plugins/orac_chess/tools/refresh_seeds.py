@@ -371,7 +371,7 @@ def validate(snapshot: dict) -> dict:
         raise ValueError('Duplicate owner mainline')
     video_ids = set()
     for video in snapshot['videos']:
-        for key, limit in [('platform', 50), ('external_video_id', 255), ('video_url', 2048), ('title', 500)]:
+        for key, limit in [('platform', 50), ('external_video_id', 2048), ('video_url', 2048), ('title', 500)]:
             scalar(video.get(key), 'video ' + key, limit, True)
         if video.get('published_on'):
             parsed_date = datetime.fromisoformat(video['published_on'])
@@ -435,28 +435,26 @@ end;
 
 
 def reference_sql(name: str, rows: list) -> str:
-    """Render insert/update MERGEs that only advance audit values on real changes."""
+    """Render insert-only publishers and change-sensitive ECO reference MERGEs."""
     source = name == 'content_source'
     key = 'creator' if source else 'eco_code'
     value = 'notes' if source else 'description'
     author_column = ', author varchar2(1200) path \'$.author\'' if source else ''
     author_select = ', r.author author' if source else ''
-    author_update = 't.author=s.author, ' if source else ''
-    author_diff = 'decode(t.author,s.author,0,1)=1 or ' if source else ''
     author_insert = ',author' if source else ''
     author_values = ',s.author' if source else ''
-    audit_update = 't.updated_on=systimestamp,t.row_version=t.row_version+1,' if source else ''
+    matched = '' if source else f"""    when matched then update set t.{value}=s.{value}
+      where (t.{value} is null and s.{value} is not null)
+        or (t.{value} is not null and s.{value} is null)
+        or dbms_lob.compare(t.{value},s.{value})<>0
+"""
     body = f'''  for r in (select * from json_table(l_payload,'$[*]' columns (
     {key} varchar2(1200) path '$.{key}'{author_column},
     {value} clob path '$.{value}' null on empty))) loop
     merge into orac_chess.chess_{name} t
     using (select r.{key} {key}{author_select},r.{value} {value} from dual) s
     on (t.{key}=s.{key})
-    when matched then update set {audit_update}{author_update}t.{value}=s.{value}
-      where {author_diff}(t.{value} is null and s.{value} is not null)
-        or (t.{value} is not null and s.{value} is null)
-        or dbms_lob.compare(t.{value},s.{value})<>0
-    when not matched then insert ({key}{author_insert},{value})
+{matched}    when not matched then insert ({key}{author_insert},{value})
       values (s.{key}{author_values},s.{value});
   end loop;'''
     return sql_block(name, rows, '', body)
@@ -473,7 +471,7 @@ def videos_sql(videos: list) -> str:
   l_target number;
   l_description clob;
   l_platform varchar2(50);
-  l_external varchar2(255);
+  l_external varchar2(2048);
   l_key varchar2(100);
   function text_value(p_name varchar2) return varchar2 is
   begin

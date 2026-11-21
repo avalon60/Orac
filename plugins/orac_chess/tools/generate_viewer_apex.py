@@ -173,6 +173,8 @@ wwv_flow_imp_page.create_page_plug(
 ,p_include_in_reg_disp_sel_yn=>'Y'
 ,p_plug_template=>4072358936313175081
 ,p_plug_display_sequence=>30
+,p_plug_display_condition_type=>'ITEM_IS_NOT_NULL'
+,p_plug_display_when_condition=>'{item}'
 ,p_query_type=>'SQL'
 ,p_plug_source=>{sql_lines(query)}
 ,p_plug_source_type=>'NATIVE_IR'
@@ -189,6 +191,19 @@ wwv_flow_imp_page.create_worksheet(
 ,p_internal_uid=>{base + 2}
 );
 """
+    for offset, position in ((20, 'RIGHT_OF_IR_SEARCH_BAR'), (21, 'CHANGE')):
+        result += f"""wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id({base + offset})
+,p_button_sequence=>10
+,p_button_plug_id=>wwv_flow_imp.id({base + 1})
+,p_button_name=>'CREATE_VARIATION_{offset}'
+,p_button_action=>'REDIRECT_PAGE'
+,p_button_template_id=>4072362960822175091
+,p_button_image_alt=>'Create variation'
+,p_button_position=>'{position}'
+,p_button_redirect_url=>'f?p=&APP_ID.:31:&APP_SESSION.::&DEBUG.:31:P31_SUBJECT_TYPE,P31_{subject.upper()}_ID,P31_LINE_KIND:{subject.upper()},&{item}.,MAIN'
+);
+"""
     columns = [('VARIATION_ID', 'Variation ID', 'NUMBER'), ('NAME', 'Name', 'STRING'),
                ('LINE_KIND', 'Line kind', 'STRING'), ('PARENT_NAME', 'Parent', 'STRING'),
                ('BRANCH_PLY', 'Branch ply', 'NUMBER')]
@@ -197,7 +212,7 @@ wwv_flow_imp_page.create_worksheet(
         link = (
             ",p_column_link=>'f?p=&APP_ID.:31:&APP_SESSION.::&DEBUG.:RP:P31_VARIATION_ID:#VARIATION_ID#'\n"
             ",p_column_linktext=>'#NAME#'\n"
-            if page == 11 and name == 'NAME' else ''
+            if name == 'NAME' else ''
         )
         result += f"""wwv_flow_imp_page.create_worksheet_column(
  p_id=>wwv_flow_imp.id({base + 3 + index})
@@ -245,7 +260,7 @@ def components(page: int) -> str:
 ,p_plug_name=>'PGN Viewer'
 ,p_region_name=>'pgn_viewer'
 ,p_plug_template=>4072358936313175081
-,p_plug_display_sequence=>{9 if page == 31 else 10 if page in (11, 21) else 45}
+,p_plug_display_sequence=>{12 if page == 31 else 20 if page in (11, 21) else 45}
 {membership},p_plug_source=>{sql_lines(html)}
 ,p_plug_source_type=>'NATIVE_STATIC'
 ,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('expand_shortcuts','N','output_as','HTML','show_line_breaks','N')).to_clob

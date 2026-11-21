@@ -309,18 +309,53 @@ create or replace package body orac_chess.chess_admin_tapi as
   end;
   procedure save_video(p_id in out number, p_expected_version in number, p_platform in varchar2, p_external_video_id in varchar2, p_video_url in varchar2, p_title in varchar2, p_creator in varchar2, p_description in clob, p_duration_seconds in number, p_published_on in date, p_new_version out number) is
     l_version number;
+    l_external varchar2(2048 char);
+    l_old_url chess_video.video_url%type;
+    l_old_platform chess_video.platform%type;
+    l_old_external chess_video.external_video_id%type;
+    l_duplicate number;
+    function derived_identity return varchar2 is
+      l_id varchar2(2048 char);
+    begin
+      if lower(trim(p_platform)) <> 'youtube'
+      then
+        return p_video_url;
+      end if;
+      l_id := chess_validation_api.youtube_video_id(p_video_url);
+      return l_id;
+    end derived_identity;
   begin
     savepoint chess_admin_save;
     chess_validation_api.lock_control;
     chess_validation_api.validate_url(p_video_url);
+    if trim(p_platform) is null then raise_application_error(-20015, 'Platform is required.'); end if;
+    if p_video_url is null then raise_application_error(-20015, 'Video URL is required.'); end if;
+    if trim(p_title) is null then raise_application_error(-20015, 'Title is required.'); end if;
+    if length(p_video_url)>2048 then raise_application_error(-20016, 'Video URL must be at most 2048 characters.'); end if;
+    if p_id is not null
+    then
+      select row_version,video_url,platform,external_video_id into l_version,l_old_url,l_old_platform,l_old_external
+      from chess_video where video_id=p_id for update;
+      chess_validation_api.require_version(l_version,p_expected_version);
+    end if;
+    if p_id is not null and p_video_url=l_old_url and p_platform=l_old_platform
+    then
+      l_external := l_old_external;
+    else
+      l_external := derived_identity;
+    end if;
+    -- Compare full values; a hash match never aliases or merges two videos.
+    select count(*) into l_duplicate from chess_video
+    where platform=p_platform and external_video_id=l_external and (p_id is null or video_id<>p_id);
+    if l_duplicate>0 then raise_application_error(-20009, 'A video with this platform and identity already exists.'); end if;
     if p_id is null
     then
       insert into chess_video (platform, external_video_id, video_url, title, creator, description, duration_seconds, published_on)
-      values (p_platform, p_external_video_id, p_video_url, p_title, p_creator, p_description, p_duration_seconds, p_published_on) returning video_id,row_version into p_id,p_new_version;
+      values (p_platform, l_external, p_video_url, p_title, p_creator, p_description, p_duration_seconds, p_published_on) returning video_id,row_version into p_id,p_new_version;
     else
       select row_version into l_version from chess_video where video_id=p_id for update;
       chess_validation_api.require_version(l_version,p_expected_version);
-      update chess_video set platform=p_platform, external_video_id=p_external_video_id, video_url=p_video_url, title=p_title, creator=p_creator, description=p_description, duration_seconds=p_duration_seconds, published_on=p_published_on, updated_on=systimestamp, row_version=row_version+1
+      update chess_video set platform=p_platform, external_video_id=l_external, video_url=p_video_url, title=p_title, creator=p_creator, description=p_description, duration_seconds=p_duration_seconds, published_on=p_published_on, updated_on=systimestamp, row_version=row_version+1
       where video_id=p_id returning row_version into p_new_version;
     end if;
   exception
@@ -377,6 +412,11 @@ create or replace package body orac_chess.chess_admin_tapi as
   begin
     savepoint chess_admin_save;
     chess_validation_api.lock_control;
+    if trim(p_commentary_kind) is null then raise_application_error(-20015, 'Commentary kind is required.'); end if;
+    if trim(p_title) is null then raise_application_error(-20015, 'Title is required.'); end if;
+    if p_content is null or dbms_lob.getlength(p_content)=0 then raise_application_error(-20015, 'Commentary content is required.'); end if;
+    if p_opening_id is null and p_gambit_id is null and p_variation_id is null
+    then raise_application_error(-20015, 'Choose an opening, gambit or variation for this commentary.'); end if;
     if p_id is null
     then
       insert into chess_commentary (opening_id, gambit_id, variation_id, commentary_kind, title, content)
@@ -758,6 +798,8 @@ create or replace package body orac_chess.chess_admin_tapi as
     l_version number;
   begin
     savepoint chess_admin_link;
+    if p_opening_id is null then raise_application_error(-20015, 'Save this record before changing its links.'); end if;
+    if p_gambit_id is null then raise_application_error(-20015, 'Choose a related record before confirming the link.'); end if;
     chess_validation_api.lock_control;
     select row_version into l_version from chess_opening where opening_id=p_opening_id for update;
     chess_validation_api.require_version(l_version,p_expected_version);
@@ -801,6 +843,8 @@ create or replace package body orac_chess.chess_admin_tapi as
     l_version number;
   begin
     savepoint chess_admin_link;
+    if p_concept_id is null then raise_application_error(-20015, 'Save this record before changing its links.'); end if;
+    if p_opening_id is null then raise_application_error(-20015, 'Choose a related record before confirming the link.'); end if;
     chess_validation_api.lock_control;
     select row_version into l_version from chess_concept where concept_id=p_concept_id for update;
     chess_validation_api.require_version(l_version,p_expected_version);
@@ -844,6 +888,8 @@ create or replace package body orac_chess.chess_admin_tapi as
     l_version number;
   begin
     savepoint chess_admin_link;
+    if p_concept_id is null then raise_application_error(-20015, 'Save this record before changing its links.'); end if;
+    if p_gambit_id is null then raise_application_error(-20015, 'Choose a related record before confirming the link.'); end if;
     chess_validation_api.lock_control;
     select row_version into l_version from chess_concept where concept_id=p_concept_id for update;
     chess_validation_api.require_version(l_version,p_expected_version);
@@ -887,6 +933,8 @@ create or replace package body orac_chess.chess_admin_tapi as
     l_version number;
   begin
     savepoint chess_admin_link;
+    if p_concept_id is null then raise_application_error(-20015, 'Save this record before changing its links.'); end if;
+    if p_variation_id is null then raise_application_error(-20015, 'Choose a related record before confirming the link.'); end if;
     chess_validation_api.lock_control;
     select row_version into l_version from chess_concept where concept_id=p_concept_id for update;
     chess_validation_api.require_version(l_version,p_expected_version);
@@ -930,6 +978,8 @@ create or replace package body orac_chess.chess_admin_tapi as
     l_version number;
   begin
     savepoint chess_admin_link;
+    if p_video_id is null then raise_application_error(-20015, 'Save this record before changing its links.'); end if;
+    if p_opening_id is null then raise_application_error(-20015, 'Choose a related record before confirming the link.'); end if;
     chess_validation_api.lock_control;
     select row_version into l_version from chess_video where video_id=p_video_id for update;
     chess_validation_api.require_version(l_version,p_expected_version);
@@ -973,6 +1023,8 @@ create or replace package body orac_chess.chess_admin_tapi as
     l_version number;
   begin
     savepoint chess_admin_link;
+    if p_video_id is null then raise_application_error(-20015, 'Save this record before changing its links.'); end if;
+    if p_gambit_id is null then raise_application_error(-20015, 'Choose a related record before confirming the link.'); end if;
     chess_validation_api.lock_control;
     select row_version into l_version from chess_video where video_id=p_video_id for update;
     chess_validation_api.require_version(l_version,p_expected_version);
@@ -1017,6 +1069,8 @@ create or replace package body orac_chess.chess_admin_tapi as
     l_version number;
   begin
     savepoint chess_admin_link;
+    if p_video_id is null then raise_application_error(-20015, 'Save this record before changing its links.'); end if;
+    if p_concept_id is null then raise_application_error(-20015, 'Choose a related record before confirming the link.'); end if;
     chess_validation_api.lock_control;
     select row_version into l_version from chess_video where video_id=p_video_id for update;
     chess_validation_api.require_version(l_version,p_expected_version);
@@ -1060,6 +1114,8 @@ create or replace package body orac_chess.chess_admin_tapi as
     l_version number;
   begin
     savepoint chess_admin_link;
+    if p_video_id is null then raise_application_error(-20015, 'Save this record before changing its links.'); end if;
+    if p_variation_id is null then raise_application_error(-20015, 'Choose a related record before confirming the link.'); end if;
     chess_validation_api.lock_control;
     select row_version into l_version from chess_video where video_id=p_video_id for update;
     chess_validation_api.require_version(l_version,p_expected_version);
@@ -1103,6 +1159,8 @@ create or replace package body orac_chess.chess_admin_tapi as
     l_version number;
   begin
     savepoint chess_admin_link;
+    if p_image_id is null then raise_application_error(-20015, 'Save this record before changing its links.'); end if;
+    if p_opening_id is null then raise_application_error(-20015, 'Choose a related record before confirming the link.'); end if;
     chess_validation_api.lock_control;
     select row_version into l_version from chess_image where image_id=p_image_id for update;
     chess_validation_api.require_version(l_version,p_expected_version);
@@ -1146,6 +1204,8 @@ create or replace package body orac_chess.chess_admin_tapi as
     l_version number;
   begin
     savepoint chess_admin_link;
+    if p_image_id is null then raise_application_error(-20015, 'Save this record before changing its links.'); end if;
+    if p_gambit_id is null then raise_application_error(-20015, 'Choose a related record before confirming the link.'); end if;
     chess_validation_api.lock_control;
     select row_version into l_version from chess_image where image_id=p_image_id for update;
     chess_validation_api.require_version(l_version,p_expected_version);
@@ -1189,6 +1249,8 @@ create or replace package body orac_chess.chess_admin_tapi as
     l_version number;
   begin
     savepoint chess_admin_link;
+    if p_image_id is null then raise_application_error(-20015, 'Save this record before changing its links.'); end if;
+    if p_variation_id is null then raise_application_error(-20015, 'Choose a related record before confirming the link.'); end if;
     chess_validation_api.lock_control;
     select row_version into l_version from chess_image where image_id=p_image_id for update;
     chess_validation_api.require_version(l_version,p_expected_version);
@@ -1232,6 +1294,8 @@ create or replace package body orac_chess.chess_admin_tapi as
     l_version number;
   begin
     savepoint chess_admin_link;
+    if p_opening_id is null then raise_application_error(-20015, 'Save this record before changing its links.'); end if;
+    if p_eco_code is null then raise_application_error(-20015, 'Choose a related record before confirming the link.'); end if;
     chess_validation_api.lock_control;
     select row_version into l_version from chess_opening where opening_id=p_opening_id for update;
     chess_validation_api.require_version(l_version,p_expected_version);
@@ -1273,6 +1337,8 @@ create or replace package body orac_chess.chess_admin_tapi as
     l_version number;
   begin
     savepoint chess_admin_link;
+    if p_opening_id is null then raise_application_error(-20015, 'Save this record before changing its links.'); end if;
+    if p_alias_name is null then raise_application_error(-20015, 'Choose a related record before confirming the link.'); end if;
     chess_validation_api.lock_control;
     select row_version into l_version from chess_opening where opening_id=p_opening_id for update;
     chess_validation_api.require_version(l_version,p_expected_version);
@@ -1315,6 +1381,8 @@ create or replace package body orac_chess.chess_admin_tapi as
     l_version number;
   begin
     savepoint chess_admin_link;
+    if p_gambit_id is null then raise_application_error(-20015, 'Save this record before changing its links.'); end if;
+    if p_opening_id is null then raise_application_error(-20015, 'Choose a related record before confirming the link.'); end if;
     chess_validation_api.lock_control;
     select row_version into l_version from chess_opening where opening_id=p_opening_id for update;
     select row_version into l_version from chess_gambit where gambit_id=p_gambit_id for update;
@@ -1593,6 +1661,8 @@ create or replace package body orac_chess.chess_admin_tapi as
     l_video_version number;
   begin
     savepoint chess_subject_video_link;
+    if p_subject_id is null then raise_application_error(-20015, 'Save this record before changing its links.'); end if;
+    if p_video_id is null then raise_application_error(-20015, 'Choose a video before confirming the link.'); end if;
     chess_validation_api.lock_control;
     if p_subject_type = 'OPENING'
     then
@@ -1634,6 +1704,7 @@ create or replace package body orac_chess.chess_admin_tapi as
     l_video_version number;
   begin
     savepoint chess_subject_video_create;
+    if p_subject_id is null then raise_application_error(-20015, 'Save this record before creating a linked video.'); end if;
     chess_validation_api.lock_control;
     save_video(l_video_id,null,p_platform,p_external_video_id,p_video_url,p_title,p_creator,p_description,p_duration_seconds,p_published_on,l_video_version);
     set_subject_video_link(p_subject_type,p_subject_id,p_expected_subject_version,l_video_id,l_video_version,true,p_new_subject_version,p_new_video_version);

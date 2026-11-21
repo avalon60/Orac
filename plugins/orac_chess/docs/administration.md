@@ -37,14 +37,15 @@ recovery exports embed the same bytes.
 | 9999 | Login | Existing Oracle APEX Accounts |
 
 Opening and Gambit details keep the selected saved name and direct ECO codes
-above **View**. The selector opens on **PGN Viewer**, followed by the subject synopsis
-and **Variations**. Opening also offers **Aliases** and **Gambits**; Gambit offers
+above **View**. The selector opens on the subject **Synopsis**, followed by
+**PGN Viewer** and **Variations**. Opening also offers **Aliases** and **Gambits**; Gambit offers
 **Linked openings**. The selector does not remember the previous selection.
-Aliases and Gambits appear only when their View tab is selected. Their existing
-link and unlink controls keep the same behaviour.
+Aliases and Gambits appear only when their View tab is selected.
 The read-only Variations report lists names, line kinds, parents and branch ply
 with native pagination. Opening includes direct variations and variations of
-its linked gambits; Gambit includes only its own variations.
+its linked gambits; Gambit includes only its own variations. Save a new subject
+first; then use **Create variation** to add its principal or child lines. A new
+subject does not acquire unrelated variations automatically.
 
 On the Variations collection page, use the native region display selector to
 choose **Report** or **Variations Hierarchy**. Report is ordered first and the
@@ -63,8 +64,13 @@ removes image associations in its own savepoint. Unlinking never deletes shared
 material.
 
 Video Platform offers YouTube, TikTok, Instagram, Twitch, Vimeo and Facebook,
-with YouTube selected by default. Enter the external video ID manually for the
-other platforms; URL-based ID extraction remains YouTube-only. Existing platform values remain visible when editing older records.
+with YouTube selected by default. External Video ID is hidden and derived from
+the URL: recognised YouTube references use their video ID; other platforms use
+the complete URL, up to 2,048 characters. URL or platform changes recompute the
+identity; unrelated edits preserve the stored identity. The hidden derived item
+permits client changes (`Value Protected = No`) because the URL dynamic action
+updates it. The record identity remains protected, and the API derives and
+validates the external identity independently of the submitted hidden value. Existing platform values remain visible when editing older records.
 The Videos report opens Video URL links in a new browser tab.
 
 Opening and Gambit detail pages have a **Related videos** region. Concept details
@@ -75,10 +81,9 @@ there is no Show All option. Save a new concept before associating videos. Each 
 video shows its title, creator and formatted duration, with **Watch** opening its
 HTTP(S) URL in a safe new tab. **Edit video** opens the shared Video modal.
 **Unlink** asks for confirmation and removes only that subject's association;
-the shared video and its other associations remain. Expand **Link existing
-video** to search titles, creators and platforms; already linked videos are
-excluded. Click **Link** beside the chosen video to add it immediately; entering
-a search alone does not add an association. Save a new subject before adding
+the shared video and its other associations remain. Expand **Link video**, use the searchable Popup LOV to select an available
+video, then confirm **Link**. Already linked videos are excluded; searching or
+selecting alone does not add an association. Save a new subject before adding
 videos. Wait for a video action to finish before saving the subject. The page
 blocks submission while the action is pending so Save uses its returned version.
 
@@ -110,20 +115,271 @@ observed version.
 Use **Content Sources** to maintain the creator or publisher name, author and
 optional notes. Videos share these sources. The Video **Creator** popup shows
 creator / publisher and author in separate columns and searches both; selecting a
-row stores its exact creator name. Leave Creator blank when no source applies.
-Create a source before assigning it to a video. A source used by a video cannot
-be renamed or deleted; its author and notes remain editable. An unused source
-can be renamed. Cancel leaves the saved source unchanged.
-Video URL appears before External Video Id. When URL or Platform changes and
-Platform is YouTube, a recognised URL fills the editable External Video Id:
-`youtube.com` (also `www` and `m`) supports `/watch?v=ID`, `/shorts/ID` and
-`/embed/ID`; `youtu.be` (also `www`) supports `/ID`. HTTP and HTTPS URLs are
-accepted, including timestamp and other query parameters. IDs must contain
-exactly 11 letters, digits, underscores or hyphens; duplicate `v` parameters
-on watch URLs are rejected. This recognises URL shapes without checking whether
-a video exists or fetching it. A valid changed URL replaces the current ID;
-unsupported or invalid URLs and other platforms preserve it. Opening a record
-does not default the ID, and it remains manually editable.
+row stores its exact creator name. Creator also accepts manual entry, including a
+YouTube channel name that has no Content Source record. Entering a creator does
+not create a Content Source. A source used by a video cannot be renamed or
+deleted; its author and notes remain editable. An unused source can be renamed.
+Cancel leaves the saved source unchanged.
+
+Video URL is the first visible field. The hidden External Video ID is derived
+from recognised YouTube URLs; other platforms use their complete URL as the
+identity. Supported YouTube shapes are `youtube.com/watch?v=ID`, `/shorts/ID`,
+`/embed/ID`, `/live/ID` (also `www` and `m`), and `youtu.be/ID` (also `www`).
+HTTP and HTTPS work, including timestamps and other query parameters. IDs have
+exactly 11 letters, digits, underscores or hyphens; duplicate or encoded video-ID
+parameters, deceptive hosts, user information and malformed paths are rejected.
+The shared server-side parser is authoritative for saving and metadata lookup.
+
+For a **new video**, changing URL or Platform to a YouTube URL requests its
+Title, Creator (the channel name), Duration and Published On from the official
+YouTube Data API. Opening a record makes no request. For an existing YouTube
+video with any blank Title, Creator, Duration or Published On, **Retrieve Details**
+is shown once Video URL is entered; whitespace-only fields and URLs count as
+blank. For YouTube videos with a URL and all four fields filled, **Refresh from YouTube** is shown instead. Both actions ask for
+confirmation and may replace all four values, including those already filled.
+They also allow retrying a new video's lookup. All four fields
+remain editable; the lookup never saves. Description and associations are not
+filled. Review the details and choose Save as usual. Metadata fills emit the
+normal APEX item Change event so floating labels and date controls can update
+immediately; those programmatic events are excluded from manual-edit tracking.
+
+Changes made while a lookup is running are kept, even if a field is edited and
+then returned to its starting value. Changing URL, Platform or record immediately
+invalidates the old response. Non-YouTube videos continue to use manual entry.
+Failures preserve all current values and show a plain-English status. Private,
+deleted or unavailable videos may return no details. Live or upcoming videos
+may have no positive runtime; their current Duration is retained and the status
+explains this. Publication uses YouTube's UTC calendar date. Channel names and
+titles are bounded by the existing columns; an oversized response fails safely
+instead of silently truncating a title.
+
+### Configure YouTube metadata lookup
+
+This is an optional server-side integration with Google. It sends only the
+validated video ID and the project API key to the fixed endpoint
+`https://www.googleapis.com/youtube/v3/videos`, using `part=snippet,contentDetails`.
+Only the four fields above are offered to the form. No video bytes, transcript,
+user form values or browser credentials are sent to Google. Manual entry works
+when it is not configured.
+
+#### Obtain a Google API key
+
+1. Sign in to the [Google Cloud Console](https://console.cloud.google.com/) and
+   create or select the project that will own the key and its API quota.
+2. Open **APIs & Services → Library**, search for **YouTube Data API v3**, open
+   it and select **Enable**.
+3. Open **APIs & Services → Credentials → Create credentials → API key**.
+   Keep the generated key private. You do not need YouTube Premium.
+4. Edit the key. Under **API restrictions**, select **Restrict key**, select
+   **YouTube Data API v3**, and save.
+5. For **Application restrictions**, use **IP addresses** when the database has
+   stable public outbound addresses. Enter the public database/NAT egress IP
+   addresses that Google sees, rather than a LAN address or the browser's IP.
+   Website/referrer restrictions are unsuitable for this server-side request.
+   For an initial test or dynamic egress, **None** can be used temporarily while
+   retaining the YouTube API restriction; tighten the application restriction
+   once stable egress is available.
+
+Each `videos.list` call costs one quota unit; retries and explicit refreshes
+consume more. Manage quota in the Google Cloud project.
+
+#### Enter the key in the existing APEX credential
+
+Sign in to **APEX Builder**, workspace **ORAC**, rather than the instance
+administration workspace **INTERNAL**. Open **App Builder → Workspace Utilities
+→ Web Credentials**. Alternatively, open Chess application's **Shared Components**
+and use **Workspace Objects → Credentials** on the right.
+
+Select the credential by Static ID **YOUTUBE_API_KEY**. Its display name may be
+**YouTube API Key** or the supplied template name **YouTube Data API**. Check:
+
+| Setting | Value |
+| --- | --- |
+| Static ID | `YOUTUBE_API_KEY` |
+| Authentication Type | URL Query String |
+| Parameter name | `key` |
+| Secret / parameter value | Your Google API key, entered privately |
+| Valid for URLs | `https://www.googleapis.com/youtube/v3/videos` |
+
+Save the existing credential. There is no need to recreate it or put the key in
+SQL, source control, application exports or browser code. Workspace credentials
+are shared within their workspace, so restrict workspace administration.
+
+The application source supplies a secret-free credential definition when it is
+missing. Its explicit existence guard checks workspace **ORAC** and that static
+ID; when present, no credential API is called and all existing properties are
+left untouched. An administrator must correct an existing credential's type,
+parameter name or allowed URL if incorrect. Do not delete it during an upgrade.
+The guard is in source; its deployment and repeat-import limitations are recorded
+under **DEV verification** below. Until a working key is entered, manual video
+entry remains available.
+
+#### Permit outbound HTTPS — manual DBA step
+
+The database/APEX environment needs DNS and HTTPS access to
+`www.googleapis.com:443` and the appropriate TLS trust/wallet configuration.
+The plugin installer does not configure this network access. The following
+rerunnable command is the narrowly scoped command used for this DEV environment.
+It uses the saved administrative connection **orac-db**, verifies **SYSTEM** in
+**FREEPDB1**, checks for the installed **APEX_240200** engine user, and adds the
+exact host/port grant only when absent.
+
+An authorised DBA should first inspect the installed APEX registry version and
+owner, for example `select comp_id, version, schema from dba_registry where
+comp_id='APEX';`, and confirm that the expected engine owner is `APEX_240200`.
+For another deployment, establish the saved connection, container and actual
+APEX owner before adapting the command; do not assume this DEV mapping applies.
+
+```bash
+sql -name orac-db <<'SQL'
+whenever sqlerror exit failure rollback
+set serveroutput on
+declare
+  l_count number;
+begin
+  if user <> 'SYSTEM' or sys_context('USERENV','CON_NAME') <> 'FREEPDB1'
+  then
+    raise_application_error(-20000,'Wrong deployment target');
+  end if;
+  select count(*) into l_count from dba_users where username='APEX_240200';
+  if l_count <> 1
+  then
+    raise_application_error(-20000,'Unexpected APEX engine');
+  end if;
+  select count(*) into l_count from dba_host_aces
+  where host='www.googleapis.com' and lower_port=443 and upper_port=443
+    and principal='APEX_240200' and privilege='CONNECT' and grant_type='GRANT';
+  if l_count=0
+  then
+    dbms_network_acl_admin.append_host_ace(
+      host=>'www.googleapis.com',lower_port=>443,upper_port=>443,
+      ace=>xs$ace_type(privilege_list=>xs$name_list('connect'),
+        principal_name=>'APEX_240200',principal_type=>xs_acl.ptype_db));
+  end if;
+  commit;
+  dbms_output.put_line('APEX HTTPS access to www.googleapis.com:443 configured.');
+end;
+/
+exit
+SQL
+```
+
+This privileged grant permits the APEX engine, and therefore applications using
+that engine in this instance, to connect to that host on port 443. A network ACL
+cannot restrict a URL path; the Web Credential's **Valid for URLs** restriction
+further limits where its key can be sent. The command grants no wildcard host or
+other ports. DNS and certificate trust configuration remain environment-specific;
+do not disable TLS certificate validation to work around a trust error. The
+metadata request uses a 15-second transfer timeout.
+
+#### Verify, troubleshoot and rotate
+
+After approved database deployment and APEX import, sign in to application
+**10030**, page **41**, as **ORAC_ADMIN**. For a new video, choose YouTube, paste a
+public video URL and leave the URL field to trigger its Change event. Check
+Title, Creator, Duration and Published On, and confirm that all four remain
+editable. The lookup does not save: use Save only when you want to keep the
+record. For an existing video, use **Refresh from YouTube**, confirm replacement,
+and review the results before saving. Test a failed lookup too; existing values
+must remain available for manual entry.
+
+| Symptom / server evidence | What to check |
+| --- | --- |
+| `ORA-24247` | Outbound network ACL for the actual APEX engine owner, host and port. |
+| `ORA-29024` | Server certificate trust and the environment's wallet configuration. |
+| Google HTTP 403 | YouTube API enabled in the key's project, key/API restrictions, public egress IP restrictions and quota. |
+| Timeout or connection failure | Database-side DNS, routing/firewall access to HTTPS and provider availability. |
+| Generic lookup failure in the form | The credential's static ID, type, parameter name, saved secret and allowed URL; then safe server-side diagnostics. |
+
+The form deliberately shows a generic safe message, preserving manual entry.
+APEX masks Web Credential secrets in its logs, but query-string secrets can
+appear in intermediate proxy logs. Do not log or share the complete outbound
+request URL, the key or raw provider response; restrict access to diagnostics.
+
+To rotate a key, create a replacement Google API key with equivalent
+restrictions, update the secret in the **existing** Web Credential, test a lookup,
+then revoke the old Google key. Retain the workspace credential and its static
+ID. No new manifest fields or browser key storage are required.
+
+References: [APEX 24.2 Web Credentials](https://docs.oracle.com/en/database/oracle/apex/24.2/htmdb/understanding-web-credentials.html),
+[APEX 24.2 network ACL owner](https://docs.oracle.com/en/database/oracle/apex/24.2/htmrn/changed-behavior.html),
+[YouTube videos.list](https://developers.google.com/youtube/data/reference/rest/v3/videos/list),
+[video resource fields](https://developers.google.com/youtube/data/reference/rest/v3/videos),
+and [API key security](https://docs.cloud.google.com/docs/authentication/api-keys-best-practices).
+
+
+### DEV verification — 21-Nov-2026
+
+The scoped metadata packages and page 41/template import completed in application
+10030 through the host deployment route. The existing dependent catalogue
+recompile script was included; verification found zero invalid Chess objects.
+The metadata API execute grant is limited to `ORAC_APX_PUB`, and the installed
+deterministic acceptance script passed. The first real lookup exposed
+`ORA-24247`; after a narrow outbound network ACL for `APEX_240200` to
+`www.googleapis.com:443`, the server request returned HTTP 200 and the installed
+metadata API returned status `ok`.
+
+The user reported that the configured key had disappeared after the native
+credential template import and re-entered it. The source now adds the explicit
+existence guard above; this follow-up guard has not yet been imported or tested
+by repeating an import with a configured key or by importing into a workspace
+without the credential. No fresh-install test was performed. The browser session
+ended, so an authenticated rendered-page check was not completed; the user's
+screenshot confirmed that URL appeared first.
+
+
+### Creator corrections — 21-Nov-2026
+
+The channel's current Content Source and seed video creator use **Chess Vibes**
+(author **Nelson Lopez**, notes **NM**). The one-time
+`db/schema/seed_data/chess_creator_chess_vibes_2026_11_21.sql` migration moves only
+exact `ChessVibes` video creator references to that source, preserving video IDs,
+metadata and associations while advancing the affected audit/version values.
+The immediate foreign key remains enabled. A compatible existing target is
+reused; conflicting author/notes stop the correction before any data changes.
+Already-corrected or absent sources are a no-op.
+
+The corrections run after the APIs/continuation installation and before the
+current publisher and catalogue/video seeds. Current publisher seeds insert
+missing sources only, preserving existing author, notes and audit/version values.
+Frozen historical CSV and SQL remain paired on disk for reproducibility; their
+seed includes are inactive. Descriptions, URLs and handles are unchanged.
+
+
+The Chess Vibes migration was subsequently deployed through the managed route.
+All 41 affected video creators changed and their row versions advanced once;
+scalar values, description chunks, video IDs, association tuples and FK state
+were verified unchanged. The target source retained Nelson Lopez / NM and its
+creation history, with row version 2.
+
+The separately requested **Gotham Chess → GothamChess** correction uses
+`db/schema/seed_data/chess_creator_gothamchess_2026_11_21.sql`, leaving the applied
+Chess Vibes changeset unchanged. Current portable seeds use GothamChess. Its
+live migration copies the existing author, notes and creation history rather
+than replacing them from seed defaults, and changes only exact old video creator
+references. Both migrations are now deployed. GothamChess retained Levy Rozman /
+IM and its original creation history, with source row version 2. Its two videos
+changed creator and advanced one version each. Across both corrections, all 43
+video IDs, other scalar values, description chunks and association tuples were
+verified unchanged, and the immediate creator FK stayed enabled. The shared
+rollback-isolated acceptance script passed on DEV and restored all fixture edits.
+The revised full-controller ordering and insert-only seed policy have source
+checks; a full fresh-install/upgrade run of that revised chain is still unverified.
+
+
+The same exact-name correction is deployed for **ChessCenturion → Chess
+Centurion**, using the separate immutable migration
+`db/schema/seed_data/chess_creator_chess_centurion_2026_11_21.sql`. Current seeds
+use Chess Centurion with Alex / ~2000; the live migration preserves the existing
+source's author, notes and creation history. It reassigns only the exact old
+creator, retains video IDs and associations, and stops on conflicting target
+metadata. The previously applied corrections remain unchanged. The managed DEV
+deployment on 21-Nov-2026 corrected the one linked video (ID 382), retaining its
+metadata and all association pairs with the creator foreign key enabled and
+validated. The expanded three-name database fixtures passed and rolled back all
+test changes; 88 relevant source tests passed. Close and
+reopen an existing video before retrieving details and saving, because the
+correction advances its row version.
 
 ## API and grants
 
@@ -267,16 +523,19 @@ administrative configuration and is not an APEX parsing-schema privilege.
 Image delivery sends an allowlisted MIME, sanitized inline filename,
 `X-Content-Type-Options: nosniff`, and private/no-store cache policy. Page 90
 uses the same authentication and authorization as every maintenance page.
-Video/source URLs accept HTTP(S), reject controls and markup, and are never
-fetched. Video ingestion, transcripts, YouTube APIs, MCP, AI and engines are
-outside this application.
+Video/source URLs accept HTTP(S) and reject controls and markup. The URL itself
+is never fetched. The optional YouTube metadata lookup uses only the validated
+video ID against the fixed official API endpoint described above. Video ingestion,
+transcripts, MCP, AI and engines remain outside this application.
 
 ## Authentication and deployment
 
 Every protected page applies both
 `plugin_apex_app_auth_api.plugin_is_available('orac_chess', :APP_ID)` and
 `has_required_role('ORAC_ADMIN')`, with NOCACHE authorization evaluation. The
-application uses existing workspace accounts; deployment creates no credentials.
+application uses existing workspace accounts. Deployment supplies only the
+secret-free YouTube Web Credential definition; it creates no authentication users
+and does not supply an API key.
 Host cross-app navigation is retained. Disabling the plugin denies the app and
 image delivery.
 
@@ -424,9 +683,10 @@ Description and Strategy. **Close** returns to the same opening without saving
 or submitting its form. Missing descriptions and strategies have explanatory
 fallback text; an unavailable gambit has a friendly message.
 
-The **Gambit** selector chooses an existing gambit. **Link** associates it with
-the opening; **Unlink** removes that association and retains the gambit. The
-separate Gambit maintenance page retains its existing editing workflow.
+Expand **Link** to reveal the searchable **Gambit** Popup LOV. Select an
+unlinked gambit and confirm **Link** to associate it with the saved opening.
+Use **Unlink** on a linked row to remove that association and retain the gambit.
+The separate Gambit maintenance page retains its existing editing workflow.
 
 ### PGN move viewer and variation exploration
 
@@ -435,17 +695,17 @@ a principal/child variation selector. The Variation dialog previews the current
 unsaved PGN using **Update preview**. See [PGN move viewer](pgn-viewer.md) for
 controls, strict input support, child-line semantics and local asset maintenance.
 
-Gambit maintenance groups **PGN Viewer**, **Gambit Synopsis**, **Variations**
+Gambit maintenance groups **Gambit Synopsis**, **PGN Viewer**, **Variations**
 and **Linked openings** using View. Its saved name and direct ECO codes stay
 visible above View; related videos remain visible. On Opening, Gambit and
 Concept pages, **Link video** sits beside **Create video**, to its left, with matching button dimensions. Both buttons place their icons after the text. **Link video** has a link icon and is a button-style disclosure: select it
-to show or hide the video search and available videos. It supports keyboard
+to show or hide the searchable video Popup LOV and confirmation action. It supports keyboard
 activation and retains the theme focus indicator. Each linked-video row starts
 with **Watch**, a pencil button to edit the video and a broken-link button to
 unlink it. The icon buttons have accessible names and tooltips. These actions
 stay together before the wrapping title, creator and duration. Video labels separate the
 title, creator and platform with plain hyphens to survive APEX imports.
-The Variation drawer opens on **PGN Viewer**. Use its **View** selector
+The Variation drawer opens on **Variation details**. Use its **View** selector
 to switch to **Variation details** or **ECO Codes**. The selection
 resets to details when the drawer opens.
 Variation and Video forms use the same slide-out drawer style as Gambit Details.
@@ -456,8 +716,8 @@ Commentary and Image associations interactive reports use native APEX report
 LOVs to display Opening, Gambit and Variation names (including parent names).
 The three shared LOVs read the approved Chess entity views and return numeric
 entity IDs. Report SQL, column identities, saved report columns and the existing
-Edit links retain their original keys. External Video ID remains a video
-platform identifier. Filtering, sorting and download behaviour must be checked
+Edit links retain their original keys. The hidden External Video ID stores a
+YouTube video ID or the complete URL for other platforms. Filtering, sorting and download behaviour must be checked
 in the installed application before relying on name-based semantics.
 
 On Opening, select a name in **Variations** to open the existing Variation
@@ -473,13 +733,30 @@ and record conditions.
 
 Video opens on Details and offers Openings, Gambits, Variations and Concepts as
 separate selector views. The selector has no Show All option and does not remember
-the previous selection. Title, URL and Description use the available width;
+the previous selection. URL appears first; URL, Title and Description use the available width;
 Platform/Creator and Duration/Published On share rows when space permits. External
-Video Id follows the URL. Existing content-source choices, duration parsing,
-publication-date format and URL-based ID extraction are unchanged.
+Video ID is hidden. Creator keeps the content-source picker and allows manual
+entry. Duration parsing and publication-date format retain their existing behaviour.
 
 The Video drawer releases its retained native publication-date popup whenever
 it closes or is cancelled. Reopening the drawer creates a popup attached to the
 current form, so choosing a date updates the visible Published On field. This
 cleanup is limited to the Video date popup; other dialogs and session timeout
 settings retain their existing behaviour.
+
+## Relationship selection and save-first rules
+
+Save a base record before changing its relationships. Unsaved records show a
+save-first message and do not offer relationship actions; the server also
+rejects premature requests. Delete is available only for saved records.
+
+Relationship regions use a **Link** disclosure, a searchable Popup LOV of
+eligible unlinked records, and an explicit **Link** confirmation. Database-backed
+parent and subject selectors also use Popup LOVs; short category lists remain
+ordinary select lists. Linked-row **Unlink** actions identify their own target,
+independently of the candidate selector. Report search filters current links;
+use the Link selector to find records to add.
+
+Commentary requires Kind, Title, Content and exactly one subject. Save validates
+required fields with specific messages. Cancel skips validation and does not
+write a record.

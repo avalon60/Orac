@@ -80,7 +80,7 @@ class OracChessSchemaTests(unittest.TestCase):
         self.assertEqual(len(list((self.SCHEMA / "table").glob("*.sql"))), 27)
         self.assertEqual(len(list((self.SCHEMA / "constraint_fk").glob("*.sql"))), 44)
         self.assertEqual(len(list((self.SCHEMA / "constraint_pk").glob("*.sql"))), 27)
-        self.assertEqual(len(list((self.SCHEMA / "index").glob("*.sql"))), 56)
+        self.assertEqual(len(list((self.SCHEMA / "index").glob("*.sql"))), 57)
         change_ids: list[str] = []
         for path in source:
             content = path.read_text()
@@ -117,21 +117,21 @@ class OracChessSchemaTests(unittest.TestCase):
         self.assertIn("p_original_creator in varchar2", spec)
 
     def test_content_source_migration_refreshes_desired_values_and_existing_names(self) -> None:
-        """Current source desired values and backfill precede the restrictive video FK."""
+        """Backfill precedes the FK; current publisher seeds preserve existing values."""
         seed = (self.SCHEMA / "seed_data/chess_content_source.sql").read_text()
         import json
         rows = json.loads((self.PLUGIN_DIR / "seed/current.json").read_text())["content_sources"]
         for creator, author, notes in (
-            ("ChessVibes", "Nelson Lopez", "NM"),
+            ("Chess Vibes", "Nelson Lopez", "NM"),
             ("Square One Chess", "squareonechess6939", "Pundit"),
             ("Remote Chess Academy", "Igor Smirnov", "GM"),
             ("ChesswithAkeem", "Akeem Brown", "CM"),
-            ("ChessCenturion", "Alex", "~2000"),
+            ("Chess Centurion", "Alex", "~2000"),
         ):
             self.assertIn({"creator": creator, "author": author, "notes": notes}, rows)
         self.assertIn("when not matched then insert", seed.lower())
-        self.assertIn("when matched then update", seed.lower())
-        self.assertIn("dbms_lob.compare", seed.lower())
+        self.assertNotIn("when matched then update", seed.lower())
+        self.assertNotIn("row_version=t.row_version+1", seed.lower())
         self.assertNotIn("delete from", seed.lower())
         backfill = (self.SCHEMA / "seed_data/chess_content_source_existing.sql").read_text().lower()
         self.assertIn("select distinct creator from orac_chess.chess_video", backfill)

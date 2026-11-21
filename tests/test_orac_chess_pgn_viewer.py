@@ -91,7 +91,7 @@ def test_gambit_selector_and_drawer_page_contracts() -> None:
     gambit = source.split('prompt --application/pages/page_00021\n')[1].split('prompt --application/pages/page_00022\n')[0]
     assert "p_plug_name=>'Gambit Synopsis'" in gambit
     regions = re.findall(r'create_page_plug\((.*?)\n\);', gambit, re.S)
-    for name, sequence in (('PGN Viewer', 10), ('Gambit Synopsis', 20), ('Variations', 30)):
+    for name, sequence in (('PGN Viewer', 20), ('Gambit Synopsis', 8), ('Variations', 30)):
         region = next(region for region in regions if f"p_plug_name=>'{name}'" in region)
         assert f'p_plug_display_sequence=>{sequence}\n' in region
     assert "p_plug_source_type=>'NATIVE_DISPLAY_SELECTOR'" in gambit
@@ -117,7 +117,7 @@ def test_variation_drawer_has_dedicated_region_selections() -> None:
     selected = [block for block in regions.values() if "p_include_in_reg_disp_sel_yn=>'Y'" in block]
     selected.sort(key=lambda block: int(re.search(r'p_plug_display_sequence=>(\d+)', block).group(1)))
     assert [re.search(r"p_plug_name=>'([^']+)'", block).group(1) for block in selected] == [
-        'PGN Viewer', 'Variation details', 'ECO Codes'
+        'Variation details', 'PGN Viewer', 'ECO Codes'
     ]
     selector = regions['97010000000000031']
     assert "p_plug_source_type=>'NATIVE_DISPLAY_SELECTOR'" in selector
@@ -221,11 +221,9 @@ def test_opening_variation_names_open_existing_protected_drawer() -> None:
             assert "p_column_type=>'NUMBER'" in identity
             assert "p_display_text_as=>'HIDDEN_ESCAPE_SC'" in identity
             assert "p_display_text_as=>'ESCAPE_SC'" in name
-            if page == 11:
+            if page in (11, 21):
                 assert "p_column_link=>'f?p=&APP_ID.:31:&APP_SESSION.::&DEBUG.:RP:P31_VARIATION_ID:#VARIATION_ID#'" in name
                 assert "p_column_linktext=>'#NAME#'" in name
-            else:
-                assert 'p_column_link' not in name
         drawer = source.split('prompt --application/pages/page_00031\n', 1)[1].split('prompt --application/pages/', 1)[0]
         assert "p_page_mode=>'MODAL'" in drawer
         assert 'js-dialog-class-t-Drawer--pullOutEnd' in drawer

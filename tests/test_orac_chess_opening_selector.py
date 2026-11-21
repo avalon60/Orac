@@ -31,16 +31,16 @@ def test_opening_selector_preserves_five_views_and_controls(relative: str) -> No
         assert setting in selector
     targets = [r for r in regions if "p_include_in_reg_disp_sel_yn=>'Y'" in r]
     assert len(targets) == 5
-    expected = [(27430604072874915, 'Opening Synopsis', 20),
+    expected = [(27430604072874915, 'Opening Synopsis', 8),
                 (98900000000001101, 'Variations', 30),
-                (98700000000000011, 'PGN Viewer', 10),
+                (98700000000000011, 'PGN Viewer', 20),
                 (27430604072874929, 'Aliases', 51),
                 (27430604072874947, 'Gambits', 53)]
     for region_id, name, sequence in expected:
         region = next(r for r in targets if f'id({region_id})' in r)
         assert f"p_plug_name=>'{name}'" in region
         assert f'p_plug_display_sequence=>{sequence}\n' in region
-    assert 'select alias_name from orac_chess.chess_opening_alias_v where opening_id=:P11_OPENING_ID' in page
+    assert 'select alias_name unlink_target,alias_name from orac_chess.chess_opening_alias_v where opening_id=:P11_OPENING_ID' in page
     worksheets = re.findall(r'create_worksheet\((.*?)\n\);', page, re.S)
     for worksheet_id, label in ((27430604072874930, 'Aliases'), (27430604072874948, 'Gambits')):
         worksheet = next(w for w in worksheets if f'id({worksheet_id})' in w)
@@ -56,10 +56,8 @@ def test_opening_selector_preserves_five_views_and_controls(relative: str) -> No
         for name, region_id in [('SAVE', 97100000000000011),
                                 ('DELETE', 97100000000000011),
                                 ('CANCEL', 97100000000000011),
-                                ('LINK_1', 27430604072874929),
-                                ('UNLINK_1', 27430604072874929),
-                                ('LINK_3', 27430604072874947),
-                                ('UNLINK_3', 27430604072874947)]:
+                                ('LINK_1', 99710000000011010),
+                                ('LINK_3', 99710000000011040)]:
             button = next(b for b in buttons if f"p_button_name=>'{name}'" in b)
             assert f'p_button_plug_id=>wwv_flow_imp.id({region_id})' in button
         assert 'chess_admin_api.save_opening' in page
@@ -85,7 +83,7 @@ def test_opening_gambits_offer_descriptors_and_read_only_drawer(relative: str) -
     assert "p_column_label=>'Gambit'" in name
     assert "p_column_link=>'f?p=&APP_ID.:22:&APP_SESSION.::&DEBUG.:22:P22_GAMBIT_ID:#GAMBIT_ID#'" in name
     assert "p_display_text_as=>'ESCAPE_SC'" in name
-    assert "p_report_columns=>'NAME:DESCRIPTION'" in opening
+    assert "p_report_columns=>'NAME:DESCRIPTION:UNLINK_TARGET'" in opening
     drawer = source.split('prompt --application/pages/page_00022\n', 1)[1].split(
         'prompt --application/pages/page_00030\n', 1)[0]
     assert "p_name=>'Gambit Details'" in drawer

@@ -2010,3 +2010,234 @@ reversing those changes reproduced the pre-import export. The governed runner
 was restored and its listener restarted. Authenticated visual inspection of
 Vienna Game confirmed matching button dimensions, trailing icons and order.
 Evidence: `/tmp/chess-video-order-20261120/`.
+
+
+### Maintenance consistency bug hunt — 20-Nov-2026
+
+Status: source and DEV deployment verified; authenticated post-import browser
+acceptance remains incomplete. The import invalidated the previous APEX session
+and the browser is waiting at Sign In. No credentials were changed and no
+authentication bypass was attempted.
+
+Observed facts: the old Video Opening report searched only existing links, while
+the candidate selector was a plain select list. Generic Link and Unlink shared
+the same candidate item. Several relationship actions lacked a saved-base
+condition. Commentary translated NOT NULL violations to a generic ORA-20015.
+Before the UI import, a blank Commentary Save returned the new explicit API
+message “Commentary kind is required”; Cancel returned to the collection.
+
+Derived conclusions: report search could not serve as a candidate search, and
+unlinking through an independently selected candidate could target an absent
+association. Unsaved-base requests were exposed in the old UI. The user's exact
+Commentary failure was not reproduced with their original inputs; unsaved-base
+linking remains a hypothesis for that particular reported error.
+
+Implemented: saved-only relationship controls and Delete, server-side missing
+base/selection checks, native Popup LOV disclosures with explicit Link, per-row
+Unlink targets, field-specific Save validations, Synopsis-first selection, saved
+principal/child variation creation/navigation, and hidden video identity derived
+from recognised YouTube URLs or the complete URL for other platforms. Metadata
+edits preserve existing identities. Full URL capacity is 2,048 characters with
+SHA-256-backed uniqueness and a full-value duplicate comparison.
+
+Validation evidence under `/tmp/chess-bughunt-20261120/`:
+
+- `pytest-all-chess-final.log`: 228 Chess regression tests passed;
+  `pytest-seed-final.log` subsequently passed 54 seed tests, including
+  the full-length URL seed regression.
+- `maintenance-tests-2.log`: 100 public-API acceptance checks passed, covering
+  CRUD, every generic relationship, duplicate/stale/unsaved/empty/repeated
+  actions, commentary requirements and video identity cases including Unicode
+  at the full URL limit. Fixtures were rolled back.
+- `admin-tests.log`: existing administration harness passed 67 checks; the
+  existing atomic subject-video acceptance harness also passed.
+- `fresh-rollback.log`: fresh baseline video-table structure, forward identity
+  migration and reverse rollback passed on a disposable fixture table. This
+  does not establish a complete fresh plugin installation.
+- `installed-source-comparison.log`: 238 installed SQL, LOV, validation and
+  disclosure-condition properties match maintained source across ten pages.
+- `installed-source-final.log`: no invalid Chess objects; installed ID capacity
+  2,048; explicit identity unique index; expected Popup LOV/hidden items and
+  18 field validations; 63 non-fixture videos and no disposable tables left.
+- `preservation-counts-final.log`: before/current counts agree for Openings
+  (130), Gambits (612), Concepts (51), Variations (4,558), Games (0), Commentary
+  (0), Images (0) and Content Sources (33). Video count remains 63, matching
+  its recorded baseline; count comparisons do not prove every field unchanged.
+- `before/f10030.sql`, `import.log`, `maintenance-import-2.log`: application
+  backup and receipt-aware imports to FREEPDB1 / ORAC / 10030 / ORAC_APX_PUB.
+  The governed Orac runner was restored.
+
+Browser acceptance matrix, to run after sign-in using temporary
+`ZZ_UI_BUGHUNT_20261120_` records only:
+
+| Surface | Installed/API checks | Post-import browser checks |
+| --- | --- | --- |
+| Openings / Gambits | Save-first, CRUD, aliases/ECO/relationships and versions checked | Create/reopen/edit/delete, principal/child display, picker and row unlink pending |
+| Variations | CRUD, ownership and stale versions checked | Principal/child creation, preview, Popup LOV, close/refresh pending |
+| Videos / Concepts | CRUD, all association APIs, URL identity and atomic subject-video checked | Full link/unlink round trips, hidden ID, disclosure and drawer refresh pending |
+| Games / Commentary | CRUD and required Commentary values checked | Create/edit/delete, inline validation and cancel pending |
+| Images / Content Sources | CRUD, associations and stale delete checked | Upload/view, referenced delete, picker and cancel pending |
+
+Desktop/narrow visual layout, keyboard Popup LOV interaction and complete browser
+CRUD/relationship round trips are unverified. A full isolated plugin clean
+installation also remains unverified. Do not treat API checks or installed
+metadata as substitutes for these outstanding acceptance checks.
+
+
+### Browser follow-up and Builder correction — 20-Nov-2026
+
+The authenticated browser pass created temporary Opening, Gambit, Concept, Video
+and Content Source fixtures under `ZZ_UI_BUGHUNT_20261120_`. Opening, Gambit,
+Video and Content Source edits saved successfully. New records hid Delete and
+relationship controls; saved Openings initially selected Synopsis. Popup LOV
+search returned candidates. The Video drawer saved a YouTube URL with its
+dynamic hidden identity and subsequently saved a Vimeo/full-URL edit.
+
+Browser findings requiring the final repair batch:
+
+- Save-first static regions escaped their HTML. Explicit HTML output now fixes
+  the status text in canonical and recovery definitions.
+- Confirmation buttons lived in the template footer outside the native details
+  disclosure. Scoped CSS now follows the disclosure's open state.
+- Generic Link submissions also matched the Unlink process condition. Single
+  action gates now use exact request equality; this prevents a valid Link from
+  failing with “Choose a record to unlink”.
+- Opening Concept Edit failed in its Openings Interactive Report. Bounded APEX
+  debug evidence (3191250) identified an unresolved shared LOV reference. The
+  scoped importer had mixed canonical and installed component IDs. Preparation
+  now maps shared LOVs by semantic identity to the included live definitions.
+- The user corrected `P41_EXTERNAL_VIDEO_ID` in Builder after a session-state
+  protection error. Both exports now explicitly set unrestricted item protection
+  and hidden `value_protected=N`. The protected primary Video ID is unchanged.
+  The server derives the external identity rather than trusting the client.
+
+The receipt-aware final batch import succeeded and restored the runner. It used
+a fresh live backup including the user's Builder edit, retained live shared
+configuration and did not modify application data. Evidence is under
+`/tmp/chess-bughunt-20261120/`, including `before-final-batch/f10030.sql`,
+`after-final-batch/f10030.sql`, `shared-component-map.json` and
+`final-batch-import.log`. The final focused maintenance checks passed 15 tests;
+the wider source batch passed 82 focused APEX tests before import.
+
+`parse-concept-final.log` confirms all three Concept Interactive Report queries
+(Openings, Gambits and Variations) opened and executed through APEX_EXEC in a
+temporary application session using parsing schema ORAC_APX_PUB. That temporary
+session was deleted. The retained browser fixtures are Opening 749, Gambit
+2706, Concept 418, Video 545 and creator `ZZ_UI_BUGHUNT_20261120_Source`.
+
+The import ended the browser session. Post-final-import Concept Edit, its
+Interactive Reports, Link/Unlink retests, full CRUD cleanup, keyboard/narrow
+layout and the remaining browser matrix are still pending authenticated access.
+Temporary browser fixtures are retained for those retests; they must not be
+confused with the earlier rolled-back API fixtures. Do not delete unrelated
+records or assume the earlier entity counts describe the later live database:
+the user has continued editing videos.
+
+Final scoped-import verification compared 492 source/routing/condition properties
+across ten pages. All 14 named-LOV and 22 authorisation references resolve; the
+user's hidden-item setting is retained. A pre-existing ECO dialog template
+reference (`2671226943886536762`) has no matching installed template or reference
+ID. Its rendered behaviour remains unverified and must be checked with the ECO
+editor before declaring the full application acceptance matrix complete.
+
+## Metadata floating labels — DEV verification, 21-Nov-2026
+
+The scoped page 41 import now emits normal APEX item Change notifications after
+metadata population. An explicit programmatic-update guard preserves manual-edit
+tracking. The 53 relevant tests and recovery checks passed, and installed page
+metadata confirmed the notification fix. Orac restarted with a healthy bridge.
+
+After the user signed in again, an unsaved Create Video form retrieved metadata
+for `UB3a9_ytM9A`. All four values populated, Retrieve Details switched to Refresh
+from YouTube, and visual inspection immediately showed separate floating labels
+and values for Duration (`1:00:20`) and Published On (`16-Nov-2026`). Neither field
+was focused, saved or reloaded before inspection. Cancel closed the form without
+creating a record. This verifies the immediate rendering defect on desktop;
+the user's mobile viewport has not been separately retested.
+
+## Retrieve Details action — DEV import, 21-Nov-2026
+
+The receipt-aware scoped import updated page 41 in application 10030, preserving
+the fresh live export's unrelated pages and shared configuration. Installed APEX
+metadata confirms `RETRIEVE_YOUTUBE`, `REFRESH_YOUTUBE` and the Retrieve Details
+handler. The existing credential still returned metadata status `ok` after the
+import; no key was read or reset. Orac restarted successfully with its TCP bridge
+listening. The 53 relevant source tests and recovery generator checks passed.
+The desktop browser session expired during import, so authenticated visual
+verification of button switching remains outstanding; sign in again before
+checking the updated form.
+
+## YouTube metadata suggestions — source verification, 20-Nov-2026
+
+Page 41 now places URL first and offers official YouTube metadata suggestions for
+Title, Creator, Duration and Published On. New videos request on URL/Platform
+change; existing videos require confirmed **Refresh from YouTube**. Lookups do
+not save. The same strict YouTube identity parser is used by both TAPI body
+variants and the new `chess_video_metadata_api`. Creator keeps its Content
+Sources picker and now accepts manual channel names without creating a source.
+
+Source verification performed:
+
+- 51 tests passed across `test_orac_chess_administration.py`,
+  `test_orac_chess_apex_maintenance.py` and `test_orac_chess_youtube_metadata.py`.
+  The Node harness executes the actual exported client JavaScript and controls
+  completion order, edits, URL/platform/record changes, confirmations, failures,
+  missing live runtime, duplicate requests and spinner cleanup.
+- 30 schema, APEX callback and PGN viewer tests passed. Generated MLE recovery
+  assets were refreshed from canonical source and their checks passed.
+- Read-only SQLcl inspection through the `dev` inspection connection `orac`
+  confirmed `ORAC` / `FREEPDB1` and APEX 24.2 import parameter names
+  `CREATE_PAGE_BUTTON.P_BUTTON_STATIC_ID` and
+  `CREATE_PAGE_PROCESS.P_SECURITY_SCHEME` in `APEX_240200`.
+- The exact source parser and decoder were extracted as local anonymous PL/SQL
+  declarations and executed with the deterministic assertions from
+  `db/acceptance/verify_youtube_metadata.sql` through that inspection connection.
+  URL rejection cases, normal/hour/day/zero runtime, UTC date boundaries,
+  malformed/missing fields, oversized titles, wrong returned identity and HTTP
+  failures passed. The fetch function was also compiled as a local declaration
+  against the installed APEX API without invoking it. These checks created no
+  schema objects, changed no application data and made no HTTP requests.
+- Controller traversal confirms the new specification, body and object-specific
+  grant are included once through `pluginController.xml` → `10_admin_api.xml`,
+  after validation and before the final compile/assert pass. Execute is granted
+  only to `ORAC_APX_PUB`; private validation remains ungranted.
+
+This is source verification. The updated package has **not** been installed,
+Liquibase clean-install/upgrade/rollback has not been executed, and application
+10030 has **not** been imported or visually checked for this feature. No Google
+credential or real provider request has been tested. Completion of deployment
+requires the approved plugin install/import route, the workspace Web Credential
+and outbound HTTPS prerequisites in [administration.md](administration.md#configure-youtube-metadata-lookup),
+then the deterministic acceptance script as owner/admin and an authenticated
+page 41 browser check. Check a public video, unavailable video, new/manual
+entry, confirmed refresh and rapid URL/field changes, including narrow layout.
+The acceptance script makes no HTTP calls and propagates failures to SQLcl.
+
+
+## Creator identity corrections — 21-Nov-2026
+
+The managed scoped deployments applied the immutable Chess Vibes correction and
+then the separate GothamChess correction without reapplying current seed data.
+Final before/after snapshots verified exactly 41 `ChessVibes` → `Chess Vibes`
+video creator changes and two `Gotham Chess` → `GothamChess` changes, with one
+row-version increment per affected video. Every other video scalar value,
+description chunk hash, video ID and association tuple was unchanged. The
+`CHS_VID_CREATOR_FK` remained enabled and immediate.
+
+Chess Vibes retains Nelson Lopez / NM; GothamChess retains Levy Rozman / IM.
+Both sources preserve their original creation timestamps and have row version 2.
+The shared `db/acceptance/verify_chess_vibes_correction.sql` executed successfully
+as SYSTEM in FREEPDB1: both actual migration blocks passed neither/old-only,
+repeat, compatible-target and conflicting-target fixtures, preserving video
+fields, IDs and links. All fixture changes were rolled back and no fixture was
+left behind. Neither applied changeset was edited for the later source-order fix.
+
+Source order now puts both corrections after `17_continuation.xml`, before the
+current publisher seed and current catalogue/video seeds. Existing-video publisher
+backfill remains before the immediate FK. Publisher seeds insert missing rows
+only, preserving curated author, notes, timestamps and versions. Historical CSV
+and immutable batch SQL remain unchanged and their includes are inactive.
+The relevant source tests passed (88 tests), selected portable seed generation
+checks passed, and whitespace checks passed. A complete fresh installation and
+full upgrade through this revised controller chain have not been executed;
+those remain separate verification from the successful scoped live corrections.

@@ -70,7 +70,7 @@ begin
     exception when others then expect_error(sqlcode,-20014); end;
     begin create_linked(l_kind,l_id,l_subject_version,l_prefix||i); raise_application_error(-20999,'Duplicate video accepted');
     exception when others then expect_error(sqlcode,-20009); end;
-    select count(*) into l_count from orac_chess.chess_video_v where external_video_id like l_prefix||i||'%';
+    select count(*) into l_count from orac_chess.chess_video_v where video_url like 'https://example.com/'||l_prefix||i||'%';
     check_true(l_count=1,'Failed create-and-link leaves no orphan video and retains caller video');
     begin
       orac_chess.chess_admin_api.set_subject_video_link(l_kind,l_id,l_subject_version,l_video,l_video_version,true,l_new_subject,l_new_video);
@@ -178,7 +178,7 @@ begin
   end;
   -- A commit inside any API invalidates this caller savepoint and fails acceptance.
   rollback to subject_video_caller;
-  select count(*) into l_count from orac_chess.chess_video_v where external_video_id like l_prefix||'%';
+  select count(*) into l_count from orac_chess.chess_video_v where video_url like 'https://example.com/'||l_prefix||'%';
   check_true(l_count=0,'Caller rollback removes all created videos');
   dbms_output.put_line('CHESS_SUBJECT_VIDEO_ACCEPTANCE_PASSED');
 exception

@@ -149,6 +149,27 @@ wwv_flow_imp_shared.create_user_interface(
 );
 end;
 /
+prompt --workspace/credentials/youtube_api_key
+declare
+  l_count pls_integer;
+begin
+  select count(*) into l_count
+  from apex_workspace_credentials
+  where workspace='ORAC' and static_id='YOUTUBE_API_KEY';
+  if l_count=0
+  then
+    wwv_imp_workspace.create_credential(
+ p_id=>wwv_flow_imp.id(99820000000000001)
+,p_name=>'YouTube Data API'
+,p_static_id=>'YOUTUBE_API_KEY'
+,p_authentication_type=>'HTTP_QUERY_STRING'
+,p_client_id=>'key'
+,p_valid_for_urls=>'https://www.googleapis.com/youtube/v3/videos'
+,p_prompt_on_install=>false
+);
+  end if;
+end;
+/
 prompt --application/shared_components/navigation/lists/navigation_menu
 begin
 wwv_flow_imp_shared.create_list(
@@ -2926,6 +2947,7 @@ wwv_flow_imp_page.create_page(
 '  function apply(data) {',
 '    if (String(data.subjectId) === String(apex.item("P11_OPENING_ID").getValue()) && String(data.expected) === String(apex.item("P11_ROW_VERSION").getValue()) && data.token === window.chessVideoToken) {',
 '      if (data.version) { apex.item("P11_ROW_VERSION").setValue(data.version); }',
+'      apex.item("P11_LINK_VIDEO").setValue("");',
 '      apex.region("related_videos").refresh();',
 '    }',
 '  }',
@@ -2956,6 +2978,7 @@ wwv_flow_imp_page.create_page(
 '.chess-eco-list { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .5rem; }',
 '.chess-eco-list > details { flex: 0 1 auto; min-width: 0; max-width: 100%; }',
 '.chess-eco-list > details[open] { flex-basis: 100%; }',
+'.t-Region-body:has(> details.chess-link-picker:not([open])) ~ .t-Region-buttons--bottom { display:none; }',
 '.chess-eco-description { white-space: pre-wrap; overflow-wrap: anywhere; }'))
 -- END GENERATED ECO CSS_11
  || chr(10) || '#chess-maintenance-actions { position:fixed; bottom:0; left:0; right:0; z-index:600; margin:0; padding-bottom:env(safe-area-inset-bottom); box-shadow:0 -2px 8px rgba(0,0,0,.12); } .t-Body-contentInner { padding-bottom:7rem; }'
@@ -3018,7 +3041,7 @@ wwv_flow_imp_page.create_page_plug(
 ,p_plug_name=>'Opening Synopsis'
 ,p_region_template_options=>'#DEFAULT#'
 ,p_plug_template=>4072358936313175081
-,p_plug_display_sequence=>20
+,p_plug_display_sequence=>8
 ,p_include_in_reg_disp_sel_yn=>'Y'
 ,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
   'expand_shortcuts', 'N',
@@ -3033,8 +3056,10 @@ wwv_flow_imp_page.create_page_plug(
 ,p_plug_template=>4072358936313175081
 ,p_plug_display_sequence=>51
 ,p_query_type=>'SQL'
-,p_plug_source=>'select alias_name from orac_chess.chess_opening_alias_v where opening_id=:P11_OPENING_ID'
+,p_plug_source=>'select alias_name unlink_target,alias_name from orac_chess.chess_opening_alias_v where opening_id=:P11_OPENING_ID'
 ,p_plug_source_type=>'NATIVE_IR'
+,p_plug_display_condition_type=>'ITEM_IS_NOT_NULL'
+,p_plug_display_when_condition=>'P11_OPENING_ID'
 );
 wwv_flow_imp_page.create_worksheet(
  p_id=>wwv_flow_imp.id(27430604072874930)
@@ -3058,6 +3083,17 @@ wwv_flow_imp_page.create_worksheet_column(
 ,p_column_type=>'STRING'
 ,p_use_as_row_header=>'N'
 );
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(99710000000011012)
+,p_db_column_name=>'UNLINK_TARGET'
+,p_display_order=>99
+,p_column_identifier=>'Z'
+,p_column_label=>'Unlink'
+,p_column_type=>'STRING'
+,p_column_link=>'javascript:apex.submit({request:''UNLINK_1'',set:{P11_UNLINK_ALIAS_NAME:''#UNLINK_TARGET!JS#''},validate:false});'
+,p_column_linktext=>'Unlink'
+,p_use_as_row_header=>'N'
+);
 wwv_flow_imp_page.create_worksheet_rpt(
  p_id=>wwv_flow_imp.id(27430604072874932)
 ,p_application_user=>'APXWS_DEFAULT'
@@ -3065,7 +3101,7 @@ wwv_flow_imp_page.create_worksheet_rpt(
 ,p_report_alias=>'50000000000100028'
 ,p_status=>'PUBLIC'
 ,p_is_default=>'Y'
-,p_report_columns=>'ALIAS_NAME'
+,p_report_columns=>'ALIAS_NAME:UNLINK_TARGET'
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(27430604072874947)
@@ -3075,8 +3111,10 @@ wwv_flow_imp_page.create_page_plug(
 ,p_plug_display_sequence=>53
 ,p_include_in_reg_disp_sel_yn=>'Y'
 ,p_query_type=>'SQL'
-,p_plug_source=>'select g.gambit_id, g.name, coalesce(dbms_lob.substr(g.description, 240, 1), ''No description available.'') description from orac_chess.chess_opening_gambit_v m join orac_chess.chess_gambit_v g on g.gambit_id=m.gambit_id where m.opening_id=:P11_OPENING_ID order by g.name'
+,p_plug_source=>'select g.gambit_id unlink_target,g.gambit_id, g.name, coalesce(dbms_lob.substr(g.description, 240, 1), ''No description available.'') description from orac_chess.chess_opening_gambit_v m join orac_chess.chess_gambit_v g on g.gambit_id=m.gambit_id where m.opening_id=:P11_OPENING_ID order by g.name'
 ,p_plug_source_type=>'NATIVE_IR'
+,p_plug_display_condition_type=>'ITEM_IS_NOT_NULL'
+,p_plug_display_when_condition=>'P11_OPENING_ID'
 );
 wwv_flow_imp_page.create_worksheet(
  p_id=>wwv_flow_imp.id(27430604072874948)
@@ -3123,6 +3161,17 @@ wwv_flow_imp_page.create_worksheet_column(
 ,p_display_text_as=>'ESCAPE_SC'
 ,p_use_as_row_header=>'N'
 );
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(99710000000011042)
+,p_db_column_name=>'UNLINK_TARGET'
+,p_display_order=>99
+,p_column_identifier=>'Z'
+,p_column_label=>'Unlink'
+,p_column_type=>'STRING'
+,p_column_link=>'javascript:apex.submit({request:''UNLINK_3'',set:{P11_UNLINK_GAMBIT_ID:''#UNLINK_TARGET!JS#''},validate:false});'
+,p_column_linktext=>'Unlink'
+,p_use_as_row_header=>'N'
+);
 wwv_flow_imp_page.create_worksheet_rpt(
  p_id=>wwv_flow_imp.id(27430604072874950)
 ,p_application_user=>'APXWS_DEFAULT'
@@ -3130,52 +3179,56 @@ wwv_flow_imp_page.create_worksheet_rpt(
 ,p_report_alias=>'50000000000100046'
 ,p_status=>'PUBLIC'
 ,p_is_default=>'Y'
-,p_report_columns=>'NAME:DESCRIPTION'
+,p_report_columns=>'NAME:DESCRIPTION:UNLINK_TARGET'
+);
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(99710000000011010)
+,p_plug_name=>'Link alias_name'
+,p_plug_template=>4072358936313175081
+,p_plug_display_sequence=>90
+,p_plug_source=>''
+,p_plug_source_type=>'NATIVE_STATIC'
+,p_parent_plug_id=>wwv_flow_imp.id(27430604072874929)
+,p_plug_header=>'<details class="chess-link-picker"><summary class="t-Button t-Button--icon t-Button--iconRight">Link <span class="t-Icon fa fa-link" aria-hidden="true"></span></summary>'
+,p_plug_footer=>'</details>'
 );
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(27430604072874934)
 ,p_button_sequence=>2
-,p_button_plug_id=>wwv_flow_imp.id(27430604072874929)
+,p_button_plug_id=>wwv_flow_imp.id(99710000000011010)
 ,p_button_name=>'LINK_1'
 ,p_button_action=>'SUBMIT'
 ,p_button_template_options=>'#DEFAULT#'
 ,p_button_template_id=>4072362960822175091
 ,p_button_image_alt=>'Link'
 ,p_button_position=>'CHANGE'
+,p_button_execute_validations=>'N'
+);
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(99710000000011040)
+,p_plug_name=>'Link gambit'
+,p_plug_template=>4072358936313175081
+,p_plug_display_sequence=>90
+,p_plug_source=>''
+,p_plug_source_type=>'NATIVE_STATIC'
+,p_parent_plug_id=>wwv_flow_imp.id(27430604072874947)
+,p_plug_header=>'<details class="chess-link-picker"><summary class="t-Button t-Button--icon t-Button--iconRight">Link <span class="t-Icon fa fa-link" aria-hidden="true"></span></summary>'
+,p_plug_footer=>'</details>'
 );
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(27430604072874952)
 ,p_button_sequence=>2
-,p_button_plug_id=>wwv_flow_imp.id(27430604072874947)
+,p_button_plug_id=>wwv_flow_imp.id(99710000000011040)
 ,p_button_name=>'LINK_3'
 ,p_button_action=>'SUBMIT'
 ,p_button_template_options=>'#DEFAULT#'
 ,p_button_template_id=>4072362960822175091
 ,p_button_image_alt=>'Link'
 ,p_button_position=>'CHANGE'
+,p_button_execute_validations=>'N'
 );
-wwv_flow_imp_page.create_page_button(
- p_id=>wwv_flow_imp.id(27430604072874936)
-,p_button_sequence=>3
-,p_button_plug_id=>wwv_flow_imp.id(27430604072874929)
-,p_button_name=>'UNLINK_1'
-,p_button_action=>'SUBMIT'
-,p_button_template_options=>'#DEFAULT#'
-,p_button_template_id=>4072362960822175091
-,p_button_image_alt=>'Unlink'
-,p_button_position=>'CHANGE'
-);
-wwv_flow_imp_page.create_page_button(
- p_id=>wwv_flow_imp.id(27430604072874954)
-,p_button_sequence=>3
-,p_button_plug_id=>wwv_flow_imp.id(27430604072874947)
-,p_button_name=>'UNLINK_3'
-,p_button_action=>'SUBMIT'
-,p_button_template_options=>'#DEFAULT#'
-,p_button_template_id=>4072362960822175091
-,p_button_image_alt=>'Unlink'
-,p_button_position=>'CHANGE'
-);
+
+
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(27430604072874922)
 ,p_button_sequence=>10
@@ -3198,6 +3251,10 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_image_alt=>'Delete'
 ,p_button_position=>'DELETE'
 ,p_confirm_message=>'Delete this record? Referenced records cannot be deleted.'
+,p_button_condition=>'P11_OPENING_ID'
+,p_button_condition_type=>'ITEM_IS_NOT_NULL'
+,p_button_execute_validations=>'N'
+,p_confirm_style=>'danger'
 );
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(27430604072874924)
@@ -3309,19 +3366,20 @@ wwv_flow_imp_page.create_page_item(
 ,p_item_sequence=>14
 ,p_item_plug_id=>wwv_flow_imp.id(27430604072874915)
 ,p_prompt=>'Parent Opening Id'
-,p_display_as=>'NATIVE_SELECT_LIST'
+,p_display_as=>'NATIVE_POPUP_LOV'
 ,p_lov=>'select name d, opening_id r from orac_chess.chess_opening_v where opening_id not in (select opening_id from orac_chess.chess_opening_v start with opening_id = :P11_OPENING_ID connect by nocycle prior opening_id = parent_opening_id) order by 1'
 ,p_lov_display_null=>'YES'
 ,p_lov_null_text=>'- None -'
 ,p_field_template=>1609121967514267634
 ,p_item_template_options=>'#DEFAULT#'
 ,p_lov_display_extra=>'NO'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('case_sensitive','N','display_as','POPUP','match_type','CONTAINS','initial_fetch','FIRST_ROWSET','manual_entry','N','min_chars','0')).to_clob
 );
 wwv_flow_imp_page.create_page_item(
  p_id=>wwv_flow_imp.id(27430604072874933)
 ,p_name=>'P11_LINK_ALIAS_NAME'
 ,p_item_sequence=>1
-,p_item_plug_id=>wwv_flow_imp.id(27430604072874929)
+,p_item_plug_id=>wwv_flow_imp.id(99710000000011010)
 ,p_prompt=>'Link Alias Name'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_field_template=>1609121967514267634
@@ -3336,16 +3394,17 @@ wwv_flow_imp_page.create_page_item(
  p_id=>wwv_flow_imp.id(27430604072874951)
 ,p_name=>'P11_LINK_GAMBIT_ID'
 ,p_item_sequence=>1
-,p_item_plug_id=>wwv_flow_imp.id(27430604072874947)
+,p_item_plug_id=>wwv_flow_imp.id(99710000000011040)
 ,p_prompt=>'Gambit'
 ,p_help_text=>'Link associates the selected existing gambit with this opening. Unlink removes only that association; the gambit is retained.'
-,p_display_as=>'NATIVE_SELECT_LIST'
-,p_lov=>'select name d,gambit_id r from orac_chess.chess_gambit_v order by name'
+,p_display_as=>'NATIVE_POPUP_LOV'
+,p_lov=>'select name d,gambit_id r from orac_chess.chess_gambit_v where gambit_id not in (select m.gambit_id from orac_chess.chess_opening_gambit_v m join orac_chess.chess_gambit_v g on g.gambit_id=m.gambit_id where m.opening_id=:P11_OPENING_ID) order by name'
 ,p_lov_display_null=>'YES'
 ,p_lov_null_text=>'- None -'
 ,p_field_template=>1609121967514267634
 ,p_item_template_options=>'#DEFAULT#'
 ,p_lov_display_extra=>'NO'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('case_sensitive','N','display_as','POPUP','match_type','CONTAINS','initial_fetch','FIRST_ROWSET','manual_entry','N','min_chars','0')).to_clob
 );
 wwv_flow_imp_page.create_page_item(
  p_id=>wwv_flow_imp.id(99000000000000112)
@@ -3612,7 +3671,7 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'SAVE'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_when_type=>'REQUEST_EQUALS_CONDITION'
 ,p_internal_uid=>50000000000100022
 );
 wwv_flow_imp_page.create_page_process(
@@ -3625,7 +3684,7 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'DELETE'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_when_type=>'REQUEST_EQUALS_CONDITION'
 ,p_internal_uid=>50000000000100023
 );
 wwv_flow_imp_page.create_page_process(
@@ -3634,11 +3693,11 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
 ,p_process_name=>'LINK_1'
-,p_process_sql_clob=>'declare l_version number; begin orac_chess.chess_admin_api.link_opening_alias(:P11_OPENING_ID,:P11_LINK_ALIAS_NAME,:P11_ROW_VERSION,true,l_version); :P11_ROW_VERSION:=l_version; end;'
+,p_process_sql_clob=>'declare l_version number; begin if :P11_OPENING_ID is null then raise_application_error(-20014,''Save this opening before changing links.''); end if; if :P11_LINK_ALIAS_NAME is null then raise_application_error(-20014,''Choose a record to link.''); end if;  orac_chess.chess_admin_api.link_opening_alias(:P11_OPENING_ID,:P11_LINK_ALIAS_NAME,:P11_ROW_VERSION,true,l_version); :P11_ROW_VERSION:=l_version; end;'
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'LINK_1'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_when_type=>'REQUEST_EQUALS_CONDITION'
 ,p_internal_uid=>50000000000100031
 );
 wwv_flow_imp_page.create_page_process(
@@ -3647,11 +3706,11 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
 ,p_process_name=>'UNLINK_1'
-,p_process_sql_clob=>'declare l_version number; begin orac_chess.chess_admin_api.link_opening_alias(:P11_OPENING_ID,:P11_LINK_ALIAS_NAME,:P11_ROW_VERSION,false,l_version); :P11_ROW_VERSION:=l_version; end;'
+,p_process_sql_clob=>'declare l_version number; begin if :P11_OPENING_ID is null then raise_application_error(-20014,''Save this opening before changing links.''); end if; if :P11_UNLINK_ALIAS_NAME is null then raise_application_error(-20014,''Choose a record to unlink.''); end if;  orac_chess.chess_admin_api.link_opening_alias(:P11_OPENING_ID,:P11_UNLINK_ALIAS_NAME,:P11_ROW_VERSION,false,l_version); :P11_ROW_VERSION:=l_version; end;'
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'UNLINK_1'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_when_type=>'REQUEST_EQUALS_CONDITION'
 ,p_internal_uid=>50000000000100033
 );
 wwv_flow_imp_page.create_page_process(
@@ -3660,11 +3719,11 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
 ,p_process_name=>'LINK_3'
-,p_process_sql_clob=>'declare l_version number; begin orac_chess.chess_admin_api.link_opening_gambit(:P11_OPENING_ID,:P11_LINK_GAMBIT_ID,:P11_ROW_VERSION,true,l_version); :P11_ROW_VERSION:=l_version; end;'
+,p_process_sql_clob=>'declare l_version number; begin if :P11_OPENING_ID is null then raise_application_error(-20014,''Save this opening before changing links.''); end if; if :P11_LINK_GAMBIT_ID is null then raise_application_error(-20014,''Choose a record to link.''); end if;  orac_chess.chess_admin_api.link_opening_gambit(:P11_OPENING_ID,:P11_LINK_GAMBIT_ID,:P11_ROW_VERSION,true,l_version); :P11_ROW_VERSION:=l_version; end;'
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'LINK_3'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_when_type=>'REQUEST_EQUALS_CONDITION'
 ,p_internal_uid=>50000000000100049
 );
 wwv_flow_imp_page.create_page_process(
@@ -3673,11 +3732,11 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
 ,p_process_name=>'UNLINK_3'
-,p_process_sql_clob=>'declare l_version number; begin orac_chess.chess_admin_api.link_opening_gambit(:P11_OPENING_ID,:P11_LINK_GAMBIT_ID,:P11_ROW_VERSION,false,l_version); :P11_ROW_VERSION:=l_version; end;'
+,p_process_sql_clob=>'declare l_version number; begin if :P11_OPENING_ID is null then raise_application_error(-20014,''Save this opening before changing links.''); end if; if :P11_UNLINK_GAMBIT_ID is null then raise_application_error(-20014,''Choose a record to unlink.''); end if;  orac_chess.chess_admin_api.link_opening_gambit(:P11_OPENING_ID,:P11_UNLINK_GAMBIT_ID,:P11_ROW_VERSION,false,l_version); :P11_ROW_VERSION:=l_version; end;'
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'UNLINK_3'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_when_type=>'REQUEST_EQUALS_CONDITION'
 ,p_internal_uid=>50000000000100051
 );
 wwv_flow_imp_page.create_page_process(
@@ -3722,11 +3781,7 @@ wwv_flow_imp_page.create_page_plug(
 '    if regexp_like(r.video_url,''^https?://'',''i'') then l_html := l_html || '' <a target="_blank" rel="noopener noreferrer" href="'' || apex_escape.html_attribute(r.video_url) || ''">Watch</a>''; end if;',
 '    l_html := l_html || '' <button type="button" class="t-Button t-Button--small t-Button--noLabel t-Button--icon" aria-label="Edit video" title="Edit video" onclick="chessVideoAction(''''DIALOG'''','' || r.video_id || '')"><span class="t-Icon fa fa-pencil" aria-hidden="true"></span></button> <button type="button" class="t-Button t-Button--small t-Button--noLabel t-Button--icon" aria-label="Unlink video" title="Unlink video" onclick="chessVideoAction(''''UNLINK'''','' || r.video_id || '','' || r.row_version || '')"><span class="t-Icon fa fa-unlink" aria-hidden="true"></span></button></span><strong>'' || apex_escape.html(r.title) || ''</strong> - '' || apex_escape.html(r.creator) || '' '' || apex_escape.html(l_duration) || ''</li>'';',
 '  end loop;',
-'  l_html := l_html || ''</ul><div style="display:flex;align-items:flex-start;gap:.5rem;margin-top:.75rem"><details style="flex:1;min-width:0"><summary class="t-Button t-Button--icon t-Button--iconRight" style="display:flex;align-items:center;justify-content:center;gap:.5rem;width:10rem;box-sizing:border-box;margin-left:auto"><span class="t-Button-label">Link video</span><span class="t-Icon fa fa-link" aria-hidden="true"></span></summary><label for="video_search">Search videos</label><input id="video_search" type="search" oninput="apex.region(''''related_videos'''').element.find(''''.chess-video-choice'''').each(function(){this.hidden=!this.textContent.toLowerCase().includes(document.getElementById(''''video_search'''').value.toLowerCase());})"><ul>'';',
-'  for r in (select v.video_id,v.title,v.creator,v.platform,v.row_version from orac_chess.chess_video_v v where not exists (select 1 from orac_chess.chess_video_opening_v m where m.video_id=v.video_id and m.opening_id=:P11_OPENING_ID) order by v.title) loop',
-'    l_html := l_html || ''<li class="chess-video-choice">'' || apex_escape.html(r.title) || '' - '' || apex_escape.html(r.creator) || '' - '' || apex_escape.html(r.platform) || '' <button type="button" class="t-Button t-Button--small" onclick="chessVideoAction(''''LINK'''','' || r.video_id || '','' || r.row_version || '')">Link</button></li>'';',
-'  end loop;',
-'  return l_html || ''</ul></details><button type="button" class="t-Button t-Button--icon t-Button--iconRight" style="display:flex;align-items:center;justify-content:center;gap:.5rem;width:10rem;box-sizing:border-box;flex-shrink:0" onclick="chessVideoAction(''''DIALOG'''')"><span class="t-Button-label">Create video</span><span class="t-Icon fa fa-plus" aria-hidden="true"></span></button></div></div>'';',
+'  return l_html || ''</ul><div style="display:flex;justify-content:flex-end"><button type="button" class="t-Button t-Button--icon t-Button--iconRight" style="display:flex;align-items:center;justify-content:center;gap:.5rem;width:10rem;box-sizing:border-box;flex-shrink:0" onclick="chessVideoAction(''''DIALOG'''')"><span class="t-Button-label">Create video</span><span class="t-Icon fa fa-plus" aria-hidden="true"></span></button></div></div>'';',
 'end;'))
 ,p_plug_source_type=>'NATIVE_DYNAMIC_CONTENT'
 ,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('expand_shortcuts','N','output_as','HTML','show_line_breaks','Y')).to_clob
@@ -3750,6 +3805,7 @@ wwv_flow_imp_page.create_page_process(
 '  if apex_application.g_x01 = ''DIALOG'' then',
 '    l_url := apex_page.get_url(p_page=>41,p_clear_cache=>''41'',p_items=>''P41_VIDEO_ID,P41_ORIGIN_TYPE,P41_ORIGIN_ID,P41_ORIGIN_EXPECTED,P41_ORIGIN_TOKEN'',p_values=>apex_application.g_x02||'',OPENING,''||:P11_OPENING_ID||'',''||to_number(apex_application.g_x04)||'',''||apex_application.g_x05,p_plain_url=>true);',
 '  elsif apex_application.g_x01 in (''LINK'',''UNLINK'') then',
+'    if apex_application.g_x02 is null or apex_application.g_x03 is null or length(apex_application.g_x02)>20 or length(apex_application.g_x03)>20 or not regexp_like(apex_application.g_x03,''^[1-9][0-9]*$'') then raise_application_error(-20014,''Choose a valid video and version.''); end if;',
 '    orac_chess.chess_admin_api.set_subject_video_link(''OPENING'',:P11_OPENING_ID,to_number(apex_application.g_x04),to_number(apex_application.g_x02),to_number(apex_application.g_x03),apex_application.g_x01=''LINK'',l_subject_version,l_video_version);',
 '  else raise_application_error(-20014,''Invalid video action.''); end if;',
 '  apex_json.open_object;',
@@ -3808,6 +3864,8 @@ wwv_flow_imp_page.create_page_plug(
 ,p_include_in_reg_disp_sel_yn=>'Y'
 ,p_plug_template=>4072358936313175081
 ,p_plug_display_sequence=>30
+,p_plug_display_condition_type=>'ITEM_IS_NOT_NULL'
+,p_plug_display_when_condition=>'P11_OPENING_ID'
 ,p_query_type=>'SQL'
 ,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
 'select v.variation_id,v.name,v.line_kind,p.name parent_name,v.branch_ply',
@@ -3827,6 +3885,28 @@ wwv_flow_imp_page.create_worksheet(
 ,p_show_detail_link=>'N'
 ,p_owner=>'ORAC_ADMIN'
 ,p_internal_uid=>98900000000001102
+);
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(98900000000001120)
+,p_button_sequence=>10
+,p_button_plug_id=>wwv_flow_imp.id(98900000000001101)
+,p_button_name=>'CREATE_VARIATION_20'
+,p_button_action=>'REDIRECT_PAGE'
+,p_button_template_id=>4072362960822175091
+,p_button_image_alt=>'Create variation'
+,p_button_position=>'RIGHT_OF_IR_SEARCH_BAR'
+,p_button_redirect_url=>'f?p=&APP_ID.:31:&APP_SESSION.::&DEBUG.:31:P31_SUBJECT_TYPE,P31_OPENING_ID,P31_LINE_KIND:OPENING,&P11_OPENING_ID.,MAIN'
+);
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(98900000000001121)
+,p_button_sequence=>10
+,p_button_plug_id=>wwv_flow_imp.id(98900000000001101)
+,p_button_name=>'CREATE_VARIATION_21'
+,p_button_action=>'REDIRECT_PAGE'
+,p_button_template_id=>4072362960822175091
+,p_button_image_alt=>'Create variation'
+,p_button_position=>'CHANGE'
+,p_button_redirect_url=>'f?p=&APP_ID.:31:&APP_SESSION.::&DEBUG.:31:P31_SUBJECT_TYPE,P31_OPENING_ID,P31_LINE_KIND:OPENING,&P11_OPENING_ID.,MAIN'
 );
 wwv_flow_imp_page.create_worksheet_column(
  p_id=>wwv_flow_imp.id(98900000000001103)
@@ -3895,7 +3975,7 @@ wwv_flow_imp_page.create_page_plug(
 ,p_plug_name=>'PGN Viewer'
 ,p_region_name=>'pgn_viewer'
 ,p_plug_template=>4072358936313175081
-,p_plug_display_sequence=>10
+,p_plug_display_sequence=>20
 ,p_include_in_reg_disp_sel_yn=>'Y'
 ,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
 '<link rel="stylesheet" href="#APP_FILES#pgn/3248147ba8175f41/browser/viewer.css">',
@@ -3970,6 +4050,100 @@ wwv_flow_imp_page.create_page_process(
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 );
 -- END GENERATED PGN PAGE_11
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(99710000000011011)
+,p_name=>'P11_UNLINK_ALIAS_NAME'
+,p_item_sequence=>99
+,p_item_plug_id=>wwv_flow_imp.id(27430604072874929)
+,p_display_as=>'NATIVE_HIDDEN'
+,p_protection_level=>'N'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('value_protected','N')).to_clob
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(99710000000011041)
+,p_name=>'P11_UNLINK_GAMBIT_ID'
+,p_item_sequence=>99
+,p_item_plug_id=>wwv_flow_imp.id(27430604072874947)
+,p_display_as=>'NATIVE_HIDDEN'
+,p_protection_level=>'N'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('value_protected','N')).to_clob
+);
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(99710000000011990)
+,p_plug_name=>'Save first'
+,p_plug_template=>4072358936313175081
+,p_plug_display_sequence=>90
+,p_plug_source=>'<p role="status">Save this opening before adding relationships or variations.</p>'
+,p_plug_source_type=>'NATIVE_STATIC'
+,p_plug_display_condition_type=>'ITEM_IS_NULL'
+,p_plug_display_when_condition=>'P11_OPENING_ID'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('expand_shortcuts','N','output_as','HTML','show_line_breaks','N')).to_clob
+);
+wwv_flow_imp_page.create_page_validation(
+ p_id=>wwv_flow_imp.id(99730000000001100)
+,p_validation_name=>'Required name'
+,p_validation_sequence=>10
+,p_validation=>'P11_NAME'
+,p_validation_type=>'ITEM_NOT_NULL'
+,p_error_message=>'Enter name.'
+,p_validation_condition=>'SAVE'
+,p_validation_condition_type=>'REQUEST_EQUALS_CONDITION'
+,p_associated_item=>wwv_flow_imp.id(27430604072874918)
+,p_error_display_location=>'INLINE_WITH_FIELD_AND_NOTIFICATION'
+);
+wwv_flow_imp_page.create_page_validation(
+ p_id=>wwv_flow_imp.id(99730000000001101)
+,p_validation_name=>'Required opening_type'
+,p_validation_sequence=>11
+,p_validation=>'P11_OPENING_TYPE'
+,p_validation_type=>'ITEM_NOT_NULL'
+,p_error_message=>'Enter opening type.'
+,p_validation_condition=>'SAVE'
+,p_validation_condition_type=>'REQUEST_EQUALS_CONDITION'
+,p_associated_item=>wwv_flow_imp.id(27430604072874919)
+,p_error_display_location=>'INLINE_WITH_FIELD_AND_NOTIFICATION'
+);
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(99740000000001100)
+,p_plug_name=>'Link video'
+,p_plug_template=>4072358936313175081
+,p_plug_display_sequence=>90
+,p_plug_source=>''
+,p_plug_source_type=>'NATIVE_STATIC'
+,p_parent_plug_id=>wwv_flow_imp.id(99500000000001100)
+,p_plug_header=>'<details class="chess-link-picker"><summary class="t-Button t-Button--icon t-Button--iconRight" style="display:flex;align-items:center;justify-content:center;gap:.5rem;width:10rem;max-width:100%;box-sizing:border-box;margin-left:auto"><span class="t-Button-label">Link video</span> <span class="t-Icon fa fa-link" aria-hidden="true"></span></summary>'
+,p_plug_footer=>'</details>'
+,p_plug_display_condition_type=>'ITEM_IS_NOT_NULL'
+,p_plug_display_when_condition=>'P11_OPENING_ID'
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(99740000000001101)
+,p_name=>'P11_LINK_VIDEO'
+,p_item_sequence=>10
+,p_item_plug_id=>wwv_flow_imp.id(99740000000001100)
+,p_prompt=>'Video'
+,p_display_as=>'NATIVE_POPUP_LOV'
+,p_lov=>'select v.title || '' - '' || v.creator || '' - '' || v.platform d, to_char(v.video_id) || '':'' || to_char(v.row_version) r from orac_chess.chess_video_v v where not exists (select 1 from orac_chess.chess_video_opening_v m where m.video_id=v.video_id and m.opening_id=:P11_OPENING_ID) order by v.title'
+,p_ajax_items_to_submit=>'P11_OPENING_ID'
+,p_lov_display_null=>'YES'
+,p_lov_null_text=>'- Choose video -'
+,p_lov_display_extra=>'NO'
+,p_field_template=>1609121967514267634
+,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('case_sensitive','N','case_sensitive','N','display_as','POPUP','match_type','CONTAINS','initial_fetch','FIRST_ROWSET','manual_entry','N','match_type','CONTAINS','min_chars','0')).to_clob
+);
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(99740000000001102)
+,p_button_sequence=>20
+,p_button_plug_id=>wwv_flow_imp.id(99740000000001100)
+,p_button_name=>'CONFIRM_LINK_VIDEO'
+,p_button_action=>'REDIRECT_URL'
+,p_button_redirect_url=>'javascript:var choice=apex.item(''P11_LINK_VIDEO'').getValue(); if (!/^[1-9][0-9]*:[1-9][0-9]*$/.test(choice)) {apex.message.alert(''Choose a video to link.'');} else {var parts=choice.split('':'');chessVideoAction(''LINK'',parts[0],parts[1]);}'
+,p_button_template_id=>4072362960822175091
+,p_button_image_alt=>'Link'
+,p_button_position=>'CHANGE'
+,p_button_execute_validations=>'N'
+);
 end;
 /
 prompt --application/pages/page_00020
@@ -4102,6 +4276,7 @@ wwv_flow_imp_page.create_page(
 '  function apply(data) {',
 '    if (String(data.subjectId) === String(apex.item("P21_GAMBIT_ID").getValue()) && String(data.expected) === String(apex.item("P21_ROW_VERSION").getValue()) && data.token === window.chessVideoToken) {',
 '      if (data.version) { apex.item("P21_ROW_VERSION").setValue(data.version); }',
+'      apex.item("P21_LINK_VIDEO").setValue("");',
 '      apex.region("related_videos").refresh();',
 '    }',
 '  }',
@@ -4132,6 +4307,7 @@ wwv_flow_imp_page.create_page(
 '.chess-eco-list { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .5rem; }',
 '.chess-eco-list > details { flex: 0 1 auto; min-width: 0; max-width: 100%; }',
 '.chess-eco-list > details[open] { flex-basis: 100%; }',
+'.t-Region-body:has(> details.chess-link-picker:not([open])) ~ .t-Region-buttons--bottom { display:none; }',
 '.chess-eco-description { white-space: pre-wrap; overflow-wrap: anywhere; }'))
 -- END GENERATED ECO CSS_21
  || chr(10) || '#chess-maintenance-actions { position:fixed; bottom:0; left:0; right:0; z-index:600; margin:0; padding-bottom:env(safe-area-inset-bottom); box-shadow:0 -2px 8px rgba(0,0,0,.12); } .t-Body-contentInner { padding-bottom:7rem; }'
@@ -4212,7 +4388,7 @@ wwv_flow_imp_page.create_page_plug(
 ,p_include_in_reg_disp_sel_yn=>'Y'
 ,p_region_template_options=>'#DEFAULT#'
 ,p_plug_template=>4072358936313175081
-,p_plug_display_sequence=>20
+,p_plug_display_sequence=>8
 ,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
   'expand_shortcuts', 'N',
   'output_as', 'TEXT',
@@ -4225,8 +4401,10 @@ wwv_flow_imp_page.create_page_plug(
 ,p_plug_template=>4072358936313175081
 ,p_plug_display_sequence=>50
 ,p_query_type=>'SQL'
-,p_plug_source=>'select o.opening_id,o.name from orac_chess.chess_opening_v o join orac_chess.chess_opening_gambit_v g on g.opening_id=o.opening_id where g.gambit_id=:P21_GAMBIT_ID'
+,p_plug_source=>'select o.opening_id unlink_target,o.opening_id,o.name from orac_chess.chess_opening_v o join orac_chess.chess_opening_gambit_v g on g.opening_id=o.opening_id where g.gambit_id=:P21_GAMBIT_ID'
 ,p_plug_source_type=>'NATIVE_IR'
+,p_plug_display_condition_type=>'ITEM_IS_NOT_NULL'
+,p_plug_display_when_condition=>'P21_GAMBIT_ID'
 );
 wwv_flow_imp_page.create_worksheet(
  p_id=>wwv_flow_imp.id(33072953942681200)
@@ -4262,6 +4440,17 @@ wwv_flow_imp_page.create_worksheet_column(
 ,p_column_type=>'STRING'
 ,p_use_as_row_header=>'N'
 );
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(99710000000021012)
+,p_db_column_name=>'UNLINK_TARGET'
+,p_display_order=>99
+,p_column_identifier=>'Z'
+,p_column_label=>'Unlink'
+,p_column_type=>'STRING'
+,p_column_link=>'javascript:apex.submit({request:''UNLINK_OPENING'',set:{P21_UNLINK_OPENING_ID:''#UNLINK_TARGET!JS#''},validate:false});'
+,p_column_linktext=>'Unlink'
+,p_use_as_row_header=>'N'
+);
 wwv_flow_imp_page.create_worksheet_rpt(
  p_id=>wwv_flow_imp.id(33072953942681203)
 ,p_application_user=>'APXWS_DEFAULT'
@@ -4269,28 +4458,31 @@ wwv_flow_imp_page.create_worksheet_rpt(
 ,p_report_alias=>'50000000888100025'
 ,p_status=>'PUBLIC'
 ,p_is_default=>'Y'
-,p_report_columns=>'OPENING_ID:NAME'
+,p_report_columns=>'OPENING_ID:NAME:UNLINK_TARGET'
+);
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(99710000000021010)
+,p_plug_name=>'Link opening'
+,p_plug_template=>4072358936313175081
+,p_plug_display_sequence=>90
+,p_plug_source=>''
+,p_plug_source_type=>'NATIVE_STATIC'
+,p_parent_plug_id=>wwv_flow_imp.id(33072953942681199)
+,p_plug_header=>'<details class="chess-link-picker"><summary class="t-Button t-Button--icon t-Button--iconRight">Link <span class="t-Icon fa fa-link" aria-hidden="true"></span></summary>'
+,p_plug_footer=>'</details>'
 );
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(33072953942681205)
 ,p_button_sequence=>2
-,p_button_plug_id=>wwv_flow_imp.id(33072953942681199)
+,p_button_plug_id=>wwv_flow_imp.id(99710000000021010)
 ,p_button_name=>'LINK_OPENING'
 ,p_button_action=>'SUBMIT'
 ,p_button_template_id=>4072362960822175091
 ,p_button_image_alt=>'Link opening'
 ,p_button_position=>'CHANGE'
+,p_button_execute_validations=>'N'
 );
-wwv_flow_imp_page.create_page_button(
- p_id=>wwv_flow_imp.id(33072953942681206)
-,p_button_sequence=>3
-,p_button_plug_id=>wwv_flow_imp.id(33072953942681199)
-,p_button_name=>'UNLINK_OPENING'
-,p_button_action=>'SUBMIT'
-,p_button_template_id=>4072362960822175091
-,p_button_image_alt=>'Unlink opening'
-,p_button_position=>'CHANGE'
-);
+
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(27430604072874968)
 ,p_button_sequence=>10
@@ -4313,6 +4505,10 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_image_alt=>'Delete'
 ,p_button_position=>'DELETE'
 ,p_confirm_message=>'Delete this record? Referenced records cannot be deleted.'
+,p_button_condition=>'P21_GAMBIT_ID'
+,p_button_condition_type=>'ITEM_IS_NOT_NULL'
+,p_button_execute_validations=>'N'
+,p_confirm_style=>'danger'
 );
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(27430604072874970)
@@ -4408,14 +4604,15 @@ wwv_flow_imp_page.create_page_item(
  p_id=>wwv_flow_imp.id(33072953942681204)
 ,p_name=>'P21_LINK_OPENING_ID'
 ,p_item_sequence=>1
-,p_item_plug_id=>wwv_flow_imp.id(33072953942681199)
+,p_item_plug_id=>wwv_flow_imp.id(99710000000021010)
 ,p_prompt=>'Opening'
-,p_display_as=>'NATIVE_SELECT_LIST'
-,p_lov=>'select name d,opening_id r from orac_chess.chess_opening_v order by name'
+,p_display_as=>'NATIVE_POPUP_LOV'
+,p_lov=>'select name d,opening_id r from orac_chess.chess_opening_v where opening_id not in (select o.opening_id from orac_chess.chess_opening_v o join orac_chess.chess_opening_gambit_v g on g.opening_id=o.opening_id where g.gambit_id=:P21_GAMBIT_ID) order by name'
 ,p_lov_display_null=>'YES'
 ,p_lov_null_text=>'- Choose -'
 ,p_field_template=>1609121967514267634
 ,p_lov_display_extra=>'NO'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('case_sensitive','N','display_as','POPUP','match_type','CONTAINS','initial_fetch','FIRST_ROWSET','manual_entry','N','min_chars','0')).to_clob
 );
 wwv_flow_imp_page.create_page_item(
  p_id=>wwv_flow_imp.id(99300000000002104)
@@ -4682,7 +4879,7 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'SAVE'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_when_type=>'REQUEST_EQUALS_CONDITION'
 ,p_internal_uid=>50000000000100068
 );
 wwv_flow_imp_page.create_page_process(
@@ -4695,7 +4892,7 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'DELETE'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_when_type=>'REQUEST_EQUALS_CONDITION'
 ,p_internal_uid=>50000000000100069
 );
 wwv_flow_imp_page.create_page_process(
@@ -4704,11 +4901,11 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
 ,p_process_name=>'Link opening'
-,p_process_sql_clob=>'declare l_version number; begin orac_chess.chess_admin_api.link_gambit_opening(:P21_GAMBIT_ID,:P21_LINK_OPENING_ID,:P21_ROW_VERSION,true,l_version); :P21_ROW_VERSION:=l_version; end;'
+,p_process_sql_clob=>'declare l_version number; begin if :P21_GAMBIT_ID is null then raise_application_error(-20014,''Save this gambit before changing links.''); end if; if :P21_LINK_OPENING_ID is null then raise_application_error(-20014,''Choose a record to link.''); end if;  orac_chess.chess_admin_api.link_gambit_opening(:P21_GAMBIT_ID,:P21_LINK_OPENING_ID,:P21_ROW_VERSION,true,l_version); :P21_ROW_VERSION:=l_version; end;'
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'LINK_OPENING'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_when_type=>'REQUEST_EQUALS_CONDITION'
 ,p_internal_uid=>50000000888100029
 );
 wwv_flow_imp_page.create_page_process(
@@ -4717,11 +4914,11 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
 ,p_process_name=>'Unlink opening'
-,p_process_sql_clob=>'declare l_version number; begin orac_chess.chess_admin_api.link_gambit_opening(:P21_GAMBIT_ID,:P21_LINK_OPENING_ID,:P21_ROW_VERSION,false,l_version); :P21_ROW_VERSION:=l_version; end;'
+,p_process_sql_clob=>'declare l_version number; begin if :P21_GAMBIT_ID is null then raise_application_error(-20014,''Save this gambit before changing links.''); end if; if :P21_UNLINK_OPENING_ID is null then raise_application_error(-20014,''Choose a record to unlink.''); end if;  orac_chess.chess_admin_api.link_gambit_opening(:P21_GAMBIT_ID,:P21_UNLINK_OPENING_ID,:P21_ROW_VERSION,false,l_version); :P21_ROW_VERSION:=l_version; end;'
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'UNLINK_OPENING'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_when_type=>'REQUEST_EQUALS_CONDITION'
 ,p_internal_uid=>50000000888100030
 );
 wwv_flow_imp_page.create_page_process(
@@ -4766,11 +4963,7 @@ wwv_flow_imp_page.create_page_plug(
 '    if regexp_like(r.video_url,''^https?://'',''i'') then l_html := l_html || '' <a target="_blank" rel="noopener noreferrer" href="'' || apex_escape.html_attribute(r.video_url) || ''">Watch</a>''; end if;',
 '    l_html := l_html || '' <button type="button" class="t-Button t-Button--small t-Button--noLabel t-Button--icon" aria-label="Edit video" title="Edit video" onclick="chessVideoAction(''''DIALOG'''','' || r.video_id || '')"><span class="t-Icon fa fa-pencil" aria-hidden="true"></span></button> <button type="button" class="t-Button t-Button--small t-Button--noLabel t-Button--icon" aria-label="Unlink video" title="Unlink video" onclick="chessVideoAction(''''UNLINK'''','' || r.video_id || '','' || r.row_version || '')"><span class="t-Icon fa fa-unlink" aria-hidden="true"></span></button></span><strong>'' || apex_escape.html(r.title) || ''</strong> - '' || apex_escape.html(r.creator) || '' '' || apex_escape.html(l_duration) || ''</li>'';',
 '  end loop;',
-'  l_html := l_html || ''</ul><div style="display:flex;align-items:flex-start;gap:.5rem;margin-top:.75rem"><details style="flex:1;min-width:0"><summary class="t-Button t-Button--icon t-Button--iconRight" style="display:flex;align-items:center;justify-content:center;gap:.5rem;width:10rem;box-sizing:border-box;margin-left:auto"><span class="t-Button-label">Link video</span><span class="t-Icon fa fa-link" aria-hidden="true"></span></summary><label for="video_search">Search videos</label><input id="video_search" type="search" oninput="apex.region(''''related_videos'''').element.find(''''.chess-video-choice'''').each(function(){this.hidden=!this.textContent.toLowerCase().includes(document.getElementById(''''video_search'''').value.toLowerCase());})"><ul>'';',
-'  for r in (select v.video_id,v.title,v.creator,v.platform,v.row_version from orac_chess.chess_video_v v where not exists (select 1 from orac_chess.chess_video_gambit_v m where m.video_id=v.video_id and m.gambit_id=:P21_GAMBIT_ID) order by v.title) loop',
-'    l_html := l_html || ''<li class="chess-video-choice">'' || apex_escape.html(r.title) || '' - '' || apex_escape.html(r.creator) || '' - '' || apex_escape.html(r.platform) || '' <button type="button" class="t-Button t-Button--small" onclick="chessVideoAction(''''LINK'''','' || r.video_id || '','' || r.row_version || '')">Link</button></li>'';',
-'  end loop;',
-'  return l_html || ''</ul></details><button type="button" class="t-Button t-Button--icon t-Button--iconRight" style="display:flex;align-items:center;justify-content:center;gap:.5rem;width:10rem;box-sizing:border-box;flex-shrink:0" onclick="chessVideoAction(''''DIALOG'''')"><span class="t-Button-label">Create video</span><span class="t-Icon fa fa-plus" aria-hidden="true"></span></button></div></div>'';',
+'  return l_html || ''</ul><div style="display:flex;justify-content:flex-end"><button type="button" class="t-Button t-Button--icon t-Button--iconRight" style="display:flex;align-items:center;justify-content:center;gap:.5rem;width:10rem;box-sizing:border-box;flex-shrink:0" onclick="chessVideoAction(''''DIALOG'''')"><span class="t-Button-label">Create video</span><span class="t-Icon fa fa-plus" aria-hidden="true"></span></button></div></div>'';',
 'end;'))
 ,p_plug_source_type=>'NATIVE_DYNAMIC_CONTENT'
 ,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('expand_shortcuts','N','output_as','HTML','show_line_breaks','Y')).to_clob
@@ -4794,6 +4987,7 @@ wwv_flow_imp_page.create_page_process(
 '  if apex_application.g_x01 = ''DIALOG'' then',
 '    l_url := apex_page.get_url(p_page=>41,p_clear_cache=>''41'',p_items=>''P41_VIDEO_ID,P41_ORIGIN_TYPE,P41_ORIGIN_ID,P41_ORIGIN_EXPECTED,P41_ORIGIN_TOKEN'',p_values=>apex_application.g_x02||'',GAMBIT,''||:P21_GAMBIT_ID||'',''||to_number(apex_application.g_x04)||'',''||apex_application.g_x05,p_plain_url=>true);',
 '  elsif apex_application.g_x01 in (''LINK'',''UNLINK'') then',
+'    if apex_application.g_x02 is null or apex_application.g_x03 is null or length(apex_application.g_x02)>20 or length(apex_application.g_x03)>20 or not regexp_like(apex_application.g_x03,''^[1-9][0-9]*$'') then raise_application_error(-20014,''Choose a valid video and version.''); end if;',
 '    orac_chess.chess_admin_api.set_subject_video_link(''GAMBIT'',:P21_GAMBIT_ID,to_number(apex_application.g_x04),to_number(apex_application.g_x02),to_number(apex_application.g_x03),apex_application.g_x01=''LINK'',l_subject_version,l_video_version);',
 '  else raise_application_error(-20014,''Invalid video action.''); end if;',
 '  apex_json.open_object;',
@@ -4852,6 +5046,8 @@ wwv_flow_imp_page.create_page_plug(
 ,p_include_in_reg_disp_sel_yn=>'Y'
 ,p_plug_template=>4072358936313175081
 ,p_plug_display_sequence=>30
+,p_plug_display_condition_type=>'ITEM_IS_NOT_NULL'
+,p_plug_display_when_condition=>'P21_GAMBIT_ID'
 ,p_query_type=>'SQL'
 ,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
 'select v.variation_id,v.name,v.line_kind,p.name parent_name,v.branch_ply',
@@ -4872,6 +5068,28 @@ wwv_flow_imp_page.create_worksheet(
 ,p_owner=>'ORAC_ADMIN'
 ,p_internal_uid=>98900000000002102
 );
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(98900000000002120)
+,p_button_sequence=>10
+,p_button_plug_id=>wwv_flow_imp.id(98900000000002101)
+,p_button_name=>'CREATE_VARIATION_20'
+,p_button_action=>'REDIRECT_PAGE'
+,p_button_template_id=>4072362960822175091
+,p_button_image_alt=>'Create variation'
+,p_button_position=>'RIGHT_OF_IR_SEARCH_BAR'
+,p_button_redirect_url=>'f?p=&APP_ID.:31:&APP_SESSION.::&DEBUG.:31:P31_SUBJECT_TYPE,P31_GAMBIT_ID,P31_LINE_KIND:GAMBIT,&P21_GAMBIT_ID.,MAIN'
+);
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(98900000000002121)
+,p_button_sequence=>10
+,p_button_plug_id=>wwv_flow_imp.id(98900000000002101)
+,p_button_name=>'CREATE_VARIATION_21'
+,p_button_action=>'REDIRECT_PAGE'
+,p_button_template_id=>4072362960822175091
+,p_button_image_alt=>'Create variation'
+,p_button_position=>'CHANGE'
+,p_button_redirect_url=>'f?p=&APP_ID.:31:&APP_SESSION.::&DEBUG.:31:P31_SUBJECT_TYPE,P31_GAMBIT_ID,P31_LINE_KIND:GAMBIT,&P21_GAMBIT_ID.,MAIN'
+);
 wwv_flow_imp_page.create_worksheet_column(
  p_id=>wwv_flow_imp.id(98900000000002103)
 ,p_db_column_name=>'VARIATION_ID'
@@ -4890,6 +5108,8 @@ wwv_flow_imp_page.create_worksheet_column(
 ,p_column_label=>'Name'
 ,p_column_type=>'STRING'
 ,p_display_text_as=>'ESCAPE_SC'
+,p_column_link=>'f?p=&APP_ID.:31:&APP_SESSION.::&DEBUG.:RP:P31_VARIATION_ID:#VARIATION_ID#'
+,p_column_linktext=>'#NAME#'
 ,p_use_as_row_header=>'N'
 );
 wwv_flow_imp_page.create_worksheet_column(
@@ -4947,7 +5167,7 @@ wwv_flow_imp_page.create_page_plug(
 ,p_plug_name=>'PGN Viewer'
 ,p_region_name=>'pgn_viewer'
 ,p_plug_template=>4072358936313175081
-,p_plug_display_sequence=>10
+,p_plug_display_sequence=>20
 ,p_include_in_reg_disp_sel_yn=>'Y'
 ,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
 '<link rel="stylesheet" href="#APP_FILES#pgn/3248147ba8175f41/browser/viewer.css">',
@@ -5022,6 +5242,79 @@ wwv_flow_imp_page.create_page_process(
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 );
 -- END GENERATED PGN PAGE_21
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(99710000000021011)
+,p_name=>'P21_UNLINK_OPENING_ID'
+,p_item_sequence=>99
+,p_item_plug_id=>wwv_flow_imp.id(33072953942681199)
+,p_display_as=>'NATIVE_HIDDEN'
+,p_protection_level=>'N'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('value_protected','N')).to_clob
+);
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(99710000000021990)
+,p_plug_name=>'Save first'
+,p_plug_template=>4072358936313175081
+,p_plug_display_sequence=>90
+,p_plug_source=>'<p role="status">Save this gambit before adding relationships or variations.</p>'
+,p_plug_source_type=>'NATIVE_STATIC'
+,p_plug_display_condition_type=>'ITEM_IS_NULL'
+,p_plug_display_when_condition=>'P21_GAMBIT_ID'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('expand_shortcuts','N','output_as','HTML','show_line_breaks','N')).to_clob
+);
+wwv_flow_imp_page.create_page_validation(
+ p_id=>wwv_flow_imp.id(99730000000002100)
+,p_validation_name=>'Required name'
+,p_validation_sequence=>10
+,p_validation=>'P21_NAME'
+,p_validation_type=>'ITEM_NOT_NULL'
+,p_error_message=>'Enter name.'
+,p_validation_condition=>'SAVE'
+,p_validation_condition_type=>'REQUEST_EQUALS_CONDITION'
+,p_associated_item=>wwv_flow_imp.id(27430604072874966)
+,p_error_display_location=>'INLINE_WITH_FIELD_AND_NOTIFICATION'
+);
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(99740000000002100)
+,p_plug_name=>'Link video'
+,p_plug_template=>4072358936313175081
+,p_plug_display_sequence=>90
+,p_plug_source=>''
+,p_plug_source_type=>'NATIVE_STATIC'
+,p_parent_plug_id=>wwv_flow_imp.id(99500000000002100)
+,p_plug_header=>'<details class="chess-link-picker"><summary class="t-Button t-Button--icon t-Button--iconRight" style="display:flex;align-items:center;justify-content:center;gap:.5rem;width:10rem;max-width:100%;box-sizing:border-box;margin-left:auto"><span class="t-Button-label">Link video</span> <span class="t-Icon fa fa-link" aria-hidden="true"></span></summary>'
+,p_plug_footer=>'</details>'
+,p_plug_display_condition_type=>'ITEM_IS_NOT_NULL'
+,p_plug_display_when_condition=>'P21_GAMBIT_ID'
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(99740000000002101)
+,p_name=>'P21_LINK_VIDEO'
+,p_item_sequence=>10
+,p_item_plug_id=>wwv_flow_imp.id(99740000000002100)
+,p_prompt=>'Video'
+,p_display_as=>'NATIVE_POPUP_LOV'
+,p_lov=>'select v.title || '' - '' || v.creator || '' - '' || v.platform d, to_char(v.video_id) || '':'' || to_char(v.row_version) r from orac_chess.chess_video_v v where not exists (select 1 from orac_chess.chess_video_gambit_v m where m.video_id=v.video_id and m.gambit_id=:P21_GAMBIT_ID) order by v.title'
+,p_ajax_items_to_submit=>'P21_GAMBIT_ID'
+,p_lov_display_null=>'YES'
+,p_lov_null_text=>'- Choose video -'
+,p_lov_display_extra=>'NO'
+,p_field_template=>1609121967514267634
+,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('case_sensitive','N','case_sensitive','N','display_as','POPUP','match_type','CONTAINS','initial_fetch','FIRST_ROWSET','manual_entry','N','match_type','CONTAINS','min_chars','0')).to_clob
+);
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(99740000000002102)
+,p_button_sequence=>20
+,p_button_plug_id=>wwv_flow_imp.id(99740000000002100)
+,p_button_name=>'CONFIRM_LINK_VIDEO'
+,p_button_action=>'REDIRECT_URL'
+,p_button_redirect_url=>'javascript:var choice=apex.item(''P21_LINK_VIDEO'').getValue(); if (!/^[1-9][0-9]*:[1-9][0-9]*$/.test(choice)) {apex.message.alert(''Choose a video to link.'');} else {var parts=choice.split('':'');chessVideoAction(''LINK'',parts[0],parts[1]);}'
+,p_button_template_id=>4072362960822175091
+,p_button_image_alt=>'Link'
+,p_button_position=>'CHANGE'
+,p_button_execute_validations=>'N'
+);
 end;
 /
 prompt --application/pages/page_00022
@@ -5439,6 +5732,7 @@ wwv_flow_imp_page.create_page(
 '.chess-eco-list { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .5rem; }',
 '.chess-eco-list > details { flex: 0 1 auto; min-width: 0; max-width: 100%; }',
 '.chess-eco-list > details[open] { flex-basis: 100%; }',
+'.t-Region-body:has(> details.chess-link-picker:not([open])) ~ .t-Region-buttons--bottom { display:none; }',
 '.chess-eco-description { white-space: pre-wrap; overflow-wrap: anywhere; }'))
 -- END GENERATED ECO CSS_31
 );
@@ -6029,7 +6323,7 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'SAVE'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_when_type=>'REQUEST_EQUALS_CONDITION'
 ,p_internal_uid=>50000000000100100
 );
 wwv_flow_imp_page.create_page_process(
@@ -6042,7 +6336,7 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'DELETE'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_when_type=>'REQUEST_EQUALS_CONDITION'
 ,p_internal_uid=>50000000000100101
 );
 wwv_flow_imp_page.create_page_process(
@@ -6095,7 +6389,7 @@ wwv_flow_imp_page.create_page_plug(
 ,p_plug_name=>'PGN Viewer'
 ,p_region_name=>'pgn_viewer'
 ,p_plug_template=>4072358936313175081
-,p_plug_display_sequence=>9
+,p_plug_display_sequence=>12
 ,p_include_in_reg_disp_sel_yn=>'Y'
 ,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
 '<link rel="stylesheet" href="#APP_FILES#pgn/3248147ba8175f41/browser/viewer.css">',
@@ -6170,6 +6464,53 @@ wwv_flow_imp_page.create_page_process(
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 );
 -- END GENERATED PGN PAGE_31
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(99710000000031990)
+,p_plug_name=>'Save first'
+,p_plug_template=>4072358936313175081
+,p_plug_display_sequence=>90
+,p_plug_source=>'<p role="status">Save this variation before adding relationships or variations.</p>'
+,p_plug_source_type=>'NATIVE_STATIC'
+,p_plug_display_condition_type=>'ITEM_IS_NULL'
+,p_plug_display_when_condition=>'P31_VARIATION_ID'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('expand_shortcuts','N','output_as','HTML','show_line_breaks','N')).to_clob
+);
+wwv_flow_imp_page.create_page_validation(
+ p_id=>wwv_flow_imp.id(99730000000003100)
+,p_validation_name=>'Required name'
+,p_validation_sequence=>10
+,p_validation=>'P31_NAME'
+,p_validation_type=>'ITEM_NOT_NULL'
+,p_error_message=>'Enter name.'
+,p_validation_condition=>'SAVE'
+,p_validation_condition_type=>'REQUEST_EQUALS_CONDITION'
+,p_associated_item=>wwv_flow_imp.id(27430604072874995)
+,p_error_display_location=>'INLINE_WITH_FIELD_AND_NOTIFICATION'
+);
+wwv_flow_imp_page.create_page_validation(
+ p_id=>wwv_flow_imp.id(99730000000003101)
+,p_validation_name=>'Required line_kind'
+,p_validation_sequence=>11
+,p_validation=>'P31_LINE_KIND'
+,p_validation_type=>'ITEM_NOT_NULL'
+,p_error_message=>'Enter line kind.'
+,p_validation_condition=>'SAVE'
+,p_validation_condition_type=>'REQUEST_EQUALS_CONDITION'
+,p_associated_item=>wwv_flow_imp.id(27430604072874996)
+,p_error_display_location=>'INLINE_WITH_FIELD_AND_NOTIFICATION'
+);
+wwv_flow_imp_page.create_page_validation(
+ p_id=>wwv_flow_imp.id(99730000000003102)
+,p_validation_name=>'Required pgn'
+,p_validation_sequence=>12
+,p_validation=>'P31_PGN'
+,p_validation_type=>'ITEM_NOT_NULL'
+,p_error_message=>'Enter pgn.'
+,p_validation_condition=>'SAVE'
+,p_validation_condition_type=>'REQUEST_EQUALS_CONDITION'
+,p_associated_item=>wwv_flow_imp.id(27430604072874997)
+,p_error_display_location=>'INLINE_WITH_FIELD_AND_NOTIFICATION'
+);
 end;
 /
 prompt --application/pages/page_00040
@@ -6372,6 +6713,109 @@ begin
 wwv_flow_imp_page.create_page(
  p_id=>41
 ,p_name=>'Video'
+,p_javascript_code_onload=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'// Author: Clive Bostock',
+'// Date: 20-Nov-2026',
+'// Purpose: Suggest editable YouTube details while preserving concurrent form edits.',
+'// Usage: Video page onload; URL/platform Change and Refresh from YouTube actions.',
+'(function () {',
+'    "use strict";',
+'    var fields = ["P41_TITLE", "P41_CREATOR", "P41_DURATION_SECONDS", "P41_PUBLISHED_ON"];',
+'    var revisions = {}, generation = 0, active = null, applyingMetadata = false;',
+'    var $ = apex.jQuery;',
+'    function value(name) { return String(apex.item(name).getValue() || ""); }',
+'    function identity() { return [value("P41_VIDEO_URL"), value("P41_PLATFORM"), value("P41_VIDEO_ID")].join("\n"); }',
+'    var observedIdentity = identity();',
+'    function status(message) { $("#chess-youtube-status").text(message); }',
+'    function youtube() { return value("P41_PLATFORM").toLowerCase() === "youtube"; }',
+'    function hasMissingDetails() { return fields.some(function (name) { return !value(name).trim(); }); }',
+'    function updateButton() {',
+'        var missing = hasMissingDetails(), hasUrl = !!value("P41_VIDEO_URL").trim();',
+'        $("#retrieve-youtube").toggle(youtube() && hasUrl && missing).prop("disabled", !!active);',
+'        $("#refresh-youtube").toggle(youtube() && hasUrl && !missing).prop("disabled", !!active);',
+'    }',
+'    function invalidate() {',
+'        var nextIdentity = identity();',
+'        if (nextIdentity !== observedIdentity) {',
+'            observedIdentity = nextIdentity;',
+'            generation += 1;',
+'            status("");',
+'        }',
+'        updateButton();',
+'    }',
+'    fields.forEach(function (name) {',
+'        revisions[name] = 0;',
+'        $("#" + name).on("input.chessMetadata change.chessMetadata", function () { if (!applyingMetadata) { revisions[name] += 1; } updateButton(); });',
+'    });',
+'    $("#P41_VIDEO_URL,#P41_PLATFORM,#P41_VIDEO_ID").on("input.chessMetadata change.chessMetadata", invalidate);',
+'    function request() {',
+'        if (!youtube() || !value("P41_VIDEO_URL").trim()) { return; }',
+'        invalidate();',
+'        var key = identity(), token = generation;',
+'        if (active && active.key === key && active.token === token) { return; }',
+'        var snapshot = {}, edits = {};',
+'        fields.forEach(function (name) { snapshot[name] = value(name); edits[name] = revisions[name]; });',
+'        var work = {key:key, token:token};',
+'        active = work;',
+'        status("Looking up YouTube details...");',
+'        updateButton();',
+'        var spinner = apex.util.showSpinner($("#P41_VIDEO_URL_CONTAINER"));',
+'        function current() { return token === generation && key === identity(); }',
+'        function cleanup() {',
+'            spinner.remove();',
+'            if (active === work) {',
+'                active = null;',
+'                updateButton();',
+'            }',
+'        }',
+'        try {',
+'            apex.server.process("YOUTUBE_VIDEO_METADATA", {x01:value("P41_VIDEO_URL"), x02:value("P41_PLATFORM")}, {',
+'                dataType:"json",',
+'                success:function (data) {',
+'                    if (!current()) { return; }',
+'                    if (!data || data.status !== "ok") {',
+'                        status(data && data.message || "YouTube details could not be retrieved. Keep or enter the values manually.");',
+'                        return;',
+'                    }',
+'                    var returned = [data.title, data.creator, data.duration, data.published];',
+'                    var preserved = false;',
+'                    fields.forEach(function (name, index) {',
+'                        if (revisions[name] !== edits[name] || value(name) !== snapshot[name]) { preserved = true; return; }',
+'                        if (typeof returned[index] === "string" && returned[index] !== "") {',
+'                            applyingMetadata = true;',
+'                            try { apex.item(name).setValue(returned[index], returned[index]); }',
+'                            finally { applyingMetadata = false; }',
+'                        }',
+'                    });',
+'                    updateButton();',
+'                    status(data.message + (preserved ? " Your edits made during the lookup were kept." : ""));',
+'                },',
+'                error:function () {',
+'                    if (current()) { status("YouTube details could not be retrieved. Keep or enter the values manually and try again."); }',
+'                },',
+'                complete:cleanup',
+'            });',
+'        } catch (error) {',
+'            if (current()) { status("YouTube details could not be retrieved. Keep or enter the values manually and try again."); }',
+'            cleanup();',
+'        }',
+'    }',
+'    window.chessYouTubeMetadata = function (refresh) {',
+'        if (!youtube()) { return; }',
+'        if (!refresh) {',
+'            if (!value("P41_VIDEO_ID")) { request(); }',
+'            return;',
+'        }',
+'        var key = identity(), token = generation;',
+'        apex.message.confirm("Replace Title, Creator, Duration and Published On with YouTube details? Changes made during the lookup will be kept.", function (ok) {',
+'            if (ok && key === identity() && token === generation) { request(); }',
+'        });',
+'    };',
+'    window.chessYouTubeRetrieveDetails = function () {',
+'        if (youtube() && value("P41_VIDEO_URL").trim() && hasMissingDetails()) { window.chessYouTubeMetadata(true); }',
+'    };',
+'    updateButton();',
+'}());'))
 ,p_page_mode=>'MODAL'
 ,p_dialog_chained=>'N'
 ,p_step_title=>'Video'
@@ -6381,6 +6825,7 @@ wwv_flow_imp_page.create_page(
 ,p_dialog_resizable=>'Y'
 ,p_required_role=>wwv_flow_imp.id(21969436581161538)
 ,p_protection_level=>'C'
+,p_inline_css=>'.t-Region-body:has(> details.chess-link-picker:not([open])) ~ .t-Region-buttons--bottom { display:none; }'
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(97100000000000041)
@@ -6407,6 +6852,7 @@ wwv_flow_imp_page.create_page_plug(
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(27430604072875020)
 ,p_plug_name=>'Video details'
+,p_plug_header=>'<div id="chess-youtube-status" role="status" aria-live="polite"></div>'
 ,p_include_in_reg_disp_sel_yn=>'Y'
 ,p_region_template_options=>'#DEFAULT#'
 ,p_plug_template=>4072358936313175081
@@ -6424,8 +6870,10 @@ wwv_flow_imp_page.create_page_plug(
 ,p_plug_template=>4072358936313175081
 ,p_plug_display_sequence=>51
 ,p_query_type=>'SQL'
-,p_plug_source=>'select m.opening_id, s.name from orac_chess.chess_video_opening_v m join orac_chess.chess_opening_v s on s.opening_id=m.opening_id where m.video_id=:P41_VIDEO_ID'
+,p_plug_source=>'select m.opening_id unlink_target,m.opening_id, s.name from orac_chess.chess_video_opening_v m join orac_chess.chess_opening_v s on s.opening_id=m.opening_id where m.video_id=:P41_VIDEO_ID'
 ,p_plug_source_type=>'NATIVE_IR'
+,p_plug_display_condition_type=>'ITEM_IS_NOT_NULL'
+,p_plug_display_when_condition=>'P41_VIDEO_ID'
 );
 wwv_flow_imp_page.create_worksheet(
  p_id=>wwv_flow_imp.id(27430604072875039)
@@ -6460,6 +6908,17 @@ wwv_flow_imp_page.create_worksheet_column(
 ,p_column_type=>'NUMBER'
 ,p_display_text_as=>'HIDDEN_ESCAPE_SC'
 );
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(99710000000041012)
+,p_db_column_name=>'UNLINK_TARGET'
+,p_display_order=>99
+,p_column_identifier=>'Z'
+,p_column_label=>'Unlink'
+,p_column_type=>'STRING'
+,p_column_link=>'javascript:apex.submit({request:''UNLINK_1'',set:{P41_UNLINK_OPENING_ID:''#UNLINK_TARGET!JS#''},validate:false});'
+,p_column_linktext=>'Unlink'
+,p_use_as_row_header=>'N'
+);
 wwv_flow_imp_page.create_worksheet_rpt(
  p_id=>wwv_flow_imp.id(27430604072875041)
 ,p_application_user=>'APXWS_DEFAULT'
@@ -6467,7 +6926,7 @@ wwv_flow_imp_page.create_worksheet_rpt(
 ,p_report_alias=>'50000000000100137'
 ,p_status=>'PUBLIC'
 ,p_is_default=>'Y'
-,p_report_columns=>'NAME'
+,p_report_columns=>'NAME:UNLINK_TARGET'
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(27430604072875047)
@@ -6477,8 +6936,10 @@ wwv_flow_imp_page.create_page_plug(
 ,p_plug_template=>4072358936313175081
 ,p_plug_display_sequence=>52
 ,p_query_type=>'SQL'
-,p_plug_source=>'select m.gambit_id, s.name from orac_chess.chess_video_gambit_v m join orac_chess.chess_gambit_v s on s.gambit_id=m.gambit_id where m.video_id=:P41_VIDEO_ID'
+,p_plug_source=>'select m.gambit_id unlink_target,m.gambit_id, s.name from orac_chess.chess_video_gambit_v m join orac_chess.chess_gambit_v s on s.gambit_id=m.gambit_id where m.video_id=:P41_VIDEO_ID'
 ,p_plug_source_type=>'NATIVE_IR'
+,p_plug_display_condition_type=>'ITEM_IS_NOT_NULL'
+,p_plug_display_when_condition=>'P41_VIDEO_ID'
 );
 wwv_flow_imp_page.create_worksheet(
  p_id=>wwv_flow_imp.id(27430604072875048)
@@ -6513,6 +6974,17 @@ wwv_flow_imp_page.create_worksheet_column(
 ,p_column_type=>'NUMBER'
 ,p_display_text_as=>'HIDDEN_ESCAPE_SC'
 );
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(99710000000041042)
+,p_db_column_name=>'UNLINK_TARGET'
+,p_display_order=>99
+,p_column_identifier=>'Z'
+,p_column_label=>'Unlink'
+,p_column_type=>'STRING'
+,p_column_link=>'javascript:apex.submit({request:''UNLINK_2'',set:{P41_UNLINK_GAMBIT_ID:''#UNLINK_TARGET!JS#''},validate:false});'
+,p_column_linktext=>'Unlink'
+,p_use_as_row_header=>'N'
+);
 wwv_flow_imp_page.create_worksheet_rpt(
  p_id=>wwv_flow_imp.id(27430604072875050)
 ,p_application_user=>'APXWS_DEFAULT'
@@ -6520,7 +6992,7 @@ wwv_flow_imp_page.create_worksheet_rpt(
 ,p_report_alias=>'50000000000100146'
 ,p_status=>'PUBLIC'
 ,p_is_default=>'Y'
-,p_report_columns=>'NAME'
+,p_report_columns=>'NAME:UNLINK_TARGET'
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(27430604072875056)
@@ -6530,8 +7002,10 @@ wwv_flow_imp_page.create_page_plug(
 ,p_plug_template=>4072358936313175081
 ,p_plug_display_sequence=>53
 ,p_query_type=>'SQL'
-,p_plug_source=>'select m.variation_id, s.name from orac_chess.chess_video_variation_v m join orac_chess.chess_variation_v s on s.variation_id=m.variation_id where m.video_id=:P41_VIDEO_ID'
+,p_plug_source=>'select m.variation_id unlink_target,m.variation_id, s.name from orac_chess.chess_video_variation_v m join orac_chess.chess_variation_v s on s.variation_id=m.variation_id where m.video_id=:P41_VIDEO_ID'
 ,p_plug_source_type=>'NATIVE_IR'
+,p_plug_display_condition_type=>'ITEM_IS_NOT_NULL'
+,p_plug_display_when_condition=>'P41_VIDEO_ID'
 );
 wwv_flow_imp_page.create_worksheet(
  p_id=>wwv_flow_imp.id(27430604072875057)
@@ -6566,6 +7040,17 @@ wwv_flow_imp_page.create_worksheet_column(
 ,p_column_type=>'NUMBER'
 ,p_display_text_as=>'HIDDEN_ESCAPE_SC'
 );
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(99710000000041072)
+,p_db_column_name=>'UNLINK_TARGET'
+,p_display_order=>99
+,p_column_identifier=>'Z'
+,p_column_label=>'Unlink'
+,p_column_type=>'STRING'
+,p_column_link=>'javascript:apex.submit({request:''UNLINK_3'',set:{P41_UNLINK_VARIATION_ID:''#UNLINK_TARGET!JS#''},validate:false});'
+,p_column_linktext=>'Unlink'
+,p_use_as_row_header=>'N'
+);
 wwv_flow_imp_page.create_worksheet_rpt(
  p_id=>wwv_flow_imp.id(27430604072875059)
 ,p_application_user=>'APXWS_DEFAULT'
@@ -6573,74 +7058,80 @@ wwv_flow_imp_page.create_worksheet_rpt(
 ,p_report_alias=>'50000000000100155'
 ,p_status=>'PUBLIC'
 ,p_is_default=>'Y'
-,p_report_columns=>'NAME'
+,p_report_columns=>'NAME:UNLINK_TARGET'
+);
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(99710000000041010)
+,p_plug_name=>'Link opening'
+,p_plug_template=>4072358936313175081
+,p_plug_display_sequence=>90
+,p_plug_source=>''
+,p_plug_source_type=>'NATIVE_STATIC'
+,p_parent_plug_id=>wwv_flow_imp.id(27430604072875038)
+,p_plug_header=>'<details class="chess-link-picker"><summary class="t-Button t-Button--icon t-Button--iconRight">Link <span class="t-Icon fa fa-link" aria-hidden="true"></span></summary>'
+,p_plug_footer=>'</details>'
 );
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(27430604072875043)
 ,p_button_sequence=>2
-,p_button_plug_id=>wwv_flow_imp.id(27430604072875038)
+,p_button_plug_id=>wwv_flow_imp.id(99710000000041010)
 ,p_button_name=>'LINK_1'
 ,p_button_action=>'SUBMIT'
 ,p_button_template_options=>'#DEFAULT#'
 ,p_button_template_id=>4072362960822175091
 ,p_button_image_alt=>'Link'
 ,p_button_position=>'CHANGE'
+,p_button_execute_validations=>'N'
+);
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(99710000000041040)
+,p_plug_name=>'Link gambit'
+,p_plug_template=>4072358936313175081
+,p_plug_display_sequence=>90
+,p_plug_source=>''
+,p_plug_source_type=>'NATIVE_STATIC'
+,p_parent_plug_id=>wwv_flow_imp.id(27430604072875047)
+,p_plug_header=>'<details class="chess-link-picker"><summary class="t-Button t-Button--icon t-Button--iconRight">Link <span class="t-Icon fa fa-link" aria-hidden="true"></span></summary>'
+,p_plug_footer=>'</details>'
 );
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(27430604072875052)
 ,p_button_sequence=>2
-,p_button_plug_id=>wwv_flow_imp.id(27430604072875047)
+,p_button_plug_id=>wwv_flow_imp.id(99710000000041040)
 ,p_button_name=>'LINK_2'
 ,p_button_action=>'SUBMIT'
 ,p_button_template_options=>'#DEFAULT#'
 ,p_button_template_id=>4072362960822175091
 ,p_button_image_alt=>'Link'
 ,p_button_position=>'CHANGE'
+,p_button_execute_validations=>'N'
+);
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(99710000000041070)
+,p_plug_name=>'Link variation'
+,p_plug_template=>4072358936313175081
+,p_plug_display_sequence=>90
+,p_plug_source=>''
+,p_plug_source_type=>'NATIVE_STATIC'
+,p_parent_plug_id=>wwv_flow_imp.id(27430604072875056)
+,p_plug_header=>'<details class="chess-link-picker"><summary class="t-Button t-Button--icon t-Button--iconRight">Link <span class="t-Icon fa fa-link" aria-hidden="true"></span></summary>'
+,p_plug_footer=>'</details>'
 );
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(27430604072875061)
 ,p_button_sequence=>2
-,p_button_plug_id=>wwv_flow_imp.id(27430604072875056)
+,p_button_plug_id=>wwv_flow_imp.id(99710000000041070)
 ,p_button_name=>'LINK_3'
 ,p_button_action=>'SUBMIT'
 ,p_button_template_options=>'#DEFAULT#'
 ,p_button_template_id=>4072362960822175091
 ,p_button_image_alt=>'Link'
 ,p_button_position=>'CHANGE'
+,p_button_execute_validations=>'N'
 );
-wwv_flow_imp_page.create_page_button(
- p_id=>wwv_flow_imp.id(27430604072875045)
-,p_button_sequence=>3
-,p_button_plug_id=>wwv_flow_imp.id(27430604072875038)
-,p_button_name=>'UNLINK_1'
-,p_button_action=>'SUBMIT'
-,p_button_template_options=>'#DEFAULT#'
-,p_button_template_id=>4072362960822175091
-,p_button_image_alt=>'Unlink'
-,p_button_position=>'CHANGE'
-);
-wwv_flow_imp_page.create_page_button(
- p_id=>wwv_flow_imp.id(27430604072875054)
-,p_button_sequence=>3
-,p_button_plug_id=>wwv_flow_imp.id(27430604072875047)
-,p_button_name=>'UNLINK_2'
-,p_button_action=>'SUBMIT'
-,p_button_template_options=>'#DEFAULT#'
-,p_button_template_id=>4072362960822175091
-,p_button_image_alt=>'Unlink'
-,p_button_position=>'CHANGE'
-);
-wwv_flow_imp_page.create_page_button(
- p_id=>wwv_flow_imp.id(27430604072875063)
-,p_button_sequence=>3
-,p_button_plug_id=>wwv_flow_imp.id(27430604072875056)
-,p_button_name=>'UNLINK_3'
-,p_button_action=>'SUBMIT'
-,p_button_template_options=>'#DEFAULT#'
-,p_button_template_id=>4072362960822175091
-,p_button_image_alt=>'Unlink'
-,p_button_position=>'CHANGE'
-);
+
+
+
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(27430604072875031)
 ,p_button_sequence=>10
@@ -6727,23 +7218,15 @@ wwv_flow_imp_page.create_page_item(
  p_id=>wwv_flow_imp.id(27430604072875024)
 ,p_name=>'P41_EXTERNAL_VIDEO_ID'
 ,p_item_sequence=>30
-,p_begin_on_new_line=>'Y'
-,p_colspan=>12
 ,p_item_plug_id=>wwv_flow_imp.id(27430604072875020)
-,p_prompt=>'External Video Id'
-,p_display_as=>'NATIVE_TEXT_FIELD'
-,p_field_template=>1609121967514267634
-,p_item_template_options=>'#DEFAULT#'
-,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'disabled', 'N',
-  'submit_when_enter_pressed', 'N',
-  'subtype', 'TEXT',
-  'trim_spaces', 'BOTH')).to_clob
+,p_display_as=>'NATIVE_HIDDEN'
+,p_protection_level=>'N'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('value_protected','N')).to_clob
 );
 wwv_flow_imp_page.create_page_item(
  p_id=>wwv_flow_imp.id(27430604072875025)
 ,p_name=>'P41_VIDEO_URL'
-,p_item_sequence=>20
+,p_item_sequence=>10
 ,p_begin_on_new_line=>'Y'
 ,p_colspan=>12
 ,p_item_plug_id=>wwv_flow_imp.id(27430604072875020)
@@ -6760,7 +7243,7 @@ wwv_flow_imp_page.create_page_item(
 wwv_flow_imp_page.create_page_item(
  p_id=>wwv_flow_imp.id(27430604072875026)
 ,p_name=>'P41_TITLE'
-,p_item_sequence=>10
+,p_item_sequence=>20
 ,p_begin_on_new_line=>'Y'
 ,p_colspan=>12
 ,p_item_plug_id=>wwv_flow_imp.id(27430604072875020)
@@ -6786,7 +7269,7 @@ wwv_flow_imp_page.create_page_item(
 ,p_named_lov=>'CHESS_CONTENT_SOURCES'
 ,p_lov_display_null=>'YES'
 ,p_lov_null_text=>'- No content source -'
-,p_lov_display_extra=>'NO'
+,p_lov_display_extra=>'YES'
 ,p_cSize=>60
 ,p_field_template=>1609121967514267634
 ,p_item_template_options=>'#DEFAULT#'
@@ -6795,7 +7278,7 @@ wwv_flow_imp_page.create_page_item(
   'display_as', 'POPUP',
   'fetch_on_search', 'N',
   'initial_fetch', 'FIRST_ROWSET',
-  'manual_entry', 'N',
+  'manual_entry', 'Y',
   'match_type', 'CONTAINS',
   'min_chars', '0')).to_clob
 );
@@ -6846,43 +7329,46 @@ wwv_flow_imp_page.create_page_item(
  p_id=>wwv_flow_imp.id(27430604072875042)
 ,p_name=>'P41_LINK_OPENING_ID'
 ,p_item_sequence=>1
-,p_item_plug_id=>wwv_flow_imp.id(27430604072875038)
+,p_item_plug_id=>wwv_flow_imp.id(99710000000041010)
 ,p_prompt=>'Link Opening Id'
-,p_display_as=>'NATIVE_SELECT_LIST'
-,p_lov=>'select name d,opening_id r from orac_chess.chess_opening_v order by name'
+,p_display_as=>'NATIVE_POPUP_LOV'
+,p_lov=>'select name d,opening_id r from orac_chess.chess_opening_v where opening_id not in (select m.opening_id from orac_chess.chess_video_opening_v m join orac_chess.chess_opening_v s on s.opening_id=m.opening_id where m.video_id=:P41_VIDEO_ID) order by name'
 ,p_lov_display_null=>'YES'
 ,p_lov_null_text=>'- None -'
 ,p_field_template=>1609121967514267634
 ,p_item_template_options=>'#DEFAULT#'
 ,p_lov_display_extra=>'NO'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('case_sensitive','N','display_as','POPUP','match_type','CONTAINS','initial_fetch','FIRST_ROWSET','manual_entry','N','min_chars','0')).to_clob
 );
 wwv_flow_imp_page.create_page_item(
  p_id=>wwv_flow_imp.id(27430604072875051)
 ,p_name=>'P41_LINK_GAMBIT_ID'
 ,p_item_sequence=>1
-,p_item_plug_id=>wwv_flow_imp.id(27430604072875047)
+,p_item_plug_id=>wwv_flow_imp.id(99710000000041040)
 ,p_prompt=>'Link Gambit Id'
-,p_display_as=>'NATIVE_SELECT_LIST'
-,p_lov=>'select name d,gambit_id r from orac_chess.chess_gambit_v order by name'
+,p_display_as=>'NATIVE_POPUP_LOV'
+,p_lov=>'select name d,gambit_id r from orac_chess.chess_gambit_v where gambit_id not in (select m.gambit_id from orac_chess.chess_video_gambit_v m join orac_chess.chess_gambit_v s on s.gambit_id=m.gambit_id where m.video_id=:P41_VIDEO_ID) order by name'
 ,p_lov_display_null=>'YES'
 ,p_lov_null_text=>'- None -'
 ,p_field_template=>1609121967514267634
 ,p_item_template_options=>'#DEFAULT#'
 ,p_lov_display_extra=>'NO'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('case_sensitive','N','display_as','POPUP','match_type','CONTAINS','initial_fetch','FIRST_ROWSET','manual_entry','N','min_chars','0')).to_clob
 );
 wwv_flow_imp_page.create_page_item(
  p_id=>wwv_flow_imp.id(27430604072875060)
 ,p_name=>'P41_LINK_VARIATION_ID'
 ,p_item_sequence=>1
-,p_item_plug_id=>wwv_flow_imp.id(27430604072875056)
+,p_item_plug_id=>wwv_flow_imp.id(99710000000041070)
 ,p_prompt=>'Link Variation Id'
-,p_display_as=>'NATIVE_SELECT_LIST'
-,p_lov=>'select name d,variation_id r from orac_chess.chess_variation_v order by name'
+,p_display_as=>'NATIVE_POPUP_LOV'
+,p_lov=>'select name d,variation_id r from orac_chess.chess_variation_v where variation_id not in (select m.variation_id from orac_chess.chess_video_variation_v m join orac_chess.chess_variation_v s on s.variation_id=m.variation_id where m.video_id=:P41_VIDEO_ID) order by name'
 ,p_lov_display_null=>'YES'
 ,p_lov_null_text=>'- None -'
 ,p_field_template=>1609121967514267634
 ,p_item_template_options=>'#DEFAULT#'
 ,p_lov_display_extra=>'NO'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('case_sensitive','N','display_as','POPUP','match_type','CONTAINS','initial_fetch','FIRST_ROWSET','manual_entry','N','min_chars','0')).to_clob
 );
 wwv_flow_imp_page.create_page_da_event(
  p_id=>wwv_flow_imp.id(84715302036390901)
@@ -6904,10 +7390,11 @@ wwv_flow_imp_page.create_page_da_action(
 ,p_attribute_01=>wwv_flow_string.join(wwv_flow_t_varchar2(
 '(function defaultYouTubeVideoId() {',
 '    // Author: Clive Bostock; Date: 07-Nov-2026',
-'    // Purpose: Default the editable video ID from a recognised YouTube URL.',
+'    // Purpose: Derive the hidden video ID from a recognised YouTube URL.',
 '    // Usage: Video page URL or Platform change dynamic action.',
-'    if (apex.item("P41_PLATFORM").getValue() !== "YouTube") { return; }',
 '    var value = apex.item("P41_VIDEO_URL").getValue();',
+'    apex.item("P41_EXTERNAL_VIDEO_ID").setValue(value);',
+'    if (apex.item("P41_PLATFORM").getValue() !== "YouTube") { return; }',
 '    if (!/^https?:\/\//i.test(value) || /[\x00-\x20\x7f]/.test(value)) { return; }',
 '    var url;',
 '    try { url = new URL(value); }',
@@ -6918,7 +7405,7 @@ wwv_flow_imp_page.create_page_da_action(
 '        if (url.pathname === "/watch" && url.searchParams.getAll("v").length === 1) {',
 '            id = url.searchParams.get("v");',
 '        } else {',
-'            var path = url.pathname.match(/^\/(?:shorts|embed)\/([A-Za-z0-9_-]{11})\/?$/);',
+'            var path = url.pathname.match(/^\/(?:shorts|embed|live)\/([A-Za-z0-9_-]{11})\/?$/);',
 '            if (path) { id = path[1]; }',
 '        }',
 '    } else if (["youtu.be", "www.youtu.be"].includes(url.hostname)) {',
@@ -6928,7 +7415,8 @@ wwv_flow_imp_page.create_page_da_action(
 '    if (id && /^[A-Za-z0-9_-]{11}$/.test(id)) {',
 '        apex.item("P41_EXTERNAL_VIDEO_ID").setValue(id);',
 '    }',
-'}());'))
+'}());',
+'window.chessYouTubeMetadata(false);'))
 );
 wwv_flow_imp_page.create_page_da_event(
  p_id=>wwv_flow_imp.id(84715302036390903)
@@ -7052,7 +7540,7 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'SAVE'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_when_type=>'REQUEST_EQUALS_CONDITION'
 ,p_internal_uid=>50000000000100131
 );
 wwv_flow_imp_page.create_page_process(
@@ -7065,7 +7553,7 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'DELETE'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_when_type=>'REQUEST_EQUALS_CONDITION'
 ,p_internal_uid=>50000000000100132
 );
 wwv_flow_imp_page.create_page_process(
@@ -7078,6 +7566,7 @@ wwv_flow_imp_page.create_page_process(
 'declare',
 '  l_version number;',
 'begin',
+'if :P41_VIDEO_ID is null then raise_application_error(-20014,''Save this video before changing links.''); end if; if :P41_LINK_OPENING_ID is null then raise_application_error(-20014,''Choose a record to link.''); end if; ',
 '  if :P41_ORIGIN_TYPE=''OPENING'' and :P41_ORIGIN_ID=:P41_LINK_OPENING_ID then',
 '    orac_chess.chess_admin_api.set_subject_video_link(:P41_ORIGIN_TYPE,:P41_ORIGIN_ID,coalesce(:P41_ORIGIN_NEW_VERSION,:P41_ORIGIN_EXPECTED),:P41_VIDEO_ID,:P41_ROW_VERSION,true,:P41_ORIGIN_NEW_VERSION,l_version);',
 '  else',
@@ -7088,7 +7577,7 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'LINK_1'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_when_type=>'REQUEST_EQUALS_CONDITION'
 ,p_internal_uid=>50000000000100140
 );
 wwv_flow_imp_page.create_page_process(
@@ -7101,17 +7590,18 @@ wwv_flow_imp_page.create_page_process(
 'declare',
 '  l_version number;',
 'begin',
-'  if :P41_ORIGIN_TYPE=''OPENING'' and :P41_ORIGIN_ID=:P41_LINK_OPENING_ID then',
+'if :P41_VIDEO_ID is null then raise_application_error(-20014,''Save this video before changing links.''); end if; if :P41_UNLINK_OPENING_ID is null then raise_application_error(-20014,''Choose a record to unlink.''); end if; ',
+'  if :P41_ORIGIN_TYPE=''OPENING'' and :P41_ORIGIN_ID=:P41_UNLINK_OPENING_ID then',
 '    orac_chess.chess_admin_api.set_subject_video_link(:P41_ORIGIN_TYPE,:P41_ORIGIN_ID,coalesce(:P41_ORIGIN_NEW_VERSION,:P41_ORIGIN_EXPECTED),:P41_VIDEO_ID,:P41_ROW_VERSION,false,:P41_ORIGIN_NEW_VERSION,l_version);',
 '  else',
-'    orac_chess.chess_admin_api.link_video_opening(:P41_VIDEO_ID,:P41_LINK_OPENING_ID,:P41_ROW_VERSION,false,l_version);',
+'    orac_chess.chess_admin_api.link_video_opening(:P41_VIDEO_ID,:P41_UNLINK_OPENING_ID,:P41_ROW_VERSION,false,l_version);',
 '  end if;',
 '  :P41_ROW_VERSION:=l_version;',
 'end;'))
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'UNLINK_1'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_when_type=>'REQUEST_EQUALS_CONDITION'
 ,p_internal_uid=>50000000000100142
 );
 wwv_flow_imp_page.create_page_process(
@@ -7124,6 +7614,7 @@ wwv_flow_imp_page.create_page_process(
 'declare',
 '  l_version number;',
 'begin',
+'if :P41_VIDEO_ID is null then raise_application_error(-20014,''Save this video before changing links.''); end if; if :P41_LINK_GAMBIT_ID is null then raise_application_error(-20014,''Choose a record to link.''); end if; ',
 '  if :P41_ORIGIN_TYPE=''GAMBIT'' and :P41_ORIGIN_ID=:P41_LINK_GAMBIT_ID then',
 '    orac_chess.chess_admin_api.set_subject_video_link(:P41_ORIGIN_TYPE,:P41_ORIGIN_ID,coalesce(:P41_ORIGIN_NEW_VERSION,:P41_ORIGIN_EXPECTED),:P41_VIDEO_ID,:P41_ROW_VERSION,true,:P41_ORIGIN_NEW_VERSION,l_version);',
 '  else',
@@ -7134,7 +7625,7 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'LINK_2'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_when_type=>'REQUEST_EQUALS_CONDITION'
 ,p_internal_uid=>50000000000100149
 );
 wwv_flow_imp_page.create_page_process(
@@ -7147,17 +7638,18 @@ wwv_flow_imp_page.create_page_process(
 'declare',
 '  l_version number;',
 'begin',
-'  if :P41_ORIGIN_TYPE=''GAMBIT'' and :P41_ORIGIN_ID=:P41_LINK_GAMBIT_ID then',
+'if :P41_VIDEO_ID is null then raise_application_error(-20014,''Save this video before changing links.''); end if; if :P41_UNLINK_GAMBIT_ID is null then raise_application_error(-20014,''Choose a record to unlink.''); end if; ',
+'  if :P41_ORIGIN_TYPE=''GAMBIT'' and :P41_ORIGIN_ID=:P41_UNLINK_GAMBIT_ID then',
 '    orac_chess.chess_admin_api.set_subject_video_link(:P41_ORIGIN_TYPE,:P41_ORIGIN_ID,coalesce(:P41_ORIGIN_NEW_VERSION,:P41_ORIGIN_EXPECTED),:P41_VIDEO_ID,:P41_ROW_VERSION,false,:P41_ORIGIN_NEW_VERSION,l_version);',
 '  else',
-'    orac_chess.chess_admin_api.link_video_gambit(:P41_VIDEO_ID,:P41_LINK_GAMBIT_ID,:P41_ROW_VERSION,false,l_version);',
+'    orac_chess.chess_admin_api.link_video_gambit(:P41_VIDEO_ID,:P41_UNLINK_GAMBIT_ID,:P41_ROW_VERSION,false,l_version);',
 '  end if;',
 '  :P41_ROW_VERSION:=l_version;',
 'end;'))
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'UNLINK_2'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_when_type=>'REQUEST_EQUALS_CONDITION'
 ,p_internal_uid=>50000000000100151
 );
 wwv_flow_imp_page.create_page_process(
@@ -7166,11 +7658,11 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
 ,p_process_name=>'LINK_3'
-,p_process_sql_clob=>'declare l_version number; begin orac_chess.chess_admin_api.link_video_variation(:P41_VIDEO_ID,:P41_LINK_VARIATION_ID,:P41_ROW_VERSION,true,l_version); :P41_ROW_VERSION:=l_version; end;'
+,p_process_sql_clob=>'declare l_version number; begin if :P41_VIDEO_ID is null then raise_application_error(-20014,''Save this video before changing links.''); end if; if :P41_LINK_VARIATION_ID is null then raise_application_error(-20014,''Choose a record to link.''); end if;  orac_chess.chess_admin_api.link_video_variation(:P41_VIDEO_ID,:P41_LINK_VARIATION_ID,:P41_ROW_VERSION,true,l_version); :P41_ROW_VERSION:=l_version; end;'
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'LINK_3'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_when_type=>'REQUEST_EQUALS_CONDITION'
 ,p_internal_uid=>50000000000100158
 );
 wwv_flow_imp_page.create_page_process(
@@ -7179,11 +7671,11 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
 ,p_process_name=>'UNLINK_3'
-,p_process_sql_clob=>'declare l_version number; begin orac_chess.chess_admin_api.link_video_variation(:P41_VIDEO_ID,:P41_LINK_VARIATION_ID,:P41_ROW_VERSION,false,l_version); :P41_ROW_VERSION:=l_version; end;'
+,p_process_sql_clob=>'declare l_version number; begin if :P41_VIDEO_ID is null then raise_application_error(-20014,''Save this video before changing links.''); end if; if :P41_UNLINK_VARIATION_ID is null then raise_application_error(-20014,''Choose a record to unlink.''); end if;  orac_chess.chess_admin_api.link_video_variation(:P41_VIDEO_ID,:P41_UNLINK_VARIATION_ID,:P41_ROW_VERSION,false,l_version); :P41_ROW_VERSION:=l_version; end;'
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'UNLINK_3'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_when_type=>'REQUEST_EQUALS_CONDITION'
 ,p_internal_uid=>50000000000100160
 );
 wwv_flow_imp_page.create_page_process(
@@ -7266,8 +7758,10 @@ wwv_flow_imp_page.create_page_plug(
 ,p_plug_template=>4072358936313175081
 ,p_plug_display_sequence=>54
 ,p_query_type=>'SQL'
-,p_plug_source=>'select m.concept_id, s.name from orac_chess.chess_video_concept_v m join orac_chess.chess_concept_v s on s.concept_id=m.concept_id where m.video_id=:P41_VIDEO_ID'
+,p_plug_source=>'select m.concept_id unlink_target,m.concept_id, s.name from orac_chess.chess_video_concept_v m join orac_chess.chess_concept_v s on s.concept_id=m.concept_id where m.video_id=:P41_VIDEO_ID'
 ,p_plug_source_type=>'NATIVE_IR'
+,p_plug_display_condition_type=>'ITEM_IS_NOT_NULL'
+,p_plug_display_when_condition=>'P41_VIDEO_ID'
 );
 wwv_flow_imp_page.create_worksheet(
  p_id=>wwv_flow_imp.id(99600000000004101)
@@ -7302,6 +7796,17 @@ wwv_flow_imp_page.create_worksheet_column(
 ,p_column_type=>'NUMBER'
 ,p_display_text_as=>'HIDDEN_ESCAPE_SC'
 );
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(99710000000041102)
+,p_db_column_name=>'UNLINK_TARGET'
+,p_display_order=>99
+,p_column_identifier=>'Z'
+,p_column_label=>'Unlink'
+,p_column_type=>'STRING'
+,p_column_link=>'javascript:apex.submit({request:''UNLINK_4'',set:{P41_UNLINK_CONCEPT_ID:''#UNLINK_TARGET!JS#''},validate:false});'
+,p_column_linktext=>'Unlink'
+,p_use_as_row_header=>'N'
+);
 wwv_flow_imp_page.create_worksheet_rpt(
  p_id=>wwv_flow_imp.id(99600000000004103)
 ,p_application_user=>'APXWS_DEFAULT'
@@ -7309,43 +7814,46 @@ wwv_flow_imp_page.create_worksheet_rpt(
 ,p_report_alias=>'99600000000004103'
 ,p_status=>'PUBLIC'
 ,p_is_default=>'Y'
-,p_report_columns=>'NAME'
+,p_report_columns=>'NAME:UNLINK_TARGET'
+);
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(99710000000041100)
+,p_plug_name=>'Link concept'
+,p_plug_template=>4072358936313175081
+,p_plug_display_sequence=>90
+,p_plug_source=>''
+,p_plug_source_type=>'NATIVE_STATIC'
+,p_parent_plug_id=>wwv_flow_imp.id(99600000000004100)
+,p_plug_header=>'<details class="chess-link-picker"><summary class="t-Button t-Button--icon t-Button--iconRight">Link <span class="t-Icon fa fa-link" aria-hidden="true"></span></summary>'
+,p_plug_footer=>'</details>'
 );
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(99600000000004105)
 ,p_button_sequence=>2
-,p_button_plug_id=>wwv_flow_imp.id(99600000000004100)
+,p_button_plug_id=>wwv_flow_imp.id(99710000000041100)
 ,p_button_name=>'LINK_4'
 ,p_button_action=>'SUBMIT'
 ,p_button_template_options=>'#DEFAULT#'
 ,p_button_template_id=>4072362960822175091
 ,p_button_image_alt=>'Link'
 ,p_button_position=>'CHANGE'
+,p_button_execute_validations=>'N'
 );
-wwv_flow_imp_page.create_page_button(
- p_id=>wwv_flow_imp.id(99600000000004107)
-,p_button_sequence=>3
-,p_button_plug_id=>wwv_flow_imp.id(99600000000004100)
-,p_button_name=>'UNLINK_4'
-,p_button_action=>'SUBMIT'
-,p_button_template_options=>'#DEFAULT#'
-,p_button_template_id=>4072362960822175091
-,p_button_image_alt=>'Unlink'
-,p_button_position=>'CHANGE'
-);
+
 wwv_flow_imp_page.create_page_item(
  p_id=>wwv_flow_imp.id(99600000000004104)
 ,p_name=>'P41_LINK_CONCEPT_ID'
 ,p_item_sequence=>1
-,p_item_plug_id=>wwv_flow_imp.id(99600000000004100)
+,p_item_plug_id=>wwv_flow_imp.id(99710000000041100)
 ,p_prompt=>'Link Concept Id'
-,p_display_as=>'NATIVE_SELECT_LIST'
-,p_lov=>'select name d,concept_id r from orac_chess.chess_concept_v order by name'
+,p_display_as=>'NATIVE_POPUP_LOV'
+,p_lov=>'select name d,concept_id r from orac_chess.chess_concept_v where concept_id not in (select m.concept_id from orac_chess.chess_video_concept_v m join orac_chess.chess_concept_v s on s.concept_id=m.concept_id where m.video_id=:P41_VIDEO_ID) order by name'
 ,p_lov_display_null=>'YES'
 ,p_lov_null_text=>'- None -'
 ,p_field_template=>1609121967514267634
 ,p_item_template_options=>'#DEFAULT#'
 ,p_lov_display_extra=>'NO'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('case_sensitive','N','display_as','POPUP','match_type','CONTAINS','initial_fetch','FIRST_ROWSET','manual_entry','N','min_chars','0')).to_clob
 );
 wwv_flow_imp_page.create_page_process(
  p_id=>wwv_flow_imp.id(99600000000004106)
@@ -7357,6 +7865,7 @@ wwv_flow_imp_page.create_page_process(
 'declare',
 '  l_version number;',
 'begin',
+'if :P41_VIDEO_ID is null then raise_application_error(-20014,''Save this video before changing links.''); end if; if :P41_LINK_CONCEPT_ID is null then raise_application_error(-20014,''Choose a record to link.''); end if; ',
 '  if :P41_ORIGIN_TYPE=''CONCEPT'' and :P41_ORIGIN_ID=:P41_LINK_CONCEPT_ID then',
 '    orac_chess.chess_admin_api.set_subject_video_link(:P41_ORIGIN_TYPE,:P41_ORIGIN_ID,coalesce(:P41_ORIGIN_NEW_VERSION,:P41_ORIGIN_EXPECTED),:P41_VIDEO_ID,:P41_ROW_VERSION,true,:P41_ORIGIN_NEW_VERSION,l_version);',
 '  else',
@@ -7367,7 +7876,7 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'LINK_4'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_when_type=>'REQUEST_EQUALS_CONDITION'
 
 );
 wwv_flow_imp_page.create_page_process(
@@ -7380,18 +7889,163 @@ wwv_flow_imp_page.create_page_process(
 'declare',
 '  l_version number;',
 'begin',
-'  if :P41_ORIGIN_TYPE=''CONCEPT'' and :P41_ORIGIN_ID=:P41_LINK_CONCEPT_ID then',
+'if :P41_VIDEO_ID is null then raise_application_error(-20014,''Save this video before changing links.''); end if; if :P41_UNLINK_CONCEPT_ID is null then raise_application_error(-20014,''Choose a record to unlink.''); end if; ',
+'  if :P41_ORIGIN_TYPE=''CONCEPT'' and :P41_ORIGIN_ID=:P41_UNLINK_CONCEPT_ID then',
 '    orac_chess.chess_admin_api.set_subject_video_link(:P41_ORIGIN_TYPE,:P41_ORIGIN_ID,coalesce(:P41_ORIGIN_NEW_VERSION,:P41_ORIGIN_EXPECTED),:P41_VIDEO_ID,:P41_ROW_VERSION,false,:P41_ORIGIN_NEW_VERSION,l_version);',
 '  else',
-'    orac_chess.chess_admin_api.link_video_concept(:P41_VIDEO_ID,:P41_LINK_CONCEPT_ID,:P41_ROW_VERSION,false,l_version);',
+'    orac_chess.chess_admin_api.link_video_concept(:P41_VIDEO_ID,:P41_UNLINK_CONCEPT_ID,:P41_ROW_VERSION,false,l_version);',
 '  end if;',
 '  :P41_ROW_VERSION:=l_version;',
 'end;'))
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'UNLINK_4'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_when_type=>'REQUEST_EQUALS_CONDITION'
 
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(99710000000041011)
+,p_name=>'P41_UNLINK_OPENING_ID'
+,p_item_sequence=>99
+,p_item_plug_id=>wwv_flow_imp.id(27430604072875038)
+,p_display_as=>'NATIVE_HIDDEN'
+,p_protection_level=>'N'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('value_protected','N')).to_clob
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(99710000000041041)
+,p_name=>'P41_UNLINK_GAMBIT_ID'
+,p_item_sequence=>99
+,p_item_plug_id=>wwv_flow_imp.id(27430604072875047)
+,p_display_as=>'NATIVE_HIDDEN'
+,p_protection_level=>'N'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('value_protected','N')).to_clob
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(99710000000041071)
+,p_name=>'P41_UNLINK_VARIATION_ID'
+,p_item_sequence=>99
+,p_item_plug_id=>wwv_flow_imp.id(27430604072875056)
+,p_display_as=>'NATIVE_HIDDEN'
+,p_protection_level=>'N'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('value_protected','N')).to_clob
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(99710000000041101)
+,p_name=>'P41_UNLINK_CONCEPT_ID'
+,p_item_sequence=>99
+,p_item_plug_id=>wwv_flow_imp.id(99600000000004100)
+,p_display_as=>'NATIVE_HIDDEN'
+,p_protection_level=>'N'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('value_protected','N')).to_clob
+);
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(99710000000041990)
+,p_plug_name=>'Save first'
+,p_plug_template=>4072358936313175081
+,p_plug_display_sequence=>90
+,p_plug_source=>'<p role="status">Save this video before adding relationships or variations.</p>'
+,p_plug_source_type=>'NATIVE_STATIC'
+,p_plug_display_condition_type=>'ITEM_IS_NULL'
+,p_plug_display_when_condition=>'P41_VIDEO_ID'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('expand_shortcuts','N','output_as','HTML','show_line_breaks','N')).to_clob
+);
+wwv_flow_imp_page.create_page_validation(
+ p_id=>wwv_flow_imp.id(99730000000004100)
+,p_validation_name=>'Required platform'
+,p_validation_sequence=>10
+,p_validation=>'P41_PLATFORM'
+,p_validation_type=>'ITEM_NOT_NULL'
+,p_error_message=>'Enter platform.'
+,p_validation_condition=>'SAVE'
+,p_validation_condition_type=>'REQUEST_EQUALS_CONDITION'
+,p_associated_item=>wwv_flow_imp.id(27430604072875023)
+,p_error_display_location=>'INLINE_WITH_FIELD_AND_NOTIFICATION'
+);
+wwv_flow_imp_page.create_page_validation(
+ p_id=>wwv_flow_imp.id(99730000000004101)
+,p_validation_name=>'Required video_url'
+,p_validation_sequence=>11
+,p_validation=>'P41_VIDEO_URL'
+,p_validation_type=>'ITEM_NOT_NULL'
+,p_error_message=>'Enter video url.'
+,p_validation_condition=>'SAVE'
+,p_validation_condition_type=>'REQUEST_EQUALS_CONDITION'
+,p_associated_item=>wwv_flow_imp.id(27430604072875025)
+,p_error_display_location=>'INLINE_WITH_FIELD_AND_NOTIFICATION'
+);
+wwv_flow_imp_page.create_page_validation(
+ p_id=>wwv_flow_imp.id(99730000000004102)
+,p_validation_name=>'Required title'
+,p_validation_sequence=>12
+,p_validation=>'P41_TITLE'
+,p_validation_type=>'ITEM_NOT_NULL'
+,p_error_message=>'Enter title.'
+,p_validation_condition=>'SAVE'
+,p_validation_condition_type=>'REQUEST_EQUALS_CONDITION'
+,p_associated_item=>wwv_flow_imp.id(27430604072875026)
+,p_error_display_location=>'INLINE_WITH_FIELD_AND_NOTIFICATION'
+);
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(99820000000041003)
+,p_button_sequence=>89
+,p_button_plug_id=>wwv_flow_imp.id(27430604072875020)
+,p_button_name=>'RETRIEVE_YOUTUBE'
+,p_button_static_id=>'retrieve-youtube'
+,p_button_action=>'REDIRECT_URL'
+,p_button_template_options=>'#DEFAULT#'
+,p_button_template_id=>4072362960822175091
+,p_button_image_alt=>'Retrieve Details'
+,p_button_position=>'CHANGE'
+,p_button_redirect_url=>'javascript:window.chessYouTubeRetrieveDetails();'
+);
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(99820000000041001)
+,p_button_sequence=>90
+,p_button_plug_id=>wwv_flow_imp.id(27430604072875020)
+,p_button_name=>'REFRESH_YOUTUBE'
+,p_button_static_id=>'refresh-youtube'
+,p_button_action=>'REDIRECT_URL'
+,p_button_template_options=>'#DEFAULT#'
+,p_button_template_id=>4072362960822175091
+,p_button_image_alt=>'Refresh from YouTube'
+,p_button_position=>'CHANGE'
+,p_button_redirect_url=>'javascript:window.chessYouTubeMetadata(true);'
+);
+wwv_flow_imp_page.create_page_process(
+ p_id=>wwv_flow_imp.id(99820000000041002)
+,p_process_sequence=>10
+,p_process_point=>'ON_DEMAND'
+,p_process_type=>'NATIVE_PLSQL'
+,p_process_name=>'YOUTUBE_VIDEO_METADATA'
+,p_security_scheme=>wwv_flow_imp.id(21969436581161538)
+,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'declare',
+'  l_result orac_chess.chess_video_metadata_api.metadata_result;',
+'begin',
+'  if lower(apex_application.g_x02) <> ''youtube'' or apex_application.g_x02 is null',
+'  then',
+'    apex_json.open_object;',
+'    apex_json.write(''status'',''invalid_platform'');',
+'    apex_json.write(''message'',''YouTube lookup is available only for YouTube videos.'');',
+'    apex_json.close_object;',
+'    return;',
+'  end if;',
+'  l_result := orac_chess.chess_video_metadata_api.fetch_metadata(apex_application.g_x01);',
+'  apex_json.open_object;',
+'  apex_json.write(''status'',l_result.status);',
+'  apex_json.write(''message'',l_result.message);',
+'  if l_result.status = ''ok''',
+'  then',
+'    apex_json.write(''videoId'',l_result.video_id);',
+'    apex_json.write(''title'',l_result.title);',
+'    apex_json.write(''creator'',l_result.creator);',
+'    apex_json.write(''duration'',l_result.duration_display);',
+'    apex_json.write(''published'',l_result.published_display);',
+'  end if;',
+'  apex_json.close_object;',
+'end;'))
+,p_process_clob_language=>'PLSQL'
 );
 end;
 /
@@ -7534,6 +8188,7 @@ wwv_flow_imp_page.create_page(
 '  function apply(data) {',
 '    if (String(data.subjectId) === String(apex.item("P51_CONCEPT_ID").getValue()) && String(data.expected) === String(apex.item("P51_ROW_VERSION").getValue()) && data.token === window.chessVideoToken) {',
 '      if (data.version) { apex.item("P51_ROW_VERSION").setValue(data.version); }',
+'      apex.item("P51_LINK_VIDEO").setValue("");',
 '      apex.region("related_videos").refresh();',
 '    }',
 '  }',
@@ -7559,7 +8214,7 @@ wwv_flow_imp_page.create_page(
 ,p_page_template_options=>'#DEFAULT#'
 ,p_required_role=>wwv_flow_imp.id(21969436581161538)
 ,p_protection_level=>'C'
-,p_inline_css=>'#chess-maintenance-actions { position:fixed; bottom:0; left:0; right:0; z-index:600; margin:0; padding-bottom:env(safe-area-inset-bottom); box-shadow:0 -2px 8px rgba(0,0,0,.12); } .t-Body-contentInner { padding-bottom:7rem; }'
+,p_inline_css=>'#chess-maintenance-actions { position:fixed; bottom:0; left:0; right:0; z-index:600; margin:0; padding-bottom:env(safe-area-inset-bottom); box-shadow:0 -2px 8px rgba(0,0,0,.12); } .t-Body-contentInner { padding-bottom:7rem; } .t-Region-body:has(> details.chess-link-picker:not([open])) ~ .t-Region-buttons--bottom { display:none; }'
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(97100000000000051)
@@ -7576,7 +8231,7 @@ wwv_flow_imp_page.create_page_plug(
 ,p_region_template_options=>'#DEFAULT#:margin-bottom-md'
 ,p_escape_on_http_output=>'Y'
 ,p_plug_template=>4501440665235496320
-,p_plug_display_sequence=>20
+,p_plug_display_sequence=>5
 ,p_plug_source_type=>'NATIVE_DISPLAY_SELECTOR'
 ,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
   'display_region_icons', 'N',
@@ -7589,7 +8244,7 @@ wwv_flow_imp_page.create_page_plug(
 ,p_plug_name=>'Concept Synopsis'
 ,p_region_template_options=>'#DEFAULT#'
 ,p_plug_template=>4072358936313175081
-,p_plug_display_sequence=>30
+,p_plug_display_sequence=>8
 ,p_include_in_reg_disp_sel_yn=>'Y'
 ,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
   'expand_shortcuts', 'N',
@@ -7604,8 +8259,10 @@ wwv_flow_imp_page.create_page_plug(
 ,p_plug_template=>4072358936313175081
 ,p_plug_display_sequence=>51
 ,p_query_type=>'SQL'
-,p_plug_source=>'select opening_id from orac_chess.chess_concept_opening_v where concept_id=:P51_CONCEPT_ID'
+,p_plug_source=>'select opening_id unlink_target,opening_id from orac_chess.chess_concept_opening_v where concept_id=:P51_CONCEPT_ID'
 ,p_plug_source_type=>'NATIVE_IR'
+,p_plug_display_condition_type=>'ITEM_IS_NOT_NULL'
+,p_plug_display_when_condition=>'P51_CONCEPT_ID'
 );
 wwv_flow_imp_page.create_worksheet(
  p_id=>wwv_flow_imp.id(27430604072875089)
@@ -7632,6 +8289,17 @@ wwv_flow_imp_page.create_worksheet_column(
 ,p_rpt_show_filter_lov=>'1'
 ,p_use_as_row_header=>'N'
 );
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(99710000000051012)
+,p_db_column_name=>'UNLINK_TARGET'
+,p_display_order=>99
+,p_column_identifier=>'Z'
+,p_column_label=>'Unlink'
+,p_column_type=>'STRING'
+,p_column_link=>'javascript:apex.submit({request:''UNLINK_1'',set:{P51_UNLINK_OPENING_ID:''#UNLINK_TARGET!JS#''},validate:false});'
+,p_column_linktext=>'Unlink'
+,p_use_as_row_header=>'N'
+);
 wwv_flow_imp_page.create_worksheet_rpt(
  p_id=>wwv_flow_imp.id(27430604072875091)
 ,p_application_user=>'APXWS_DEFAULT'
@@ -7639,7 +8307,7 @@ wwv_flow_imp_page.create_worksheet_rpt(
 ,p_report_alias=>'50000000000100187'
 ,p_status=>'PUBLIC'
 ,p_is_default=>'Y'
-,p_report_columns=>'OPENING_ID'
+,p_report_columns=>'OPENING_ID:UNLINK_TARGET'
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(27430604072875097)
@@ -7649,8 +8317,10 @@ wwv_flow_imp_page.create_page_plug(
 ,p_plug_template=>4072358936313175081
 ,p_plug_display_sequence=>52
 ,p_query_type=>'SQL'
-,p_plug_source=>'select gambit_id from orac_chess.chess_concept_gambit_v where concept_id=:P51_CONCEPT_ID'
+,p_plug_source=>'select gambit_id unlink_target,gambit_id from orac_chess.chess_concept_gambit_v where concept_id=:P51_CONCEPT_ID'
 ,p_plug_source_type=>'NATIVE_IR'
+,p_plug_display_condition_type=>'ITEM_IS_NOT_NULL'
+,p_plug_display_when_condition=>'P51_CONCEPT_ID'
 );
 wwv_flow_imp_page.create_worksheet(
  p_id=>wwv_flow_imp.id(27430604072875098)
@@ -7677,6 +8347,17 @@ wwv_flow_imp_page.create_worksheet_column(
 ,p_rpt_show_filter_lov=>'1'
 ,p_use_as_row_header=>'N'
 );
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(99710000000051042)
+,p_db_column_name=>'UNLINK_TARGET'
+,p_display_order=>99
+,p_column_identifier=>'Z'
+,p_column_label=>'Unlink'
+,p_column_type=>'STRING'
+,p_column_link=>'javascript:apex.submit({request:''UNLINK_2'',set:{P51_UNLINK_GAMBIT_ID:''#UNLINK_TARGET!JS#''},validate:false});'
+,p_column_linktext=>'Unlink'
+,p_use_as_row_header=>'N'
+);
 wwv_flow_imp_page.create_worksheet_rpt(
  p_id=>wwv_flow_imp.id(27430604072875100)
 ,p_application_user=>'APXWS_DEFAULT'
@@ -7684,7 +8365,7 @@ wwv_flow_imp_page.create_worksheet_rpt(
 ,p_report_alias=>'50000000000100196'
 ,p_status=>'PUBLIC'
 ,p_is_default=>'Y'
-,p_report_columns=>'GAMBIT_ID'
+,p_report_columns=>'GAMBIT_ID:UNLINK_TARGET'
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(27430604072875106)
@@ -7694,8 +8375,10 @@ wwv_flow_imp_page.create_page_plug(
 ,p_plug_template=>4072358936313175081
 ,p_plug_display_sequence=>53
 ,p_query_type=>'SQL'
-,p_plug_source=>'select variation_id from orac_chess.chess_concept_variation_v where concept_id=:P51_CONCEPT_ID'
+,p_plug_source=>'select variation_id unlink_target,variation_id from orac_chess.chess_concept_variation_v where concept_id=:P51_CONCEPT_ID'
 ,p_plug_source_type=>'NATIVE_IR'
+,p_plug_display_condition_type=>'ITEM_IS_NOT_NULL'
+,p_plug_display_when_condition=>'P51_CONCEPT_ID'
 );
 wwv_flow_imp_page.create_worksheet(
  p_id=>wwv_flow_imp.id(27430604072875107)
@@ -7722,6 +8405,17 @@ wwv_flow_imp_page.create_worksheet_column(
 ,p_rpt_show_filter_lov=>'1'
 ,p_use_as_row_header=>'N'
 );
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(99710000000051072)
+,p_db_column_name=>'UNLINK_TARGET'
+,p_display_order=>99
+,p_column_identifier=>'Z'
+,p_column_label=>'Unlink'
+,p_column_type=>'STRING'
+,p_column_link=>'javascript:apex.submit({request:''UNLINK_3'',set:{P51_UNLINK_VARIATION_ID:''#UNLINK_TARGET!JS#''},validate:false});'
+,p_column_linktext=>'Unlink'
+,p_use_as_row_header=>'N'
+);
 wwv_flow_imp_page.create_worksheet_rpt(
  p_id=>wwv_flow_imp.id(27430604072875109)
 ,p_application_user=>'APXWS_DEFAULT'
@@ -7729,74 +8423,80 @@ wwv_flow_imp_page.create_worksheet_rpt(
 ,p_report_alias=>'50000000000100205'
 ,p_status=>'PUBLIC'
 ,p_is_default=>'Y'
-,p_report_columns=>'VARIATION_ID'
+,p_report_columns=>'VARIATION_ID:UNLINK_TARGET'
+);
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(99710000000051010)
+,p_plug_name=>'Link opening'
+,p_plug_template=>4072358936313175081
+,p_plug_display_sequence=>90
+,p_plug_source=>''
+,p_plug_source_type=>'NATIVE_STATIC'
+,p_parent_plug_id=>wwv_flow_imp.id(27430604072875088)
+,p_plug_header=>'<details class="chess-link-picker"><summary class="t-Button t-Button--icon t-Button--iconRight">Link <span class="t-Icon fa fa-link" aria-hidden="true"></span></summary>'
+,p_plug_footer=>'</details>'
 );
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(27430604072875093)
 ,p_button_sequence=>2
-,p_button_plug_id=>wwv_flow_imp.id(27430604072875088)
+,p_button_plug_id=>wwv_flow_imp.id(99710000000051010)
 ,p_button_name=>'LINK_1'
 ,p_button_action=>'SUBMIT'
 ,p_button_template_options=>'#DEFAULT#'
 ,p_button_template_id=>4072362960822175091
 ,p_button_image_alt=>'Link'
 ,p_button_position=>'CHANGE'
+,p_button_execute_validations=>'N'
+);
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(99710000000051040)
+,p_plug_name=>'Link gambit'
+,p_plug_template=>4072358936313175081
+,p_plug_display_sequence=>90
+,p_plug_source=>''
+,p_plug_source_type=>'NATIVE_STATIC'
+,p_parent_plug_id=>wwv_flow_imp.id(27430604072875097)
+,p_plug_header=>'<details class="chess-link-picker"><summary class="t-Button t-Button--icon t-Button--iconRight">Link <span class="t-Icon fa fa-link" aria-hidden="true"></span></summary>'
+,p_plug_footer=>'</details>'
 );
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(27430604072875102)
 ,p_button_sequence=>2
-,p_button_plug_id=>wwv_flow_imp.id(27430604072875097)
+,p_button_plug_id=>wwv_flow_imp.id(99710000000051040)
 ,p_button_name=>'LINK_2'
 ,p_button_action=>'SUBMIT'
 ,p_button_template_options=>'#DEFAULT#'
 ,p_button_template_id=>4072362960822175091
 ,p_button_image_alt=>'Link'
 ,p_button_position=>'CHANGE'
+,p_button_execute_validations=>'N'
+);
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(99710000000051070)
+,p_plug_name=>'Link variation'
+,p_plug_template=>4072358936313175081
+,p_plug_display_sequence=>90
+,p_plug_source=>''
+,p_plug_source_type=>'NATIVE_STATIC'
+,p_parent_plug_id=>wwv_flow_imp.id(27430604072875106)
+,p_plug_header=>'<details class="chess-link-picker"><summary class="t-Button t-Button--icon t-Button--iconRight">Link <span class="t-Icon fa fa-link" aria-hidden="true"></span></summary>'
+,p_plug_footer=>'</details>'
 );
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(27430604072875111)
 ,p_button_sequence=>2
-,p_button_plug_id=>wwv_flow_imp.id(27430604072875106)
+,p_button_plug_id=>wwv_flow_imp.id(99710000000051070)
 ,p_button_name=>'LINK_3'
 ,p_button_action=>'SUBMIT'
 ,p_button_template_options=>'#DEFAULT#'
 ,p_button_template_id=>4072362960822175091
 ,p_button_image_alt=>'Link'
 ,p_button_position=>'CHANGE'
+,p_button_execute_validations=>'N'
 );
-wwv_flow_imp_page.create_page_button(
- p_id=>wwv_flow_imp.id(27430604072875095)
-,p_button_sequence=>3
-,p_button_plug_id=>wwv_flow_imp.id(27430604072875088)
-,p_button_name=>'UNLINK_1'
-,p_button_action=>'SUBMIT'
-,p_button_template_options=>'#DEFAULT#'
-,p_button_template_id=>4072362960822175091
-,p_button_image_alt=>'Unlink'
-,p_button_position=>'CHANGE'
-);
-wwv_flow_imp_page.create_page_button(
- p_id=>wwv_flow_imp.id(27430604072875104)
-,p_button_sequence=>3
-,p_button_plug_id=>wwv_flow_imp.id(27430604072875097)
-,p_button_name=>'UNLINK_2'
-,p_button_action=>'SUBMIT'
-,p_button_template_options=>'#DEFAULT#'
-,p_button_template_id=>4072362960822175091
-,p_button_image_alt=>'Unlink'
-,p_button_position=>'CHANGE'
-);
-wwv_flow_imp_page.create_page_button(
- p_id=>wwv_flow_imp.id(27430604072875113)
-,p_button_sequence=>3
-,p_button_plug_id=>wwv_flow_imp.id(27430604072875106)
-,p_button_name=>'UNLINK_3'
-,p_button_action=>'SUBMIT'
-,p_button_template_options=>'#DEFAULT#'
-,p_button_template_id=>4072362960822175091
-,p_button_image_alt=>'Unlink'
-,p_button_position=>'CHANGE'
-);
+
+
+
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(27430604072875081)
 ,p_button_sequence=>10
@@ -7819,6 +8519,10 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_image_alt=>'Delete'
 ,p_button_position=>'DELETE'
 ,p_confirm_message=>'Delete this record? Referenced records cannot be deleted.'
+,p_button_condition=>'P51_CONCEPT_ID'
+,p_button_condition_type=>'ITEM_IS_NOT_NULL'
+,p_button_execute_validations=>'N'
+,p_confirm_style=>'danger'
 );
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(27430604072875083)
@@ -7929,43 +8633,46 @@ wwv_flow_imp_page.create_page_item(
  p_id=>wwv_flow_imp.id(27430604072875092)
 ,p_name=>'P51_LINK_OPENING_ID'
 ,p_item_sequence=>1
-,p_item_plug_id=>wwv_flow_imp.id(27430604072875088)
+,p_item_plug_id=>wwv_flow_imp.id(99710000000051010)
 ,p_prompt=>'Link Opening Id'
-,p_display_as=>'NATIVE_SELECT_LIST'
-,p_lov=>'select name d,opening_id r from orac_chess.chess_opening_v order by name'
+,p_display_as=>'NATIVE_POPUP_LOV'
+,p_lov=>'select name d,opening_id r from orac_chess.chess_opening_v where opening_id not in (select opening_id from orac_chess.chess_concept_opening_v where concept_id=:P51_CONCEPT_ID) order by name'
 ,p_lov_display_null=>'YES'
 ,p_lov_null_text=>'- None -'
 ,p_field_template=>1609121967514267634
 ,p_item_template_options=>'#DEFAULT#'
 ,p_lov_display_extra=>'NO'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('case_sensitive','N','display_as','POPUP','match_type','CONTAINS','initial_fetch','FIRST_ROWSET','manual_entry','N','min_chars','0')).to_clob
 );
 wwv_flow_imp_page.create_page_item(
  p_id=>wwv_flow_imp.id(27430604072875101)
 ,p_name=>'P51_LINK_GAMBIT_ID'
 ,p_item_sequence=>1
-,p_item_plug_id=>wwv_flow_imp.id(27430604072875097)
+,p_item_plug_id=>wwv_flow_imp.id(99710000000051040)
 ,p_prompt=>'Link Gambit Id'
-,p_display_as=>'NATIVE_SELECT_LIST'
-,p_lov=>'select name d,gambit_id r from orac_chess.chess_gambit_v order by name'
+,p_display_as=>'NATIVE_POPUP_LOV'
+,p_lov=>'select name d,gambit_id r from orac_chess.chess_gambit_v where gambit_id not in (select gambit_id from orac_chess.chess_concept_gambit_v where concept_id=:P51_CONCEPT_ID) order by name'
 ,p_lov_display_null=>'YES'
 ,p_lov_null_text=>'- None -'
 ,p_field_template=>1609121967514267634
 ,p_item_template_options=>'#DEFAULT#'
 ,p_lov_display_extra=>'NO'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('case_sensitive','N','display_as','POPUP','match_type','CONTAINS','initial_fetch','FIRST_ROWSET','manual_entry','N','min_chars','0')).to_clob
 );
 wwv_flow_imp_page.create_page_item(
  p_id=>wwv_flow_imp.id(27430604072875110)
 ,p_name=>'P51_LINK_VARIATION_ID'
 ,p_item_sequence=>1
-,p_item_plug_id=>wwv_flow_imp.id(27430604072875106)
+,p_item_plug_id=>wwv_flow_imp.id(99710000000051070)
 ,p_prompt=>'Link Variation Id'
-,p_display_as=>'NATIVE_SELECT_LIST'
-,p_lov=>'select name d,variation_id r from orac_chess.chess_variation_v order by name'
+,p_display_as=>'NATIVE_POPUP_LOV'
+,p_lov=>'select name d,variation_id r from orac_chess.chess_variation_v where variation_id not in (select variation_id from orac_chess.chess_concept_variation_v where concept_id=:P51_CONCEPT_ID) order by name'
 ,p_lov_display_null=>'YES'
 ,p_lov_null_text=>'- None -'
 ,p_field_template=>1609121967514267634
 ,p_item_template_options=>'#DEFAULT#'
 ,p_lov_display_extra=>'NO'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('case_sensitive','N','display_as','POPUP','match_type','CONTAINS','initial_fetch','FIRST_ROWSET','manual_entry','N','min_chars','0')).to_clob
 );
 wwv_flow_imp_page.create_page_process(
  p_id=>wwv_flow_imp.id(27430604072875085)
@@ -7982,7 +8689,7 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'SAVE'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_when_type=>'REQUEST_EQUALS_CONDITION'
 ,p_internal_uid=>50000000000100181
 );
 wwv_flow_imp_page.create_page_process(
@@ -7995,7 +8702,7 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'DELETE'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_when_type=>'REQUEST_EQUALS_CONDITION'
 ,p_internal_uid=>50000000000100182
 );
 wwv_flow_imp_page.create_page_process(
@@ -8004,11 +8711,11 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
 ,p_process_name=>'LINK_1'
-,p_process_sql_clob=>'declare l_version number; begin orac_chess.chess_admin_api.link_concept_opening(:P51_CONCEPT_ID,:P51_LINK_OPENING_ID,:P51_ROW_VERSION,true,l_version); :P51_ROW_VERSION:=l_version; end;'
+,p_process_sql_clob=>'declare l_version number; begin if :P51_CONCEPT_ID is null then raise_application_error(-20014,''Save this concept before changing links.''); end if; if :P51_LINK_OPENING_ID is null then raise_application_error(-20014,''Choose a record to link.''); end if;  orac_chess.chess_admin_api.link_concept_opening(:P51_CONCEPT_ID,:P51_LINK_OPENING_ID,:P51_ROW_VERSION,true,l_version); :P51_ROW_VERSION:=l_version; end;'
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'LINK_1'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_when_type=>'REQUEST_EQUALS_CONDITION'
 ,p_internal_uid=>50000000000100190
 );
 wwv_flow_imp_page.create_page_process(
@@ -8017,11 +8724,11 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
 ,p_process_name=>'UNLINK_1'
-,p_process_sql_clob=>'declare l_version number; begin orac_chess.chess_admin_api.link_concept_opening(:P51_CONCEPT_ID,:P51_LINK_OPENING_ID,:P51_ROW_VERSION,false,l_version); :P51_ROW_VERSION:=l_version; end;'
+,p_process_sql_clob=>'declare l_version number; begin if :P51_CONCEPT_ID is null then raise_application_error(-20014,''Save this concept before changing links.''); end if; if :P51_UNLINK_OPENING_ID is null then raise_application_error(-20014,''Choose a record to unlink.''); end if;  orac_chess.chess_admin_api.link_concept_opening(:P51_CONCEPT_ID,:P51_UNLINK_OPENING_ID,:P51_ROW_VERSION,false,l_version); :P51_ROW_VERSION:=l_version; end;'
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'UNLINK_1'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_when_type=>'REQUEST_EQUALS_CONDITION'
 ,p_internal_uid=>50000000000100192
 );
 wwv_flow_imp_page.create_page_process(
@@ -8030,11 +8737,11 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
 ,p_process_name=>'LINK_2'
-,p_process_sql_clob=>'declare l_version number; begin orac_chess.chess_admin_api.link_concept_gambit(:P51_CONCEPT_ID,:P51_LINK_GAMBIT_ID,:P51_ROW_VERSION,true,l_version); :P51_ROW_VERSION:=l_version; end;'
+,p_process_sql_clob=>'declare l_version number; begin if :P51_CONCEPT_ID is null then raise_application_error(-20014,''Save this concept before changing links.''); end if; if :P51_LINK_GAMBIT_ID is null then raise_application_error(-20014,''Choose a record to link.''); end if;  orac_chess.chess_admin_api.link_concept_gambit(:P51_CONCEPT_ID,:P51_LINK_GAMBIT_ID,:P51_ROW_VERSION,true,l_version); :P51_ROW_VERSION:=l_version; end;'
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'LINK_2'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_when_type=>'REQUEST_EQUALS_CONDITION'
 ,p_internal_uid=>50000000000100199
 );
 wwv_flow_imp_page.create_page_process(
@@ -8043,11 +8750,11 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
 ,p_process_name=>'UNLINK_2'
-,p_process_sql_clob=>'declare l_version number; begin orac_chess.chess_admin_api.link_concept_gambit(:P51_CONCEPT_ID,:P51_LINK_GAMBIT_ID,:P51_ROW_VERSION,false,l_version); :P51_ROW_VERSION:=l_version; end;'
+,p_process_sql_clob=>'declare l_version number; begin if :P51_CONCEPT_ID is null then raise_application_error(-20014,''Save this concept before changing links.''); end if; if :P51_UNLINK_GAMBIT_ID is null then raise_application_error(-20014,''Choose a record to unlink.''); end if;  orac_chess.chess_admin_api.link_concept_gambit(:P51_CONCEPT_ID,:P51_UNLINK_GAMBIT_ID,:P51_ROW_VERSION,false,l_version); :P51_ROW_VERSION:=l_version; end;'
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'UNLINK_2'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_when_type=>'REQUEST_EQUALS_CONDITION'
 ,p_internal_uid=>50000000000100201
 );
 wwv_flow_imp_page.create_page_process(
@@ -8056,11 +8763,11 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
 ,p_process_name=>'LINK_3'
-,p_process_sql_clob=>'declare l_version number; begin orac_chess.chess_admin_api.link_concept_variation(:P51_CONCEPT_ID,:P51_LINK_VARIATION_ID,:P51_ROW_VERSION,true,l_version); :P51_ROW_VERSION:=l_version; end;'
+,p_process_sql_clob=>'declare l_version number; begin if :P51_CONCEPT_ID is null then raise_application_error(-20014,''Save this concept before changing links.''); end if; if :P51_LINK_VARIATION_ID is null then raise_application_error(-20014,''Choose a record to link.''); end if;  orac_chess.chess_admin_api.link_concept_variation(:P51_CONCEPT_ID,:P51_LINK_VARIATION_ID,:P51_ROW_VERSION,true,l_version); :P51_ROW_VERSION:=l_version; end;'
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'LINK_3'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_when_type=>'REQUEST_EQUALS_CONDITION'
 ,p_internal_uid=>50000000000100208
 );
 wwv_flow_imp_page.create_page_process(
@@ -8069,11 +8776,11 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
 ,p_process_name=>'UNLINK_3'
-,p_process_sql_clob=>'declare l_version number; begin orac_chess.chess_admin_api.link_concept_variation(:P51_CONCEPT_ID,:P51_LINK_VARIATION_ID,:P51_ROW_VERSION,false,l_version); :P51_ROW_VERSION:=l_version; end;'
+,p_process_sql_clob=>'declare l_version number; begin if :P51_CONCEPT_ID is null then raise_application_error(-20014,''Save this concept before changing links.''); end if; if :P51_UNLINK_VARIATION_ID is null then raise_application_error(-20014,''Choose a record to unlink.''); end if;  orac_chess.chess_admin_api.link_concept_variation(:P51_CONCEPT_ID,:P51_UNLINK_VARIATION_ID,:P51_ROW_VERSION,false,l_version); :P51_ROW_VERSION:=l_version; end;'
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'UNLINK_3'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_when_type=>'REQUEST_EQUALS_CONDITION'
 ,p_internal_uid=>50000000000100210
 );
 wwv_flow_imp_page.create_page_process(
@@ -8114,11 +8821,7 @@ wwv_flow_imp_page.create_page_plug(
 '    if regexp_like(r.video_url,''^https?://'',''i'') then l_html := l_html || '' <a target="_blank" rel="noopener noreferrer" href="'' || apex_escape.html_attribute(r.video_url) || ''">Watch</a>''; end if;',
 '    l_html := l_html || '' <button type="button" class="t-Button t-Button--small t-Button--noLabel t-Button--icon" aria-label="Edit video" title="Edit video" onclick="chessVideoAction(''''DIALOG'''','' || r.video_id || '')"><span class="t-Icon fa fa-pencil" aria-hidden="true"></span></button> <button type="button" class="t-Button t-Button--small t-Button--noLabel t-Button--icon" aria-label="Unlink video" title="Unlink video" onclick="chessVideoAction(''''UNLINK'''','' || r.video_id || '','' || r.row_version || '')"><span class="t-Icon fa fa-unlink" aria-hidden="true"></span></button></span><strong>'' || apex_escape.html(r.title) || ''</strong> - '' || apex_escape.html(r.creator) || '' '' || apex_escape.html(l_duration) || ''</li>'';',
 '  end loop;',
-'  l_html := l_html || ''</ul><div style="display:flex;align-items:flex-start;gap:.5rem;margin-top:.75rem"><details style="flex:1;min-width:0"><summary class="t-Button t-Button--icon t-Button--iconRight" style="display:flex;align-items:center;justify-content:center;gap:.5rem;width:10rem;box-sizing:border-box;margin-left:auto"><span class="t-Button-label">Link video</span><span class="t-Icon fa fa-link" aria-hidden="true"></span></summary><label for="video_search">Search videos</label><input id="video_search" type="search" oninput="apex.region(''''related_videos'''').element.find(''''.chess-video-choice'''').each(function(){this.hidden=!this.textContent.toLowerCase().includes(document.getElementById(''''video_search'''').value.toLowerCase());})"><ul>'';',
-'  for r in (select v.video_id,v.title,v.creator,v.platform,v.row_version from orac_chess.chess_video_v v where not exists (select 1 from orac_chess.chess_video_concept_v m where m.video_id=v.video_id and m.concept_id=:P51_CONCEPT_ID) order by v.title) loop',
-'    l_html := l_html || ''<li class="chess-video-choice">'' || apex_escape.html(r.title) || '' - '' || apex_escape.html(r.creator) || '' - '' || apex_escape.html(r.platform) || '' <button type="button" class="t-Button t-Button--small" onclick="chessVideoAction(''''LINK'''','' || r.video_id || '','' || r.row_version || '')">Link</button></li>'';',
-'  end loop;',
-'  return l_html || ''</ul></details><button type="button" class="t-Button t-Button--icon t-Button--iconRight" style="display:flex;align-items:center;justify-content:center;gap:.5rem;width:10rem;box-sizing:border-box;flex-shrink:0" onclick="chessVideoAction(''''DIALOG'''')"><span class="t-Button-label">Create video</span><span class="t-Icon fa fa-plus" aria-hidden="true"></span></button></div></div>'';',
+'  return l_html || ''</ul><div style="display:flex;justify-content:flex-end"><button type="button" class="t-Button t-Button--icon t-Button--iconRight" style="display:flex;align-items:center;justify-content:center;gap:.5rem;width:10rem;box-sizing:border-box;flex-shrink:0" onclick="chessVideoAction(''''DIALOG'''')"><span class="t-Button-label">Create video</span><span class="t-Icon fa fa-plus" aria-hidden="true"></span></button></div></div>'';',
 'end;'))
 ,p_plug_source_type=>'NATIVE_DYNAMIC_CONTENT'
 ,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('expand_shortcuts','N','output_as','HTML','show_line_breaks','Y')).to_clob
@@ -8142,6 +8845,7 @@ wwv_flow_imp_page.create_page_process(
 '  if apex_application.g_x01 = ''DIALOG'' then',
 '    l_url := apex_page.get_url(p_page=>41,p_clear_cache=>''41'',p_items=>''P41_VIDEO_ID,P41_ORIGIN_TYPE,P41_ORIGIN_ID,P41_ORIGIN_EXPECTED,P41_ORIGIN_TOKEN'',p_values=>apex_application.g_x02||'',CONCEPT,''||:P51_CONCEPT_ID||'',''||to_number(apex_application.g_x04)||'',''||apex_application.g_x05,p_plain_url=>true);',
 '  elsif apex_application.g_x01 in (''LINK'',''UNLINK'') then',
+'    if apex_application.g_x02 is null or apex_application.g_x03 is null or length(apex_application.g_x02)>20 or length(apex_application.g_x03)>20 or not regexp_like(apex_application.g_x03,''^[1-9][0-9]*$'') then raise_application_error(-20014,''Choose a valid video and version.''); end if;',
 '    orac_chess.chess_admin_api.set_subject_video_link(''CONCEPT'',:P51_CONCEPT_ID,to_number(apex_application.g_x04),to_number(apex_application.g_x02),to_number(apex_application.g_x03),apex_application.g_x01=''LINK'',l_subject_version,l_video_version);',
 '  else raise_application_error(-20014,''Invalid video action.''); end if;',
 '  apex_json.open_object;',
@@ -8169,6 +8873,109 @@ wwv_flow_imp_page.create_page_process(
 '  apex_json.close_object;',
 'end;'))
 ,p_process_clob_language=>'PLSQL'
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(99710000000051011)
+,p_name=>'P51_UNLINK_OPENING_ID'
+,p_item_sequence=>99
+,p_item_plug_id=>wwv_flow_imp.id(27430604072875088)
+,p_display_as=>'NATIVE_HIDDEN'
+,p_protection_level=>'N'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('value_protected','N')).to_clob
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(99710000000051041)
+,p_name=>'P51_UNLINK_GAMBIT_ID'
+,p_item_sequence=>99
+,p_item_plug_id=>wwv_flow_imp.id(27430604072875097)
+,p_display_as=>'NATIVE_HIDDEN'
+,p_protection_level=>'N'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('value_protected','N')).to_clob
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(99710000000051071)
+,p_name=>'P51_UNLINK_VARIATION_ID'
+,p_item_sequence=>99
+,p_item_plug_id=>wwv_flow_imp.id(27430604072875106)
+,p_display_as=>'NATIVE_HIDDEN'
+,p_protection_level=>'N'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('value_protected','N')).to_clob
+);
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(99710000000051990)
+,p_plug_name=>'Save first'
+,p_plug_template=>4072358936313175081
+,p_plug_display_sequence=>90
+,p_plug_source=>'<p role="status">Save this concept before adding relationships or variations.</p>'
+,p_plug_source_type=>'NATIVE_STATIC'
+,p_plug_display_condition_type=>'ITEM_IS_NULL'
+,p_plug_display_when_condition=>'P51_CONCEPT_ID'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('expand_shortcuts','N','output_as','HTML','show_line_breaks','N')).to_clob
+);
+wwv_flow_imp_page.create_page_validation(
+ p_id=>wwv_flow_imp.id(99730000000005100)
+,p_validation_name=>'Required name'
+,p_validation_sequence=>10
+,p_validation=>'P51_NAME'
+,p_validation_type=>'ITEM_NOT_NULL'
+,p_error_message=>'Enter name.'
+,p_validation_condition=>'SAVE'
+,p_validation_condition_type=>'REQUEST_EQUALS_CONDITION'
+,p_associated_item=>wwv_flow_imp.id(27430604072875078)
+,p_error_display_location=>'INLINE_WITH_FIELD_AND_NOTIFICATION'
+);
+wwv_flow_imp_page.create_page_validation(
+ p_id=>wwv_flow_imp.id(99730000000005101)
+,p_validation_name=>'Required category_code'
+,p_validation_sequence=>11
+,p_validation=>'P51_CATEGORY_CODE'
+,p_validation_type=>'ITEM_NOT_NULL'
+,p_error_message=>'Enter category code.'
+,p_validation_condition=>'SAVE'
+,p_validation_condition_type=>'REQUEST_EQUALS_CONDITION'
+,p_associated_item=>wwv_flow_imp.id(27430604072875079)
+,p_error_display_location=>'INLINE_WITH_FIELD_AND_NOTIFICATION'
+);
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(99740000000005100)
+,p_plug_name=>'Link video'
+,p_plug_template=>4072358936313175081
+,p_plug_display_sequence=>90
+,p_plug_source=>''
+,p_plug_source_type=>'NATIVE_STATIC'
+,p_parent_plug_id=>wwv_flow_imp.id(99600000000005100)
+,p_plug_header=>'<details class="chess-link-picker"><summary class="t-Button t-Button--icon t-Button--iconRight" style="display:flex;align-items:center;justify-content:center;gap:.5rem;width:10rem;max-width:100%;box-sizing:border-box;margin-left:auto"><span class="t-Button-label">Link video</span> <span class="t-Icon fa fa-link" aria-hidden="true"></span></summary>'
+,p_plug_footer=>'</details>'
+,p_plug_display_condition_type=>'ITEM_IS_NOT_NULL'
+,p_plug_display_when_condition=>'P51_CONCEPT_ID'
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(99740000000005101)
+,p_name=>'P51_LINK_VIDEO'
+,p_item_sequence=>10
+,p_item_plug_id=>wwv_flow_imp.id(99740000000005100)
+,p_prompt=>'Video'
+,p_display_as=>'NATIVE_POPUP_LOV'
+,p_lov=>'select v.title || '' - '' || v.creator || '' - '' || v.platform d, to_char(v.video_id) || '':'' || to_char(v.row_version) r from orac_chess.chess_video_v v where not exists (select 1 from orac_chess.chess_video_concept_v m where m.video_id=v.video_id and m.concept_id=:P51_CONCEPT_ID) order by v.title'
+,p_ajax_items_to_submit=>'P51_CONCEPT_ID'
+,p_lov_display_null=>'YES'
+,p_lov_null_text=>'- Choose video -'
+,p_lov_display_extra=>'NO'
+,p_field_template=>1609121967514267634
+,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('case_sensitive','N','case_sensitive','N','display_as','POPUP','match_type','CONTAINS','initial_fetch','FIRST_ROWSET','manual_entry','N','match_type','CONTAINS','min_chars','0')).to_clob
+);
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(99740000000005102)
+,p_button_sequence=>20
+,p_button_plug_id=>wwv_flow_imp.id(99740000000005100)
+,p_button_name=>'CONFIRM_LINK_VIDEO'
+,p_button_action=>'REDIRECT_URL'
+,p_button_redirect_url=>'javascript:var choice=apex.item(''P51_LINK_VIDEO'').getValue(); if (!/^[1-9][0-9]*:[1-9][0-9]*$/.test(choice)) {apex.message.alert(''Choose a video to link.'');} else {var parts=choice.split('':'');chessVideoAction(''LINK'',parts[0],parts[1]);}'
+,p_button_template_id=>4072362960822175091
+,p_button_image_alt=>'Link'
+,p_button_position=>'CHANGE'
+,p_button_execute_validations=>'N'
 );
 end;
 /
@@ -8547,11 +9354,12 @@ wwv_flow_imp_page.create_page_item(
 ,p_item_sequence=>16
 ,p_item_plug_id=>wwv_flow_imp.id(27430604072875130)
 ,p_prompt=>'Eco Code'
-,p_display_as=>'NATIVE_SELECT_LIST'
+,p_display_as=>'NATIVE_POPUP_LOV'
 ,p_lov=>'select distinct eco_code d, eco_code r from orac_chess.chess_opening_eco_v order by eco_code'
 ,p_lov_display_null=>'YES'
 ,p_field_template=>1609121967514267634
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('case_sensitive','N','display_as','POPUP','match_type','CONTAINS','initial_fetch','FIRST_ROWSET','manual_entry','N','min_chars','0')).to_clob
 );
 wwv_flow_imp_page.create_page_item(
  p_id=>wwv_flow_imp.id(27430604072875140)
@@ -8559,13 +9367,14 @@ wwv_flow_imp_page.create_page_item(
 ,p_item_sequence=>17
 ,p_item_plug_id=>wwv_flow_imp.id(27430604072875130)
 ,p_prompt=>'Opening Id'
-,p_display_as=>'NATIVE_SELECT_LIST'
+,p_display_as=>'NATIVE_POPUP_LOV'
 ,p_lov=>'select name d, opening_id r from orac_chess.chess_opening_v order by 1'
 ,p_lov_display_null=>'YES'
 ,p_lov_null_text=>'- None -'
 ,p_field_template=>1609121967514267634
 ,p_item_template_options=>'#DEFAULT#:t-Form-fieldContainer--stretchInputs'
 ,p_lov_display_extra=>'NO'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('case_sensitive','N','display_as','POPUP','match_type','CONTAINS','initial_fetch','FIRST_ROWSET','manual_entry','N','min_chars','0')).to_clob
 );
 wwv_flow_imp_page.create_page_item(
  p_id=>wwv_flow_imp.id(27430604072875141)
@@ -8626,7 +9435,7 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'HEADERS'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_when_type=>'REQUEST_EQUALS_CONDITION'
 ,p_internal_uid=>96000000000006108
 );
 wwv_flow_imp_page.create_page_process(
@@ -8646,7 +9455,7 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'SAVE'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_when_type=>'REQUEST_EQUALS_CONDITION'
 ,p_internal_uid=>50000000000100244
 );
 wwv_flow_imp_page.create_page_process(
@@ -8659,7 +9468,7 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'DELETE'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_when_type=>'REQUEST_EQUALS_CONDITION'
 ,p_internal_uid=>50000000000100245
 );
 wwv_flow_imp_page.create_page_process(
@@ -8678,6 +9487,55 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_internal_uid=>50000000000100243
+);
+
+wwv_flow_imp_page.create_page_validation(
+ p_id=>wwv_flow_imp.id(99730000000006100)
+,p_validation_name=>'Required white_player'
+,p_validation_sequence=>10
+,p_validation=>'P61_WHITE_PLAYER'
+,p_validation_type=>'ITEM_NOT_NULL'
+,p_error_message=>'Enter white player.'
+,p_validation_condition=>'SAVE'
+,p_validation_condition_type=>'REQUEST_EQUALS_CONDITION'
+,p_associated_item=>wwv_flow_imp.id(27430604072875133)
+,p_error_display_location=>'INLINE_WITH_FIELD_AND_NOTIFICATION'
+);
+wwv_flow_imp_page.create_page_validation(
+ p_id=>wwv_flow_imp.id(99730000000006101)
+,p_validation_name=>'Required black_player'
+,p_validation_sequence=>11
+,p_validation=>'P61_BLACK_PLAYER'
+,p_validation_type=>'ITEM_NOT_NULL'
+,p_error_message=>'Enter black player.'
+,p_validation_condition=>'SAVE'
+,p_validation_condition_type=>'REQUEST_EQUALS_CONDITION'
+,p_associated_item=>wwv_flow_imp.id(27430604072875134)
+,p_error_display_location=>'INLINE_WITH_FIELD_AND_NOTIFICATION'
+);
+wwv_flow_imp_page.create_page_validation(
+ p_id=>wwv_flow_imp.id(99730000000006102)
+,p_validation_name=>'Required result_code'
+,p_validation_sequence=>12
+,p_validation=>'P61_RESULT_CODE'
+,p_validation_type=>'ITEM_NOT_NULL'
+,p_error_message=>'Enter result code.'
+,p_validation_condition=>'SAVE'
+,p_validation_condition_type=>'REQUEST_EQUALS_CONDITION'
+,p_associated_item=>wwv_flow_imp.id(27430604072875138)
+,p_error_display_location=>'INLINE_WITH_FIELD_AND_NOTIFICATION'
+);
+wwv_flow_imp_page.create_page_validation(
+ p_id=>wwv_flow_imp.id(99730000000006103)
+,p_validation_name=>'Required pgn'
+,p_validation_sequence=>13
+,p_validation=>'P61_PGN'
+,p_validation_type=>'ITEM_NOT_NULL'
+,p_error_message=>'Enter pgn.'
+,p_validation_condition=>'SAVE'
+,p_validation_condition_type=>'REQUEST_EQUALS_CONDITION'
+,p_associated_item=>wwv_flow_imp.id(27430604072875141)
+,p_error_display_location=>'INLINE_WITH_FIELD_AND_NOTIFICATION'
 );
 end;
 /
@@ -8870,6 +9728,10 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_image_alt=>'Delete'
 ,p_button_position=>'CHANGE'
 ,p_confirm_message=>'Delete this record? Referenced records cannot be deleted.'
+,p_button_condition=>'P71_COMMENTARY_ID'
+,p_button_condition_type=>'ITEM_IS_NOT_NULL'
+,p_button_execute_validations=>'N'
+,p_confirm_style=>'danger'
 );
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(27430604072875173)
@@ -8925,13 +9787,14 @@ wwv_flow_imp_page.create_page_item(
 ,p_item_sequence=>10
 ,p_item_plug_id=>wwv_flow_imp.id(27430604072875162)
 ,p_prompt=>'Opening Id'
-,p_display_as=>'NATIVE_SELECT_LIST'
+,p_display_as=>'NATIVE_POPUP_LOV'
 ,p_lov=>'select name d, opening_id r from orac_chess.chess_opening_v order by 1'
 ,p_lov_display_null=>'YES'
 ,p_lov_null_text=>'- None -'
 ,p_field_template=>1609121967514267634
 ,p_item_template_options=>'#DEFAULT#'
 ,p_lov_display_extra=>'NO'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('case_sensitive','N','display_as','POPUP','match_type','CONTAINS','initial_fetch','FIRST_ROWSET','manual_entry','N','min_chars','0')).to_clob
 );
 wwv_flow_imp_page.create_page_item(
  p_id=>wwv_flow_imp.id(27430604072875166)
@@ -8939,13 +9802,14 @@ wwv_flow_imp_page.create_page_item(
 ,p_item_sequence=>11
 ,p_item_plug_id=>wwv_flow_imp.id(27430604072875162)
 ,p_prompt=>'Gambit Id'
-,p_display_as=>'NATIVE_SELECT_LIST'
+,p_display_as=>'NATIVE_POPUP_LOV'
 ,p_lov=>'select name d, gambit_id r from orac_chess.chess_gambit_v order by 1'
 ,p_lov_display_null=>'YES'
 ,p_lov_null_text=>'- None -'
 ,p_field_template=>1609121967514267634
 ,p_item_template_options=>'#DEFAULT#'
 ,p_lov_display_extra=>'NO'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('case_sensitive','N','display_as','POPUP','match_type','CONTAINS','initial_fetch','FIRST_ROWSET','manual_entry','N','min_chars','0')).to_clob
 );
 wwv_flow_imp_page.create_page_item(
  p_id=>wwv_flow_imp.id(27430604072875167)
@@ -8953,13 +9817,14 @@ wwv_flow_imp_page.create_page_item(
 ,p_item_sequence=>12
 ,p_item_plug_id=>wwv_flow_imp.id(27430604072875162)
 ,p_prompt=>'Variation Id'
-,p_display_as=>'NATIVE_SELECT_LIST'
+,p_display_as=>'NATIVE_POPUP_LOV'
 ,p_lov=>'select name d, variation_id r from orac_chess.chess_variation_v order by 1'
 ,p_lov_display_null=>'YES'
 ,p_lov_null_text=>'- None -'
 ,p_field_template=>1609121967514267634
 ,p_item_template_options=>'#DEFAULT#'
 ,p_lov_display_extra=>'NO'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('case_sensitive','N','display_as','POPUP','match_type','CONTAINS','initial_fetch','FIRST_ROWSET','manual_entry','N','min_chars','0')).to_clob
 );
 wwv_flow_imp_page.create_page_item(
  p_id=>wwv_flow_imp.id(27430604072875168)
@@ -9018,7 +9883,7 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'SAVE'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_when_type=>'REQUEST_EQUALS_CONDITION'
 ,p_internal_uid=>50000000000100271
 );
 wwv_flow_imp_page.create_page_process(
@@ -9031,7 +9896,7 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'DELETE'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_when_type=>'REQUEST_EQUALS_CONDITION'
 ,p_internal_uid=>50000000000100272
 );
 wwv_flow_imp_page.create_page_process(
@@ -9050,6 +9915,43 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_internal_uid=>50000000000100270
+);
+
+wwv_flow_imp_page.create_page_validation(
+ p_id=>wwv_flow_imp.id(99730000000007100)
+,p_validation_name=>'Required commentary_kind'
+,p_validation_sequence=>10
+,p_validation=>'P71_COMMENTARY_KIND'
+,p_validation_type=>'ITEM_NOT_NULL'
+,p_error_message=>'Enter commentary kind.'
+,p_validation_condition=>'SAVE'
+,p_validation_condition_type=>'REQUEST_EQUALS_CONDITION'
+,p_associated_item=>wwv_flow_imp.id(27430604072875168)
+,p_error_display_location=>'INLINE_WITH_FIELD_AND_NOTIFICATION'
+);
+wwv_flow_imp_page.create_page_validation(
+ p_id=>wwv_flow_imp.id(99730000000007101)
+,p_validation_name=>'Required title'
+,p_validation_sequence=>11
+,p_validation=>'P71_TITLE'
+,p_validation_type=>'ITEM_NOT_NULL'
+,p_error_message=>'Enter title.'
+,p_validation_condition=>'SAVE'
+,p_validation_condition_type=>'REQUEST_EQUALS_CONDITION'
+,p_associated_item=>wwv_flow_imp.id(27430604072875169)
+,p_error_display_location=>'INLINE_WITH_FIELD_AND_NOTIFICATION'
+);
+wwv_flow_imp_page.create_page_validation(
+ p_id=>wwv_flow_imp.id(99730000000007102)
+,p_validation_name=>'Required content'
+,p_validation_sequence=>12
+,p_validation=>'P71_CONTENT'
+,p_validation_type=>'ITEM_NOT_NULL'
+,p_error_message=>'Enter content.'
+,p_validation_condition=>'SAVE'
+,p_validation_condition_type=>'REQUEST_EQUALS_CONDITION'
+,p_associated_item=>wwv_flow_imp.id(27430604072875170)
+,p_error_display_location=>'INLINE_WITH_FIELD_AND_NOTIFICATION'
 );
 end;
 /
@@ -9190,6 +10092,7 @@ wwv_flow_imp_page.create_page(
 ,p_page_template_options=>'#DEFAULT#'
 ,p_required_role=>wwv_flow_imp.id(21969436581161538)
 ,p_protection_level=>'C'
+,p_inline_css=>'.t-Region-body:has(> details.chess-link-picker:not([open])) ~ .t-Region-buttons--bottom { display:none; }'
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(27430604072875188)
@@ -9209,8 +10112,10 @@ wwv_flow_imp_page.create_page_plug(
 ,p_plug_template=>4072358936313175081
 ,p_plug_display_sequence=>51
 ,p_query_type=>'SQL'
-,p_plug_source=>'select opening_id from orac_chess.chess_image_opening_v where image_id=:P81_IMAGE_ID'
+,p_plug_source=>'select opening_id unlink_target,opening_id from orac_chess.chess_image_opening_v where image_id=:P81_IMAGE_ID'
 ,p_plug_source_type=>'NATIVE_IR'
+,p_plug_display_condition_type=>'ITEM_IS_NOT_NULL'
+,p_plug_display_when_condition=>'P81_IMAGE_ID'
 );
 wwv_flow_imp_page.create_worksheet(
  p_id=>wwv_flow_imp.id(27430604072875204)
@@ -9237,6 +10142,17 @@ wwv_flow_imp_page.create_worksheet_column(
 ,p_rpt_show_filter_lov=>'1'
 ,p_use_as_row_header=>'N'
 );
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(99710000000081012)
+,p_db_column_name=>'UNLINK_TARGET'
+,p_display_order=>99
+,p_column_identifier=>'Z'
+,p_column_label=>'Unlink'
+,p_column_type=>'STRING'
+,p_column_link=>'javascript:apex.submit({request:''UNLINK_1'',set:{P81_UNLINK_OPENING_ID:''#UNLINK_TARGET!JS#''},validate:false});'
+,p_column_linktext=>'Unlink'
+,p_use_as_row_header=>'N'
+);
 wwv_flow_imp_page.create_worksheet_rpt(
  p_id=>wwv_flow_imp.id(27430604072875206)
 ,p_application_user=>'APXWS_DEFAULT'
@@ -9244,7 +10160,7 @@ wwv_flow_imp_page.create_worksheet_rpt(
 ,p_report_alias=>'50000000000100302'
 ,p_status=>'PUBLIC'
 ,p_is_default=>'Y'
-,p_report_columns=>'OPENING_ID'
+,p_report_columns=>'OPENING_ID:UNLINK_TARGET'
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(27430604072875212)
@@ -9253,8 +10169,10 @@ wwv_flow_imp_page.create_page_plug(
 ,p_plug_template=>4072358936313175081
 ,p_plug_display_sequence=>52
 ,p_query_type=>'SQL'
-,p_plug_source=>'select gambit_id from orac_chess.chess_image_gambit_v where image_id=:P81_IMAGE_ID'
+,p_plug_source=>'select gambit_id unlink_target,gambit_id from orac_chess.chess_image_gambit_v where image_id=:P81_IMAGE_ID'
 ,p_plug_source_type=>'NATIVE_IR'
+,p_plug_display_condition_type=>'ITEM_IS_NOT_NULL'
+,p_plug_display_when_condition=>'P81_IMAGE_ID'
 );
 wwv_flow_imp_page.create_worksheet(
  p_id=>wwv_flow_imp.id(27430604072875213)
@@ -9281,6 +10199,17 @@ wwv_flow_imp_page.create_worksheet_column(
 ,p_rpt_show_filter_lov=>'1'
 ,p_use_as_row_header=>'N'
 );
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(99710000000081042)
+,p_db_column_name=>'UNLINK_TARGET'
+,p_display_order=>99
+,p_column_identifier=>'Z'
+,p_column_label=>'Unlink'
+,p_column_type=>'STRING'
+,p_column_link=>'javascript:apex.submit({request:''UNLINK_2'',set:{P81_UNLINK_GAMBIT_ID:''#UNLINK_TARGET!JS#''},validate:false});'
+,p_column_linktext=>'Unlink'
+,p_use_as_row_header=>'N'
+);
 wwv_flow_imp_page.create_worksheet_rpt(
  p_id=>wwv_flow_imp.id(27430604072875215)
 ,p_application_user=>'APXWS_DEFAULT'
@@ -9288,7 +10217,7 @@ wwv_flow_imp_page.create_worksheet_rpt(
 ,p_report_alias=>'50000000000100311'
 ,p_status=>'PUBLIC'
 ,p_is_default=>'Y'
-,p_report_columns=>'GAMBIT_ID'
+,p_report_columns=>'GAMBIT_ID:UNLINK_TARGET'
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(27430604072875221)
@@ -9297,8 +10226,10 @@ wwv_flow_imp_page.create_page_plug(
 ,p_plug_template=>4072358936313175081
 ,p_plug_display_sequence=>53
 ,p_query_type=>'SQL'
-,p_plug_source=>'select variation_id from orac_chess.chess_image_variation_v where image_id=:P81_IMAGE_ID'
+,p_plug_source=>'select variation_id unlink_target,variation_id from orac_chess.chess_image_variation_v where image_id=:P81_IMAGE_ID'
 ,p_plug_source_type=>'NATIVE_IR'
+,p_plug_display_condition_type=>'ITEM_IS_NOT_NULL'
+,p_plug_display_when_condition=>'P81_IMAGE_ID'
 );
 wwv_flow_imp_page.create_worksheet(
  p_id=>wwv_flow_imp.id(27430604072875222)
@@ -9325,6 +10256,17 @@ wwv_flow_imp_page.create_worksheet_column(
 ,p_rpt_show_filter_lov=>'1'
 ,p_use_as_row_header=>'N'
 );
+wwv_flow_imp_page.create_worksheet_column(
+ p_id=>wwv_flow_imp.id(99710000000081072)
+,p_db_column_name=>'UNLINK_TARGET'
+,p_display_order=>99
+,p_column_identifier=>'Z'
+,p_column_label=>'Unlink'
+,p_column_type=>'STRING'
+,p_column_link=>'javascript:apex.submit({request:''UNLINK_3'',set:{P81_UNLINK_VARIATION_ID:''#UNLINK_TARGET!JS#''},validate:false});'
+,p_column_linktext=>'Unlink'
+,p_use_as_row_header=>'N'
+);
 wwv_flow_imp_page.create_worksheet_rpt(
  p_id=>wwv_flow_imp.id(27430604072875224)
 ,p_application_user=>'APXWS_DEFAULT'
@@ -9332,74 +10274,80 @@ wwv_flow_imp_page.create_worksheet_rpt(
 ,p_report_alias=>'50000000000100320'
 ,p_status=>'PUBLIC'
 ,p_is_default=>'Y'
-,p_report_columns=>'VARIATION_ID'
+,p_report_columns=>'VARIATION_ID:UNLINK_TARGET'
+);
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(99710000000081010)
+,p_plug_name=>'Link opening'
+,p_plug_template=>4072358936313175081
+,p_plug_display_sequence=>90
+,p_plug_source=>''
+,p_plug_source_type=>'NATIVE_STATIC'
+,p_parent_plug_id=>wwv_flow_imp.id(27430604072875203)
+,p_plug_header=>'<details class="chess-link-picker"><summary class="t-Button t-Button--icon t-Button--iconRight">Link <span class="t-Icon fa fa-link" aria-hidden="true"></span></summary>'
+,p_plug_footer=>'</details>'
 );
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(27430604072875208)
 ,p_button_sequence=>2
-,p_button_plug_id=>wwv_flow_imp.id(27430604072875203)
+,p_button_plug_id=>wwv_flow_imp.id(99710000000081010)
 ,p_button_name=>'LINK_1'
 ,p_button_action=>'SUBMIT'
 ,p_button_template_options=>'#DEFAULT#'
 ,p_button_template_id=>4072362960822175091
 ,p_button_image_alt=>'Link'
 ,p_button_position=>'CHANGE'
+,p_button_execute_validations=>'N'
+);
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(99710000000081040)
+,p_plug_name=>'Link gambit'
+,p_plug_template=>4072358936313175081
+,p_plug_display_sequence=>90
+,p_plug_source=>''
+,p_plug_source_type=>'NATIVE_STATIC'
+,p_parent_plug_id=>wwv_flow_imp.id(27430604072875212)
+,p_plug_header=>'<details class="chess-link-picker"><summary class="t-Button t-Button--icon t-Button--iconRight">Link <span class="t-Icon fa fa-link" aria-hidden="true"></span></summary>'
+,p_plug_footer=>'</details>'
 );
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(27430604072875217)
 ,p_button_sequence=>2
-,p_button_plug_id=>wwv_flow_imp.id(27430604072875212)
+,p_button_plug_id=>wwv_flow_imp.id(99710000000081040)
 ,p_button_name=>'LINK_2'
 ,p_button_action=>'SUBMIT'
 ,p_button_template_options=>'#DEFAULT#'
 ,p_button_template_id=>4072362960822175091
 ,p_button_image_alt=>'Link'
 ,p_button_position=>'CHANGE'
+,p_button_execute_validations=>'N'
+);
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(99710000000081070)
+,p_plug_name=>'Link variation'
+,p_plug_template=>4072358936313175081
+,p_plug_display_sequence=>90
+,p_plug_source=>''
+,p_plug_source_type=>'NATIVE_STATIC'
+,p_parent_plug_id=>wwv_flow_imp.id(27430604072875221)
+,p_plug_header=>'<details class="chess-link-picker"><summary class="t-Button t-Button--icon t-Button--iconRight">Link <span class="t-Icon fa fa-link" aria-hidden="true"></span></summary>'
+,p_plug_footer=>'</details>'
 );
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(27430604072875226)
 ,p_button_sequence=>2
-,p_button_plug_id=>wwv_flow_imp.id(27430604072875221)
+,p_button_plug_id=>wwv_flow_imp.id(99710000000081070)
 ,p_button_name=>'LINK_3'
 ,p_button_action=>'SUBMIT'
 ,p_button_template_options=>'#DEFAULT#'
 ,p_button_template_id=>4072362960822175091
 ,p_button_image_alt=>'Link'
 ,p_button_position=>'CHANGE'
+,p_button_execute_validations=>'N'
 );
-wwv_flow_imp_page.create_page_button(
- p_id=>wwv_flow_imp.id(27430604072875210)
-,p_button_sequence=>3
-,p_button_plug_id=>wwv_flow_imp.id(27430604072875203)
-,p_button_name=>'UNLINK_1'
-,p_button_action=>'SUBMIT'
-,p_button_template_options=>'#DEFAULT#'
-,p_button_template_id=>4072362960822175091
-,p_button_image_alt=>'Unlink'
-,p_button_position=>'CHANGE'
-);
-wwv_flow_imp_page.create_page_button(
- p_id=>wwv_flow_imp.id(27430604072875219)
-,p_button_sequence=>3
-,p_button_plug_id=>wwv_flow_imp.id(27430604072875212)
-,p_button_name=>'UNLINK_2'
-,p_button_action=>'SUBMIT'
-,p_button_template_options=>'#DEFAULT#'
-,p_button_template_id=>4072362960822175091
-,p_button_image_alt=>'Unlink'
-,p_button_position=>'CHANGE'
-);
-wwv_flow_imp_page.create_page_button(
- p_id=>wwv_flow_imp.id(27430604072875228)
-,p_button_sequence=>3
-,p_button_plug_id=>wwv_flow_imp.id(27430604072875221)
-,p_button_name=>'UNLINK_3'
-,p_button_action=>'SUBMIT'
-,p_button_template_options=>'#DEFAULT#'
-,p_button_template_id=>4072362960822175091
-,p_button_image_alt=>'Unlink'
-,p_button_position=>'CHANGE'
-);
+
+
+
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(27430604072875196)
 ,p_button_sequence=>10
@@ -9422,6 +10370,10 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_image_alt=>'Delete'
 ,p_button_position=>'CHANGE'
 ,p_confirm_message=>'Delete this record? Referenced records cannot be deleted.'
+,p_button_condition=>'P81_IMAGE_ID'
+,p_button_condition_type=>'ITEM_IS_NOT_NULL'
+,p_button_execute_validations=>'N'
+,p_confirm_style=>'danger'
 );
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(27430604072875198)
@@ -9563,43 +10515,46 @@ wwv_flow_imp_page.create_page_item(
  p_id=>wwv_flow_imp.id(27430604072875207)
 ,p_name=>'P81_LINK_OPENING_ID'
 ,p_item_sequence=>1
-,p_item_plug_id=>wwv_flow_imp.id(27430604072875203)
+,p_item_plug_id=>wwv_flow_imp.id(99710000000081010)
 ,p_prompt=>'Link Opening Id'
-,p_display_as=>'NATIVE_SELECT_LIST'
-,p_lov=>'select name d,opening_id r from orac_chess.chess_opening_v order by name'
+,p_display_as=>'NATIVE_POPUP_LOV'
+,p_lov=>'select name d,opening_id r from orac_chess.chess_opening_v where opening_id not in (select opening_id from orac_chess.chess_image_opening_v where image_id=:P81_IMAGE_ID) order by name'
 ,p_lov_display_null=>'YES'
 ,p_lov_null_text=>'- None -'
 ,p_field_template=>1609121967514267634
 ,p_item_template_options=>'#DEFAULT#'
 ,p_lov_display_extra=>'NO'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('case_sensitive','N','display_as','POPUP','match_type','CONTAINS','initial_fetch','FIRST_ROWSET','manual_entry','N','min_chars','0')).to_clob
 );
 wwv_flow_imp_page.create_page_item(
  p_id=>wwv_flow_imp.id(27430604072875216)
 ,p_name=>'P81_LINK_GAMBIT_ID'
 ,p_item_sequence=>1
-,p_item_plug_id=>wwv_flow_imp.id(27430604072875212)
+,p_item_plug_id=>wwv_flow_imp.id(99710000000081040)
 ,p_prompt=>'Link Gambit Id'
-,p_display_as=>'NATIVE_SELECT_LIST'
-,p_lov=>'select name d,gambit_id r from orac_chess.chess_gambit_v order by name'
+,p_display_as=>'NATIVE_POPUP_LOV'
+,p_lov=>'select name d,gambit_id r from orac_chess.chess_gambit_v where gambit_id not in (select gambit_id from orac_chess.chess_image_gambit_v where image_id=:P81_IMAGE_ID) order by name'
 ,p_lov_display_null=>'YES'
 ,p_lov_null_text=>'- None -'
 ,p_field_template=>1609121967514267634
 ,p_item_template_options=>'#DEFAULT#'
 ,p_lov_display_extra=>'NO'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('case_sensitive','N','display_as','POPUP','match_type','CONTAINS','initial_fetch','FIRST_ROWSET','manual_entry','N','min_chars','0')).to_clob
 );
 wwv_flow_imp_page.create_page_item(
  p_id=>wwv_flow_imp.id(27430604072875225)
 ,p_name=>'P81_LINK_VARIATION_ID'
 ,p_item_sequence=>1
-,p_item_plug_id=>wwv_flow_imp.id(27430604072875221)
+,p_item_plug_id=>wwv_flow_imp.id(99710000000081070)
 ,p_prompt=>'Link Variation Id'
-,p_display_as=>'NATIVE_SELECT_LIST'
-,p_lov=>'select name d,variation_id r from orac_chess.chess_variation_v order by name'
+,p_display_as=>'NATIVE_POPUP_LOV'
+,p_lov=>'select name d,variation_id r from orac_chess.chess_variation_v where variation_id not in (select variation_id from orac_chess.chess_image_variation_v where image_id=:P81_IMAGE_ID) order by name'
 ,p_lov_display_null=>'YES'
 ,p_lov_null_text=>'- None -'
 ,p_field_template=>1609121967514267634
 ,p_item_template_options=>'#DEFAULT#'
 ,p_lov_display_extra=>'NO'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('case_sensitive','N','display_as','POPUP','match_type','CONTAINS','initial_fetch','FIRST_ROWSET','manual_entry','N','min_chars','0')).to_clob
 );
 wwv_flow_imp_page.create_page_process(
  p_id=>wwv_flow_imp.id(27430604072875200)
@@ -9620,7 +10575,7 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'SAVE'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_when_type=>'REQUEST_EQUALS_CONDITION'
 ,p_internal_uid=>50000000000100296
 );
 wwv_flow_imp_page.create_page_process(
@@ -9633,7 +10588,7 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'DELETE'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_when_type=>'REQUEST_EQUALS_CONDITION'
 ,p_internal_uid=>50000000000100297
 );
 wwv_flow_imp_page.create_page_process(
@@ -9642,11 +10597,11 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
 ,p_process_name=>'LINK_1'
-,p_process_sql_clob=>'declare l_version number; begin orac_chess.chess_admin_api.link_image_opening(:P81_IMAGE_ID,:P81_LINK_OPENING_ID,:P81_ROW_VERSION,true,l_version); :P81_ROW_VERSION:=l_version; end;'
+,p_process_sql_clob=>'declare l_version number; begin if :P81_IMAGE_ID is null then raise_application_error(-20014,''Save this image before changing links.''); end if; if :P81_LINK_OPENING_ID is null then raise_application_error(-20014,''Choose a record to link.''); end if;  orac_chess.chess_admin_api.link_image_opening(:P81_IMAGE_ID,:P81_LINK_OPENING_ID,:P81_ROW_VERSION,true,l_version); :P81_ROW_VERSION:=l_version; end;'
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'LINK_1'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_when_type=>'REQUEST_EQUALS_CONDITION'
 ,p_internal_uid=>50000000000100305
 );
 wwv_flow_imp_page.create_page_process(
@@ -9655,11 +10610,11 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
 ,p_process_name=>'UNLINK_1'
-,p_process_sql_clob=>'declare l_version number; begin orac_chess.chess_admin_api.link_image_opening(:P81_IMAGE_ID,:P81_LINK_OPENING_ID,:P81_ROW_VERSION,false,l_version); :P81_ROW_VERSION:=l_version; end;'
+,p_process_sql_clob=>'declare l_version number; begin if :P81_IMAGE_ID is null then raise_application_error(-20014,''Save this image before changing links.''); end if; if :P81_UNLINK_OPENING_ID is null then raise_application_error(-20014,''Choose a record to unlink.''); end if;  orac_chess.chess_admin_api.link_image_opening(:P81_IMAGE_ID,:P81_UNLINK_OPENING_ID,:P81_ROW_VERSION,false,l_version); :P81_ROW_VERSION:=l_version; end;'
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'UNLINK_1'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_when_type=>'REQUEST_EQUALS_CONDITION'
 ,p_internal_uid=>50000000000100307
 );
 wwv_flow_imp_page.create_page_process(
@@ -9668,11 +10623,11 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
 ,p_process_name=>'LINK_2'
-,p_process_sql_clob=>'declare l_version number; begin orac_chess.chess_admin_api.link_image_gambit(:P81_IMAGE_ID,:P81_LINK_GAMBIT_ID,:P81_ROW_VERSION,true,l_version); :P81_ROW_VERSION:=l_version; end;'
+,p_process_sql_clob=>'declare l_version number; begin if :P81_IMAGE_ID is null then raise_application_error(-20014,''Save this image before changing links.''); end if; if :P81_LINK_GAMBIT_ID is null then raise_application_error(-20014,''Choose a record to link.''); end if;  orac_chess.chess_admin_api.link_image_gambit(:P81_IMAGE_ID,:P81_LINK_GAMBIT_ID,:P81_ROW_VERSION,true,l_version); :P81_ROW_VERSION:=l_version; end;'
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'LINK_2'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_when_type=>'REQUEST_EQUALS_CONDITION'
 ,p_internal_uid=>50000000000100314
 );
 wwv_flow_imp_page.create_page_process(
@@ -9681,11 +10636,11 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
 ,p_process_name=>'UNLINK_2'
-,p_process_sql_clob=>'declare l_version number; begin orac_chess.chess_admin_api.link_image_gambit(:P81_IMAGE_ID,:P81_LINK_GAMBIT_ID,:P81_ROW_VERSION,false,l_version); :P81_ROW_VERSION:=l_version; end;'
+,p_process_sql_clob=>'declare l_version number; begin if :P81_IMAGE_ID is null then raise_application_error(-20014,''Save this image before changing links.''); end if; if :P81_UNLINK_GAMBIT_ID is null then raise_application_error(-20014,''Choose a record to unlink.''); end if;  orac_chess.chess_admin_api.link_image_gambit(:P81_IMAGE_ID,:P81_UNLINK_GAMBIT_ID,:P81_ROW_VERSION,false,l_version); :P81_ROW_VERSION:=l_version; end;'
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'UNLINK_2'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_when_type=>'REQUEST_EQUALS_CONDITION'
 ,p_internal_uid=>50000000000100316
 );
 wwv_flow_imp_page.create_page_process(
@@ -9694,11 +10649,11 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
 ,p_process_name=>'LINK_3'
-,p_process_sql_clob=>'declare l_version number; begin orac_chess.chess_admin_api.link_image_variation(:P81_IMAGE_ID,:P81_LINK_VARIATION_ID,:P81_ROW_VERSION,true,l_version); :P81_ROW_VERSION:=l_version; end;'
+,p_process_sql_clob=>'declare l_version number; begin if :P81_IMAGE_ID is null then raise_application_error(-20014,''Save this image before changing links.''); end if; if :P81_LINK_VARIATION_ID is null then raise_application_error(-20014,''Choose a record to link.''); end if;  orac_chess.chess_admin_api.link_image_variation(:P81_IMAGE_ID,:P81_LINK_VARIATION_ID,:P81_ROW_VERSION,true,l_version); :P81_ROW_VERSION:=l_version; end;'
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'LINK_3'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_when_type=>'REQUEST_EQUALS_CONDITION'
 ,p_internal_uid=>50000000000100323
 );
 wwv_flow_imp_page.create_page_process(
@@ -9707,11 +10662,11 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_PLSQL'
 ,p_process_name=>'UNLINK_3'
-,p_process_sql_clob=>'declare l_version number; begin orac_chess.chess_admin_api.link_image_variation(:P81_IMAGE_ID,:P81_LINK_VARIATION_ID,:P81_ROW_VERSION,false,l_version); :P81_ROW_VERSION:=l_version; end;'
+,p_process_sql_clob=>'declare l_version number; begin if :P81_IMAGE_ID is null then raise_application_error(-20014,''Save this image before changing links.''); end if; if :P81_UNLINK_VARIATION_ID is null then raise_application_error(-20014,''Choose a record to unlink.''); end if;  orac_chess.chess_admin_api.link_image_variation(:P81_IMAGE_ID,:P81_UNLINK_VARIATION_ID,:P81_ROW_VERSION,false,l_version); :P81_ROW_VERSION:=l_version; end;'
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when=>'UNLINK_3'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_when_type=>'REQUEST_EQUALS_CONDITION'
 ,p_internal_uid=>50000000000100325
 );
 wwv_flow_imp_page.create_page_process(
@@ -9729,6 +10684,57 @@ wwv_flow_imp_page.create_page_process(
 ,p_process_clob_language=>'PLSQL'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_internal_uid=>50000000000100295
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(99710000000081011)
+,p_name=>'P81_UNLINK_OPENING_ID'
+,p_item_sequence=>99
+,p_item_plug_id=>wwv_flow_imp.id(27430604072875203)
+,p_display_as=>'NATIVE_HIDDEN'
+,p_protection_level=>'N'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('value_protected','N')).to_clob
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(99710000000081041)
+,p_name=>'P81_UNLINK_GAMBIT_ID'
+,p_item_sequence=>99
+,p_item_plug_id=>wwv_flow_imp.id(27430604072875212)
+,p_display_as=>'NATIVE_HIDDEN'
+,p_protection_level=>'N'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('value_protected','N')).to_clob
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(99710000000081071)
+,p_name=>'P81_UNLINK_VARIATION_ID'
+,p_item_sequence=>99
+,p_item_plug_id=>wwv_flow_imp.id(27430604072875221)
+,p_display_as=>'NATIVE_HIDDEN'
+,p_protection_level=>'N'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('value_protected','N')).to_clob
+);
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(99710000000081990)
+,p_plug_name=>'Save first'
+,p_plug_template=>4072358936313175081
+,p_plug_display_sequence=>90
+,p_plug_source=>'<p role="status">Save this image before adding relationships or variations.</p>'
+,p_plug_source_type=>'NATIVE_STATIC'
+,p_plug_display_condition_type=>'ITEM_IS_NULL'
+,p_plug_display_when_condition=>'P81_IMAGE_ID'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('expand_shortcuts','N','output_as','HTML','show_line_breaks','N')).to_clob
+);
+
+wwv_flow_imp_page.create_page_validation(
+ p_id=>wwv_flow_imp.id(99730000000008100)
+,p_validation_name=>'Required accessibility_text'
+,p_validation_sequence=>10
+,p_validation=>'P81_ACCESSIBILITY_TEXT'
+,p_validation_type=>'ITEM_NOT_NULL'
+,p_error_message=>'Enter alternative text.'
+,p_validation_condition=>'SAVE'
+,p_validation_condition_type=>'REQUEST_EQUALS_CONDITION'
+,p_associated_item=>wwv_flow_imp.id(27430604072875194)
+,p_error_display_location=>'INLINE_WITH_FIELD_AND_NOTIFICATION'
 );
 end;
 /
@@ -10035,7 +11041,7 @@ end;'
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_internal_uid=>88000000000110018
 ,p_process_when=>'SAVE'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_when_type=>'REQUEST_EQUALS_CONDITION'
 );
 wwv_flow_imp_page.create_page_process(
  p_id=>wwv_flow_imp.id(88000000000110019)
@@ -10048,7 +11054,7 @@ wwv_flow_imp_page.create_page_process(
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_internal_uid=>88000000000110019
 ,p_process_when=>'DELETE'
-,p_process_when_type=>'REQUEST_IN_CONDITION'
+,p_process_when_type=>'REQUEST_EQUALS_CONDITION'
 );
 wwv_flow_imp_page.create_page_branch(
  p_id=>wwv_flow_imp.id(88000000000110020)
@@ -10059,6 +11065,20 @@ wwv_flow_imp_page.create_page_branch(
 ,p_branch_sequence=>10
 ,p_branch_condition_type=>'REQUEST_IN_CONDITION'
 ,p_branch_condition=>'SAVE,DELETE'
+);
+
+
+wwv_flow_imp_page.create_page_validation(
+ p_id=>wwv_flow_imp.id(99730000000011100)
+,p_validation_name=>'Required creator'
+,p_validation_sequence=>10
+,p_validation=>'P111_CREATOR'
+,p_validation_type=>'ITEM_NOT_NULL'
+,p_error_message=>'Enter creator.'
+,p_validation_condition=>'SAVE'
+,p_validation_condition_type=>'REQUEST_EQUALS_CONDITION'
+,p_associated_item=>wwv_flow_imp.id(88000000000110011)
+,p_error_display_location=>'INLINE_WITH_FIELD_AND_NOTIFICATION'
 );
 end;
 /

@@ -52,11 +52,12 @@ only the key, kind and entity identity columns, preserving keys across renames.
 It does not export ownership, tombstones or baseline JSON. No grants are added.
 Review renames carefully when capturing through public views.
 
-`chess_content_source.sql` and `chess_eco_code.sql` use insert/update MERGEs;
-editing a publisher's author/notes or an ECO description in the reviewed snapshot
-updates that reference row on deployment. Publisher versions and timestamps change
-only when its actual values change. These installation-owned reference values
-are authoritative. Omitted rows are retained.
+`chess_content_source.sql` inserts missing publishers with the captured author
+and notes. Existing publishers retain their author, notes, timestamps and row
+version, including administrator edits. Change existing publisher details through
+Content Sources rather than expecting a seed rerun to overwrite them. Omitted
+rows are retained. `chess_eco_code.sql` continues to update installation-owned
+ECO descriptions when their reviewed snapshot value changes.
 
 `chess_catalogue.sql` uses `chess_catalogue_api.apply_catalogue` rather than raw
 MERGEs: it validates and resolves parents, preserves stable identities, applies
@@ -74,13 +75,15 @@ nulls, whitespace and descriptions larger than 32 KB. `--check` reports stale
 files and exits nonzero without writing. Review the snapshot and all SQL together
 before a managed plugin deployment. Rollback retains instructional data.
 
-The controller path is `pluginController.xml` → `08_content_source.xml` and
-`13_eco_reference.xml` for references, then `15_eco_seed_batches.xml` →
-`18_catalogue_sync.xml` for the private API, followed by current catalogue/video
-SQL. The historical bootstrap, starter, description and catalogue release files
-remain unchanged on disk; their data includes are retired from active deployment.
-Existing Liquibase history remains intact, and new current identities work for
-both fresh installation and upgrade. No checksum clearing is required.
+The controller path is `pluginController.xml` → `08_content_source.xml` for
+publisher structure and existing-video backfill, then `13_eco_reference.xml` for
+ECO references. After the APIs and `17_continuation.xml`, the three immutable
+creator corrections run before the current `chess_content_source.sql` seed.
+Current catalogue/video SQL follows through `15_eco_seed_batches.xml` →
+`18_catalogue_sync.xml`. Historical bootstrap, starter, description and catalogue
+release files remain unchanged on disk; their data includes are retired from
+active deployment. Existing Liquibase history remains intact. No checksum
+clearing is required.
 
 ## Tactical and strategic concepts
 

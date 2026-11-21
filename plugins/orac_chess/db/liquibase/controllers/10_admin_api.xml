@@ -14,4 +14,7 @@
   <include file="../../schema/package_body/chess_image_api.sql" relativeToChangelogFile="true"/>
   <include file="../../schema/grant/chess_admin_reads.sql" relativeToChangelogFile="true"/>
   <include file="../../schema/grant/chess_admin_execute.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/package_spec/chess_video_metadata_api.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/package_body/chess_video_metadata_api.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/grant/chess_video_metadata_api.sql" relativeToChangelogFile="true"/>
 </databaseChangeLog>

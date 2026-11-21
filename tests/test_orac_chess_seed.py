@@ -116,7 +116,6 @@ def test_youtube_url_forms(batch: Path, url: str) -> None:
         ({"Video URL": "https://youtube.com/watch?v=short"}, "Video URL"),
         ({"Video URL": "https://youtube.com.evil/watch?v=abcdefghijk"}, "Video URL"),
         ({"External Video Id": "different12"}, "External Video Id"),
-        ({"Platform": "Other"}, "External Video Id"),
         ({"Title": " "}, "Title"),
         ({"Title": "x" * 501}, "Title"),
         ({"Creator": "x" * 301}, "Creator"),
@@ -316,7 +315,7 @@ def test_once_only_controller_and_check() -> None:
 
 
 def test_non_youtube_and_optional_fields(batch: Path) -> None:
-    """Other platforms require explicit IDs and optional creator may remain blank."""
+    """Other platforms use full URL identities and optional creator may remain blank."""
     write_csv(
         batch / "videos.csv",
         seed.VIDEO_REQUIRED + seed.VIDEO_OPTIONAL,
@@ -338,7 +337,20 @@ def test_non_youtube_and_optional_fields(batch: Path) -> None:
         row["external_video_id"],
         row["creator"],
         row["duration_seconds"],
-    ) == ("Other", "external-1", "", 1)
+    ) == ("Other", "https://example.test/video", "", 1)
+
+
+def test_non_youtube_full_length_url_identity(batch: Path) -> None:
+    """New seed batches round-trip the same complete URL identity as the public API."""
+    url = "https://example.test/" + "x" * (2048 - len("https://example.test/"))
+    write_csv(
+        batch / "videos.csv",
+        seed.VIDEO_REQUIRED + seed.VIDEO_OPTIONAL,
+        [video(**{"Platform": "Other", "External Video Id": "", "Video URL": url})],
+    )
+    row = seed.load_batch(batch)["videos"][0]
+    assert row["external_video_id"] == url
+    assert "l_external varchar2(2048)" in seed.generate(batch)
 
 
 def test_large_pgn_is_packaged_losslessly(batch: Path) -> None:

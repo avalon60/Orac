@@ -22,13 +22,14 @@ def test_consumer_grants_are_only_explicit_reads_and_public_apis() -> None:
     assert len(bridge) == 12
     assert all(privilege == "read" and name.startswith("chess_query_") and name.endswith("_v") for privilege, name in bridge)
     grants = [grant for grant in grants if grant[2] != "orac_plugin"]
-    assert len(grants) == 29
+    assert len(grants) == 30
     assert ('select', 'chess_video_concept_v', 'orac_apx_pub') in grants
     assert ('select', 'chess_content_source_v', 'orac_apx_pub') in grants
     assert ('select', 'chess_eco_code_v', 'orac_apx_pub') in grants
     assert all(grantee == 'orac_apx_pub' for _, _, grantee in grants)
     assert {name for privilege, name, _ in grants if privilege == 'execute'} == {
         'chess_admin_api', 'chess_game_api', 'chess_variation_api', 'chess_image_api',
+        'chess_video_metadata_api',
     }
     assert all(name.endswith('_v') for privilege, name, _ in grants if privilege == 'select')
     assert {privilege for privilege, _, _ in grants} == {'select', 'execute'}
@@ -207,6 +208,7 @@ def test_video_url_defaults_only_recognised_youtube_ids() -> None:
         ('YouTube', 'http://www.youtu.be/dQw4w9WgXcQ', 'dQw4w9WgXcQ'),
         ('YouTube', 'https://m.youtube.com/shorts/dQw4w9WgXcQ', 'dQw4w9WgXcQ'),
         ('YouTube', 'https://youtube.com/embed/dQw4w9WgXcQ?start=4', 'dQw4w9WgXcQ'),
+        ('YouTube', 'https://youtube.com/live/dQw4w9WgXcQ', 'dQw4w9WgXcQ'),
     ]
     rejected = [
         '', 'not a URL', '/watch?v=dQw4w9WgXcQ',
@@ -225,31 +227,31 @@ def test_video_url_defaults_only_recognised_youtube_ids() -> None:
         'https://youtu.be/dQw4w9WgXcQ/extra',
         'https://youtube.com/embed/short',
     ]
-    cases.extend(('YouTube', url, 'manual-value') for url in rejected)
-    cases.extend((platform, 'https://youtube.com/watch?v=dQw4w9WgXcQ', 'manual-value')
+    cases.extend(('YouTube', url, url) for url in rejected)
+    cases.extend((platform, 'https://youtube.com/watch?v=dQw4w9WgXcQ', 'https://youtube.com/watch?v=dQw4w9WgXcQ')
                  for platform in ('TikTok', 'Instagram', 'Twitch', 'Vimeo', 'Facebook', 'Other', 'youtube', ''))
     harness = '''const assert = require("node:assert/strict");
 const code = CODE;
 for (const [platform, url, expected] of CASES) {
     const values = {P41_PLATFORM: platform, P41_VIDEO_URL: url,
                     P41_EXTERNAL_VIDEO_ID: "manual-value"};
+    const window = {chessYouTubeMetadata: () => {}};
     const apex = {item: name => ({getValue: () => values[name],
                                 setValue: value => {values[name] = value;}})};
-    new Function("apex", code)(apex);
+    new Function("apex", "window", code)(apex, window);
     assert.equal(values.P41_EXTERNAL_VIDEO_ID, expected, platform + ": " + url);
 }
 '''.replace('CODE', json.dumps(javascript)).replace('CASES', json.dumps(cases))
     subprocess.run(['node', '-e', harness], check=True, text=True)
 
 
-def test_video_url_precedes_editable_external_id_as_requested() -> None:
-    """The stakeholder explicitly requested URL before the editable ID field."""
+def test_video_url_is_visible_and_derived_external_id_is_hidden() -> None:
+    """URL remains editable while its derived external ID is hidden."""
     source = (ROOT / 'apex/orac_chess_admin.sql').read_text()
-    for item, sequence in (('P41_VIDEO_URL', 20), ('P41_EXTERNAL_VIDEO_ID', 30)):
+    for item, sequence in (('P41_VIDEO_URL', 10), ('P41_EXTERNAL_VIDEO_ID', 30)):
         definition = source.split(f"p_name=>'{item}'", 1)[1].split('\n);', 1)[0]
         assert f'p_item_sequence=>{sequence}\n' in definition
-        assert "p_display_as=>'NATIVE_TEXT_FIELD'" in definition
-        assert "'disabled', 'N'" in definition
+        assert ("p_display_as=>'NATIVE_HIDDEN'" if item.endswith("EXTERNAL_VIDEO_ID") else "p_display_as=>'NATIVE_TEXT_FIELD'") in definition
 
 
 def test_video_report_urls_open_in_a_safe_new_tab() -> None:
@@ -341,8 +343,8 @@ def test_video_creator_popup_searches_source_and_author_but_returns_creator() ->
     assert "p_display_as=>'NATIVE_POPUP_LOV'" in item
     assert "p_named_lov=>'CHESS_CONTENT_SOURCES'" in item
     assert "p_lov_display_null=>'YES'" in item
-    assert "p_lov_display_extra=>'NO'" in item
-    assert "'manual_entry', 'N'" in item
+    assert "p_lov_display_extra=>'YES'" in item
+    assert "'manual_entry', 'Y'" in item
 
 
 def test_eco_editors_stage_changes_and_keep_context_read_only() -> None:
@@ -499,54 +501,26 @@ values.KEY=''; window.chessVideoAction('DIALOG'); assert.equal(alerts,1);
         subprocess.run(['node', '-e', harness], check=True, text=True)
 
 
-def test_related_video_search_filters_choices_after_region_refresh() -> None:
-    """Search titles, creators and platforms without hiding linked videos."""
-    import subprocess
-
+def test_related_video_native_lov_searches_only_unlinked_candidates() -> None:
+    """Native selection searches descriptors while the linked report stays independent."""
     source = (ROOT / 'apex/orac_chess_admin.sql').read_text()
-    for page in (11, 21, 51):
+    for page, subject in ((11, 'opening'), (21, 'gambit'), (51, 'concept')):
         content = source.split(f'prompt --application/pages/page_{page:05d}', 1)[1].split('prompt --application/pages/', 1)[0]
-        # Decode the export string and then the dynamic PL/SQL HTML literal.
-        exported_line = next(line for line in content.splitlines() if 'oninput=' in line)
-        plsql = re.fullmatch(r"'((?:[^']|'')*)',?", exported_line).group(1).replace("''", "'")
-        html = re.search(r"l_html := l_html \|\| '((?:[^']|'')*)';", plsql).group(1).replace("''", "'")
-        javascript = re.search(r'oninput="([^"]+)"', html).group(1)
-        harness = r'''const assert = require('node:assert/strict');
-const linked = {textContent:'Already linked lesson', hidden:false};
-const row = textContent => ({textContent, hidden:false});
-let choices = [row('Queen Gambit basics — Alice — YouTube'),
-               row('Sicilian lesson — ChessVibes — Vimeo'),
-               row('Endgame ideas — Bob — PeerTube')];
-let query = '';
-const apex = {region:name=>{
-  assert.equal(name,'related_videos');
-  return {widget:()=>null, element:{find:selector=>({each:callback=>{
-    const rows = selector === '.chess-video-choice' ? choices : [...choices, linked];
-    rows.forEach(item=>callback.call(item));
-  }})}};
-}};
-const document = {getElementById:id=>{
-  assert.equal(id,'video_search'); return {value:query};
-}};
-const filter = new Function('apex','document',CODE);
-const search = (value, expected) => {
-  query=value; filter(apex,document);
-  assert.deepEqual(choices.map(item=>item.hidden),expected);
-  assert.equal(linked.hidden,false);
-};
-search('gAmBiT',[false,true,true]);
-search('cHeSsViBeS',[true,false,true]);
-search('pEeRtUbE',[true,true,false]);
-search('no matching lesson',[true,true,true]);
-search('',[false,false,false]);
-// A region refresh replaces the available rows; subsequent input uses those rows.
-const previousChoices = choices;
-choices = [row('New opening — Carol — Vimeo'),row('Fresh gambit — Dan — YouTube')];
-search('GaMbIt',[true,false]);
-assert.deepEqual(previousChoices.map(item=>item.hidden),[false,false,false]);
-search('',[false,false]);
-'''.replace('CODE', json.dumps(javascript))
-        subprocess.run(['node', '-e', harness], check=True, text=True, timeout=30)
+        picker = next(block for block in re.findall(r'create_page_item\(.*?\n\);', content, re.S)
+                      if f"p_name=>'P{page}_LINK_VIDEO'" in block)
+        assert "p_display_as=>'NATIVE_POPUP_LOV'" in picker
+        disclosure = next(block for block in re.findall(r'create_page_plug\(.*?\n\);', content, re.S)
+                          if "p_plug_name=>'Link video'" in block)
+        assert "p_plug_display_condition_type=>'ITEM_IS_NOT_NULL'" in disclosure
+        assert f"p_plug_display_when_condition=>'P{page}_{subject.upper()}_ID'" in disclosure
+        assert "v.title || '' - '' || v.creator || '' - '' || v.platform" in picker
+        assert f'chess_video_{subject}_v' in picker
+        assert 'not exists (select 1' in picker
+        assert "'manual_entry','N'" in picker
+        assert 'CONFIRM_LINK_VIDEO' in content
+        assert 'Choose a video to link.' in content
+        assert 'length(apex_application.g_x03)>20' in content
+        assert 'oninput=' not in content
 
 
 def test_video_modal_uses_protected_origin_and_safe_subject_links() -> None:
@@ -570,7 +544,7 @@ def test_video_modal_uses_protected_origin_and_safe_subject_links() -> None:
         assert f'to_number(apex_application.g_x06) != :P{page}_{subject}_ID' in content
         assert "regexp_like(apex_application.g_x02,''^[0-9]+$'')" in content
         assert "p_clear_cache=>''41''" in content
-        assert 'apex_escape.html(r.platform)' in content
+        assert "v.platform d" in content
         assert 'not exists (select 1 from orac_chess.chess_video_' in content
 
 
@@ -633,12 +607,12 @@ def test_related_video_descriptors_use_encoding_safe_html_separators() -> None:
             content = source.split(f'prompt --application/pages/page_{page:05d}', 1)[1].split('prompt --application/pages/', 1)[0]
             region = next(block for block in re.findall(r'create_page_plug\(.*?\n\);', content, re.S)
                           if "p_region_name=>'related_videos'" in block)
-            assert region.count(' - ') == 3
+            assert region.count(' - ') == 1
             assert '—' not in region
             assert '\ufffd' not in region
             assert "apex_escape.html(r.title)" in region
             assert "apex_escape.html(r.creator)" in region
-            assert "apex_escape.html(r.platform)" in region
+            assert "v.platform d" in content
 
 
 def test_link_video_disclosures_look_like_buttons() -> None:
