@@ -2241,3 +2241,68 @@ The relevant source tests passed (88 tests), selected portable seed generation
 checks passed, and whitespace checks passed. A complete fresh installation and
 full upgrade through this revised controller chain have not been executed;
 those remain separate verification from the successful scoped live corrections.
+
+
+## ORAC-CHESS-3 — Game PGN preview, source verification, 21-Nov-2026
+
+Page 61 now opens on PGN with a local preview and Fill empty fields from PGN;
+Game details and ECO Codes have separate selector choices. Save, conditional
+Delete and Cancel remain outside the selector. The existing save/delete APIs,
+row version, protected identity, authorisation and request conditions remain.
+The preview reads unsaved PGN on mount and Update preview, validates normal and
+FEN setup games through the existing strict parser, and makes no AJAX or save
+request. Empty or invalid text clears the board. Recovery generation strips
+write controls and keeps the PGN display read-only.
+
+Local verification passed: Node model/viewer/APEX adapter suites; 63 Python tests
+across PGN viewer, APEX maintenance, MLE runtime and administration; viewer, ECO
+and recovery generator freshness checks; and whitespace checks. Tests cover
+unsaved preview updates, FEN setup, invalid/empty input, failed preview status,
+zero server requests, disposal, selector order and membership, action placement,
+page-local component uniqueness and the absent page-61 PGN_VIEWER callback.
+The repository-wide P61 dependency sweep found compatible metadata/date tests;
+no database, package, grant, manifest or application identity changes are needed.
+
+DEV import and authenticated browser checks are pending explicit approval for
+the privileged import. The target remains FREEPDB1 / ORAC / application 10030 /
+ORAC_APX_PUB. Use the existing host receipt-aware APEX-only installer with a fresh
+live backup and compare scope before import, preserving unrelated Builder edits.
+After import, check create/edit, selector choices, visible actions, unsaved header
+fill and preview, Save/Delete/Cancel, and responsive layout. No installed or
+browser behaviour is claimed by this source verification.
+
+### ORAC-CHESS-3 — DEV import, 21-Nov-2026
+
+After explicit user approval, the receipt-aware APEX-only import succeeded in
+FREEPDB1, workspace ORAC, application 10030 (ORAC_CHESS_ADMIN), parsing schema
+ORAC_APX_PUB. A fresh live backup supplied the scoped import; all unrelated pages
+and existing viewer assets were retained. Post-import export comparison confirms
+that page 61 is the only changed page, and all 36 new content-addressed viewer
+assets match the repository bytes exactly.
+
+Installed APEX metadata confirms View, PGN, Game details and ECO Codes, with
+SAVE, DELETE and CANCEL in the independent Actions region and HEADERS in PGN.
+The Orac runner was paused under the maintenance procedure and restored; its
+TCP listener is healthy. Backup, scoped source, import log and installed export
+are under `/tmp/chess-game-pgn-20261121/`. Authenticated visual interaction with
+the installed form remains unverified.
+
+### Game action bar correction — DEV import, 21-Nov-2026
+
+The Game page now uses the same title-free button-region template and fixed
+footer styling as Opening and Gambit. Cancel and Delete use the left-hand slots;
+Save uses the right-hand slot. The region remains outside the region selector.
+The recovery export was regenerated and its consistency check passes.
+
+The receipt-aware DEV10030 import succeeded. Fresh installed-export checks
+confirm the footer template and button positions, and that page 61 is the only
+changed page. Backup, import log and post-import export are under
+`/tmp/chess-game-actions-20261121/`. The runner was restored after maintenance.
+Browser verification reached the login page because the session expired during
+import; the rendered correction remains unverified pending sign-in.
+
+Focused source checks pass. The broader APEX maintenance suite reports 9 passed
+and 6 failed: existing checks on Save first HTML attribute formatting, closed
+link disclosure CSS, and video identity protection declarations. These failures
+concern other pages and were not changed by this footer correction. The earlier
+63-test result above predates the refreshed APEX export formatting.

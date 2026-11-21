@@ -5,7 +5,7 @@
  * Usage: mountAll(document); bootstrap.mjs installs APEX lifecycle handlers.
  */
 import {PgnViewer} from './viewer.mjs';
-import {relationship} from './model.mjs';
+import {relationship, gameStartingFen} from './model.mjs';
 const mounts = new Map();
 const node = (tag, text) => {const el=document.createElement(tag); if(text !== undefined) el.textContent=text; return el;};
 
@@ -70,19 +70,20 @@ export function mount(container) {
             if(data.lines.length) choose(data.lines[0].id); else {message.textContent='No PGN lines are available for this subject.';select.disabled=true;}
         } catch(error) {if(!disposed && ticket===sequence) message.textContent=error.message;}
     }
-    if(page==='31') {
+    if(page==='31' || page==='61') {
         const update=node('button','Update preview');update.type='button';container.prepend(update);
         const preview=async()=>{
             const ticket=++sequence;
             viewer.clear(); message.textContent='Updating preview…';
             try {
-                let fen=apex.item('P31_STARTING_FEN').getValue() || null;
-                const parentId=apex.item('P31_PARENT_VARIATION_ID').getValue();
+                const pgn=apex.item(`P${page}_PGN`).getValue();
+                let fen=page==='61' ? gameStartingFen(pgn) : apex.item('P31_STARTING_FEN').getValue() || null;
+                const parentId=page==='31' && apex.item('P31_PARENT_VARIATION_ID').getValue();
                 if(parentId) {const data=await request('PARENT',parentId); if(disposed || ticket!==sequence)return;fen=data.startingFen;}
                 if(disposed || ticket!==sequence)return;
-                viewer.loadPgn(apex.item('P31_PGN').getValue(),fen);
+                if(!viewer.loadPgn(pgn,fen)) {message.textContent='The current PGN could not be previewed.';return;}
                 message.textContent='Preview of the current PGN. Use Save to persist changes.';
-            } catch(error) {if(!disposed && ticket===sequence)message.textContent=error.message;}
+            } catch(error) {if(!disposed && ticket===sequence) {viewer.clear();message.textContent='The current PGN could not be previewed. Check its moves and headers.';}}
         };
         update.addEventListener('click',preview);preview();
     } else {

@@ -15,6 +15,15 @@ It reads the editor PGN and starting FEN, using the parent's root FEN when a par
 is selected; it does not load stored explorer lines or save edits.
 Saving remains the existing form action.
 
+The Game form on page 61 opens on **PGN**. Its **View** selector also offers
+**Game details** and **ECO Codes**. Paste or edit PGN, use **Update preview** to
+refresh the board from the current unsaved text, and use **Fill empty fields from
+PGN** to populate missing metadata without overwriting existing values. The
+preview reads no stored lines and makes no AJAX or save request. Complete games
+may contain paired `SetUp "1"` and `FEN` headers; the validated FEN sets the initial
+board position. Invalid or empty PGN clears the board. **Save**, conditional
+**Delete**, and **Cancel** remain visible below every selection.
+
 Choose a line, then use **First**, **Previous**, **Next**, **Last**, or select a
 move directly. **Flip** changes the board orientation; **Reset** restores the
 initial position and White orientation. With focus inside the viewer, Left and

@@ -17,7 +17,7 @@ class Node {
 const viewers=[];
 globalThis.TestViewer=class {
  constructor(){this.loaded=[];this.destroyed=false;viewers.push(this);}
- clear(){}
+ clear(){this.cleared=(this.cleared||0)+1;}
  loadPgn(pgn,fen){this.loaded.push(pgn);(this.fens ??= []).push(fen);return true;}
  goToMove(){}
  destroy(){this.destroyed=true;}
@@ -100,4 +100,26 @@ test('Explorer pages group principal and children and validate complete selected
   assert.match(status(container).textContent,/inconsistent with its parent/);
   handle.destroy();
  }
+});
+
+test('Game preview reads unsaved text, validates setup headers and never requests server data',async()=>{
+ const container=new Node('div');container.dataset.page='61';
+ values.P61_PGN='1. e4 e5 *';const count=pending.length;
+ const handle=mount(container),viewer=viewers.at(-1);await settle();
+ assert.deepEqual(viewer.loaded,['1. e4 e5 *']);assert.equal(lineSelect(container),undefined);
+ assert.deepEqual(byTag(container,'button').map(node=>node.textContent),['Update preview']);
+ values.P61_PGN='[SetUp "1"]\n[FEN "8/8/8/8/8/8/4K3/7k w - - 0 1"]\n1. Kf3 *';
+ button(container,'Update preview').events.click();await settle();
+ assert.equal(viewer.fens.at(-1),'8/8/8/8/8/8/4K3/7k w - - 0 1');
+ assert.equal(viewer.loaded.at(-1),values.P61_PGN);
+ for(const invalid of ['', '1. e5 *', '[SetUp "1"]\n1. e4 *']) {
+  values.P61_PGN=invalid;const loaded=viewer.loaded.length,cleared=viewer.cleared;
+  button(container,'Update preview').events.click();await settle();
+  assert.equal(viewer.loaded.length,loaded);assert.ok(viewer.cleared>cleared);
+  assert.match(status(container).textContent,/could not be previewed/);
+ }
+ values.P61_PGN='1. d4 *';viewer.loadPgn=()=>false;
+ button(container,'Update preview').events.click();await settle();
+ assert.match(status(container).textContent,/could not be previewed/);
+ assert.equal(pending.length,count);handle.destroy();assert.equal(viewer.destroyed,true);
 });

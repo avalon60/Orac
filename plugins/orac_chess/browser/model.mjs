@@ -27,3 +27,8 @@ export function relationship(parent, child, kind, ply, startingFen = null) {
     if (kind === 'CONTINUATION') return continuation(parent, child, ply, startingFen || null);
     return 'Unknown variation relationship';
 }
+
+/** Validate a complete game and return its optional setup position. */
+export function gameStartingFen(pgn) {
+    return parse(pgn, 0).tags.FEN || null;
+}

@@ -467,7 +467,10 @@ Pages 30/31 and 60/61 provide create, edit, save, cancel and conditional,
 confirmation-protected delete. Variation edits use the existing modal, close it
 after success and refresh the collection. Game edits remain a full page. Subject
 type selects the visible owner selector; existing variation ownership is read-only
-and enforced again by the server. The game's **Fill empty fields from PGN** action
+and enforced again by the server. The Game form opens on **PGN**, with the current text and a local **Update preview** board.
+Its **View** selector groups **PGN**, **Game details** and **ECO Codes**; **Save**,
+conditional **Delete** and **Cancel** remain visible for every selection. The preview
+uses unsaved text and never saves a game. The game's **Fill empty fields from PGN** action
 validates complete PGN and fills only empty White, Black, Event, Site, Result and
 ECO metadata. It never saves or overwrites populated fields. All Chess application dates use DD-Mon-YYYY with English month names (for example
 07-Nov-2026), including published dates, game dates and reports. On the Video form,

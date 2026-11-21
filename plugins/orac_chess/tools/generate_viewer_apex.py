@@ -14,7 +14,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPORT = ROOT / 'apex/orac_chess_admin.sql'
-PAGES = (11, 21, 22, 31)
+EXPLORER_PAGES = (11, 21, 22, 31)
+PAGES = (*EXPLORER_PAGES, 61)
 
 
 def sql_string(value: str) -> str:
@@ -239,13 +240,14 @@ wwv_flow_imp_page.create_worksheet(
 
 
 def components(page: int) -> str:
-    """Render an additive viewer region and its page-local read callback."""
+    """Render a viewer with a read callback only for catalogue explorer pages."""
     html = f'''<link rel="stylesheet" href="#APP_FILES#{asset_prefix()}/browser/viewer.css">
 <div class="orac-pgn-explorer" data-orac-pgn data-page="{page}"></div>
 <script type="module" src="#APP_FILES#{asset_prefix()}/browser/bootstrap.mjs"></script>'''
+    parent = ',p_parent_plug_id=>wwv_flow_imp.id(97610000000000061)\n' if page == 61 else ''
     membership = ",p_include_in_reg_disp_sel_yn=>'Y'\n" if page in (11, 21, 31) else ''
     selector = f"""wwv_flow_imp_page.create_page_plug(
- p_id=>wwv_flow_imp.id({97010000000000031 if page == 31 else 97000000000000000 + page})
+ p_id=>wwv_flow_imp.id({97010000000000000 + page if page in (31, 61) else 97000000000000000 + page})
 ,p_plug_name=>'View'
 ,p_region_template_options=>'#DEFAULT#:margin-bottom-md'
 ,p_escape_on_http_output=>'Y'
@@ -254,18 +256,21 @@ def components(page: int) -> str:
 ,p_plug_source_type=>'NATIVE_DISPLAY_SELECTOR'
 ,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('display_region_icons','N','include_show_all','N','rds_mode','STANDARD','remember_selection','N')).to_clob
 );
-""" if page in (21, 31) else ''
-    return subject_components(page) + selector + f"""wwv_flow_imp_page.create_page_plug(
+""" if page in (21, 31, 61) else ''
+    region = subject_components(page) + selector + f"""wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id({98700000000000000 + page})
 ,p_plug_name=>'PGN Viewer'
 ,p_region_name=>'pgn_viewer'
 ,p_plug_template=>4072358936313175081
 ,p_plug_display_sequence=>{12 if page == 31 else 20 if page in (11, 21) else 45}
-{membership},p_plug_source=>{sql_lines(html)}
+{membership}{parent},p_plug_source=>{sql_lines(html)}
 ,p_plug_source_type=>'NATIVE_STATIC'
 ,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('expand_shortcuts','N','output_as','HTML','show_line_breaks','N')).to_clob
 );
-wwv_flow_imp_page.create_page_process(
+"""
+    if page == 61:
+        return region
+    return region + f"""wwv_flow_imp_page.create_page_process(
  p_id=>wwv_flow_imp.id({98800000000000000 + page})
 ,p_process_sequence=>90
 ,p_process_point=>'ON_DEMAND'

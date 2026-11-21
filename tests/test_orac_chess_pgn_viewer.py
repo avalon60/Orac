@@ -47,7 +47,7 @@ def test_export_matches_sources_and_asset_bytes() -> None:
 
 def test_callbacks_use_existing_views_and_bounded_metadata() -> None:
     """Read callbacks select complete CLOBs only for a scoped chosen line."""
-    for page in GEN.PAGES:
+    for page in GEN.EXPLORER_PAGES:
         callback = GEN.callback(page)
         assert 'fetch next 101 rows only' in callback
         assert "apex_json.write('pgn',l_pgn)" in callback
@@ -232,3 +232,41 @@ def test_opening_variation_names_open_existing_protected_drawer() -> None:
                         if "p_name=>'P31_VARIATION_ID'" in i)
         assert "p_protection_level=>'S'" in identity
         assert "'value_protected', 'Y'" in identity or "'value_protected','Y'" in identity
+
+
+def test_game_editor_layout_and_preview_boundary() -> None:
+    """Game preview reads current text while protected maintenance actions stay visible."""
+    for filename in ('orac_chess_admin.sql', 'recovery/orac_chess_admin_readonly.sql'):
+        path = PLUGIN / 'apex' / filename
+        if not path.exists():
+            continue
+        source = path.read_text()
+        page = source.split('prompt --application/pages/page_00061\n')[1].split('prompt --application/pages/')[0]
+        regions = {re.search(r'p_id=>wwv_flow_imp.id\((\d+)\)', block)[1]: block
+                   for block in re.findall(r'wwv_flow_imp_page.create_page_plug\(.*?\n\);', page, re.S)}
+        assert "'include_show_all','N'" in regions['97010000000000061']
+        assert "'remember_selection','N'" in regions['97010000000000061']
+        for identity, sequence in [('97610000000000061', 10), ('27430604072875130', 20), ('97620000000000061', 30)]:
+            assert "p_include_in_reg_disp_sel_yn=>'Y'" in regions[identity]
+            assert f'p_plug_display_sequence=>{sequence}' in regions[identity]
+        assert "p_include_in_reg_disp_sel_yn=>'N'" in regions['97630000000000061']
+        assert 'p_parent_plug_id=>wwv_flow_imp.id(97610000000000061)' in regions['98700000000000061']
+        assert "p_process_name=>'PGN_VIEWER'" not in page
+        assert "p_protection_level=>'C'" in page
+        for name, parent in [('P61_PGN', '97610000000000061'), ('P61_ECO_CODE', '97620000000000061')]:
+            item = next(block for block in re.findall(r'wwv_flow_imp_page.create_page_item\(.*?\n\);', page, re.S) if f"p_name=>'{name}'" in block)
+            assert f'p_item_plug_id=>wwv_flow_imp.id({parent})' in item
+        ids = re.findall(r'\n p_id=>wwv_flow_imp.id\((\d+)\)', page)
+        assert len(ids) == len(set(ids))
+    recovery = (PLUGIN / 'apex/recovery/orac_chess_admin_readonly.sql').read_text().split('prompt --application/pages/page_00061\n')[1].split('prompt --application/pages/')[0]
+    assert not re.search(r"p_button_name=>'(SAVE|DELETE|HEADERS)'", recovery)
+    pgn = next(block for block in re.findall(r'wwv_flow_imp_page.create_page_item\(.*?\n\);', recovery, re.S) if "p_name=>'P61_PGN'" in block)
+    assert "p_display_as=>'NATIVE_DISPLAY_ONLY'" in pgn
+    canonical = GEN.EXPORT.read_text().split('prompt --application/pages/page_00061\n')[1].split('prompt --application/pages/')[0]
+    for name in ('SAVE', 'DELETE', 'CANCEL'):
+        button = next(block for block in re.findall(r'wwv_flow_imp_page.create_page_button\(.*?\n\);', canonical, re.S) if f"p_button_name=>'{name}'" in block)
+        assert 'p_button_plug_id=>wwv_flow_imp.id(97630000000000061)' in button
+    assert "p_button_condition=>'P61_GAME_ID'" in canonical
+    assert "p_button_execute_validations=>'N'" in canonical
+    assert "p_confirm_style=>'danger'" in canonical
+    assert 'chess_game_api.delete_game(:P61_GAME_ID,:P61_ROW_VERSION)' in canonical
