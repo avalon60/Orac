@@ -54,6 +54,7 @@ class Relationship:
     def query(self, origin: str) -> str:
         """Return the approved view query for the related report."""
         title = "title" if self.target == 41 else "name"
+        detail = "annotation" if self.target == 31 else "description"
         extra = (
             ",t.video_url,t.creator,t.duration_seconds,t.platform"
             if self.target == 41
@@ -61,7 +62,7 @@ class Relationship:
         )
         return (
             f"select t.{self.entity}_id id,t.{title} title,"
-            f"dbms_lob.substr(t.description,240,1) detail,t.row_version{extra} "
+            f"dbms_lob.substr(t.{detail},240,1) detail,t.row_version{extra} "
             f"from orac_chess.chess_{self.entity}_v t "
             f"join orac_chess.chess_{self.mapping}_v m on m.{self.entity}_id=t.{self.entity}_id "
             f"where m.{self.origin}_id={origin} order by t.{title}"
@@ -671,6 +672,7 @@ def transform(section: str, page: int, prefix: str) -> str:
         ),
         plug_display_sequence="999",
         plug_source=quote(script),
+        attributes="wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('expand_shortcuts','N','output_as','HTML','show_line_breaks','N')).to_clob",
     ) + callback(page)
     close = section.rfind("end;\n/\n")
     return (

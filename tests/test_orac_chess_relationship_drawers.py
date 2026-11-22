@@ -41,6 +41,37 @@ def test_capabilities_preserve_existing_relationship_model() -> None:
         assert "'value_protected', 'N'" in version or "'value_protected','N'" in version
 
 
+def test_variation_relationships_use_the_public_annotation_column() -> None:
+    """Video and Concept reports consume the Variation view's actual contract."""
+    for export in ('orac_chess_admin.sql', 'recovery/orac_chess_admin_readonly.sql'):
+        source = (ROOT / 'apex' / export).read_text()
+        for number in (41, 51, 241, 251):
+            region = next(block for block in re.findall(r'create_page_plug\(.*?\n\);', page(source, number), re.S)
+                          if "p_plug_name=>'Variations'" in block)
+            raw = drawers.decode(region, 'plug_source')
+            assert 'dbms_lob.substr(t.annotation,240,1) detail' in raw
+            assert 't.description' not in raw
+            assert 'orac_chess.chess_variation_v' in raw
+
+
+def test_relationship_bootstraps_render_as_html_in_all_packaged_pages() -> None:
+    """Execute relationship assets instead of displaying their markup as text."""
+    for export in ('orac_chess_admin.sql', 'recovery/orac_chess_admin_readonly.sql'):
+        source = (ROOT / 'apex' / export).read_text()
+        for number in (11, 21, 41, 51, 211, 221, 241, 251):
+            regions = [block for block in re.findall(r'create_page_plug\(.*?\n\);', page(source, number), re.S)
+                       if "p_plug_name=>'Relationship controls'" in block]
+            assert len(regions) == 1
+            region = regions[0]
+            assert "'output_as','HTML'" in region
+            assert "'expand_shortcuts','N'" in region
+            assert "'show_line_breaks','N'" in region
+            assert 'relationships.css' in region and 'relationships.mjs' in region
+            assert f'page:{number if number < 200 else number - 200},entity:' in region
+            if number > 200:
+                assert "p_plug_display_condition_type=>'NEVER'" in region
+
+
 def test_large_relationship_reports_keep_numeric_ids_out_of_clob_conversion() -> None:
     """All emitted unlink rows retain CLOB concatenation beyond 32 KB."""
     for export in ('orac_chess_admin.sql', 'recovery/orac_chess_admin_readonly.sql'):

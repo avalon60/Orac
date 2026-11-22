@@ -11298,6 +11298,7 @@ wwv_flow_imp_page.create_page_plug(
 ,p_region_template_options=>'#DEFAULT#:t-Region--removeHeader:t-Region--noBorder:t-Region--noPadding'
 ,p_plug_display_sequence=>999
 ,p_plug_source=>'<link rel="stylesheet" href="#APP_FILES#pgn/f31666a98f715da3/browser/relationships.css"><script type="module">import(new URL("#APP_FILES#pgn/f31666a98f715da3/browser/relationships.mjs",document.baseURI).href).then(({installRelationships})=>installRelationships({page:11,entity:"opening"}));</script>'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('expand_shortcuts','N','output_as','HTML','show_line_breaks','N')).to_clob
 );
 wwv_flow_imp_page.create_page_process(
  p_id=>wwv_flow_imp.id(98370000000001180)
@@ -12701,6 +12702,7 @@ wwv_flow_imp_page.create_page_plug(
 ,p_region_template_options=>'#DEFAULT#:t-Region--removeHeader:t-Region--noBorder:t-Region--noPadding'
 ,p_plug_display_sequence=>999
 ,p_plug_source=>'<link rel="stylesheet" href="#APP_FILES#pgn/f31666a98f715da3/browser/relationships.css"><script type="module">import(new URL("#APP_FILES#pgn/f31666a98f715da3/browser/relationships.mjs",document.baseURI).href).then(({installRelationships})=>installRelationships({page:21,entity:"gambit"}));</script>'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('expand_shortcuts','N','output_as','HTML','show_line_breaks','N')).to_clob
 );
 wwv_flow_imp_page.create_page_process(
  p_id=>wwv_flow_imp.id(98370000000002180)
@@ -14622,7 +14624,7 @@ wwv_flow_imp_page.create_page_plug(
 ' ||''<a class="t-Button" data-chess-drawer="video_variation" data-token="''||apex_escape.html_attribute(l_token)||''" href="''||apex_escape.html_attribute(dialog_url(121))||''">Link Existing</a>''',
 ' ||''<a class="t-Button" data-chess-drawer="video_variation" data-token="''||apex_escape.html_attribute(l_token)||''" href="''||apex_escape.html_attribute(dialog_url(231))||''">Create New</a></div>'';',
 ' end if;',
-' for r in (select t.variation_id id,t.name title,dbms_lob.substr(t.description,240,1) detail,t.row_version from orac_chess.chess_variation_v t join orac_chess.chess_video_variation_v m on m.variation_id=t.variation_id where m.video_id=:P41_VIDEO_ID order by t.name) loop',
+' for r in (select t.variation_id id,t.name title,dbms_lob.substr(t.annotation,240,1) detail,t.row_version from orac_chess.chess_variation_v t join orac_chess.chess_video_variation_v m on m.variation_id=t.variation_id where m.video_id=:P41_VIDEO_ID order by t.name) loop',
 ' l_html := l_html||''<div class="chess-related-row"><span class="chess-related-actions">'';',
 ' if l_edit then',
 ' l_html := l_html||''<button type="button" class="t-Button t-Button--small t-Button--noLabel t-Button--icon" data-chess-unlink="video_variation" data-target="''||to_char(r.id)||''" data-label="''||apex_escape.html_attribute(r.title)||''" title="''||apex_escape.html_attribute(''Unlink variation ''||r.title)||''" aria-label="''||apex_escape.html_attribute(''Unlink variation ''||r.title)||''"><span class="fa fa-unlink" aria-hidden="true"></span></button>'';',
@@ -15800,6 +15802,7 @@ wwv_flow_imp_page.create_page_plug(
 ,p_region_template_options=>'#DEFAULT#:t-Region--removeHeader:t-Region--noBorder:t-Region--noPadding'
 ,p_plug_display_sequence=>999
 ,p_plug_source=>'<link rel="stylesheet" href="#APP_FILES#pgn/f31666a98f715da3/browser/relationships.css"><script type="module">import(new URL("#APP_FILES#pgn/f31666a98f715da3/browser/relationships.mjs",document.baseURI).href).then(({installRelationships})=>installRelationships({page:41,entity:"video"}));</script>'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('expand_shortcuts','N','output_as','HTML','show_line_breaks','N')).to_clob
 );
 wwv_flow_imp_page.create_page_process(
  p_id=>wwv_flow_imp.id(98370000000004180)
@@ -16199,7 +16202,7 @@ wwv_flow_imp_page.create_page_plug(
 ' ||''<a class="t-Button" data-chess-drawer="concept_variation" data-token="''||apex_escape.html_attribute(l_token)||''" href="''||apex_escape.html_attribute(dialog_url(121))||''">Link Existing</a>''',
 ' ||''<a class="t-Button" data-chess-drawer="concept_variation" data-token="''||apex_escape.html_attribute(l_token)||''" href="''||apex_escape.html_attribute(dialog_url(231))||''">Create New</a></div>'';',
 ' end if;',
-' for r in (select t.variation_id id,t.name title,dbms_lob.substr(t.description,240,1) detail,t.row_version from orac_chess.chess_variation_v t join orac_chess.chess_concept_variation_v m on m.variation_id=t.variation_id where m.concept_id=:P51_CONCEPT_ID order by t.name) loop',
+' for r in (select t.variation_id id,t.name title,dbms_lob.substr(t.annotation,240,1) detail,t.row_version from orac_chess.chess_variation_v t join orac_chess.chess_concept_variation_v m on m.variation_id=t.variation_id where m.concept_id=:P51_CONCEPT_ID order by t.name) loop',
 ' l_html := l_html||''<div class="chess-related-row"><span class="chess-related-actions">'';',
 ' if l_edit then',
 ' l_html := l_html||''<button type="button" class="t-Button t-Button--small t-Button--noLabel t-Button--icon" data-chess-unlink="concept_variation" data-target="''||to_char(r.id)||''" data-label="''||apex_escape.html_attribute(r.title)||''" title="''||apex_escape.html_attribute(''Unlink variation ''||r.title)||''" aria-label="''||apex_escape.html_attribute(''Unlink variation ''||r.title)||''"><span class="fa fa-unlink" aria-hidden="true"></span></button>'';',
@@ -16961,6 +16964,7 @@ wwv_flow_imp_page.create_page_plug(
 ,p_region_template_options=>'#DEFAULT#:t-Region--removeHeader:t-Region--noBorder:t-Region--noPadding'
 ,p_plug_display_sequence=>999
 ,p_plug_source=>'<link rel="stylesheet" href="#APP_FILES#pgn/f31666a98f715da3/browser/relationships.css"><script type="module">import(new URL("#APP_FILES#pgn/f31666a98f715da3/browser/relationships.mjs",document.baseURI).href).then(({installRelationships})=>installRelationships({page:51,entity:"concept"}));</script>'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('expand_shortcuts','N','output_as','HTML','show_line_breaks','N')).to_clob
 );
 wwv_flow_imp_page.create_page_process(
  p_id=>wwv_flow_imp.id(98370000000005180)
@@ -21489,6 +21493,7 @@ wwv_flow_imp_page.create_page_plug(
 ,p_region_template_options=>'#DEFAULT#:t-Region--removeHeader:t-Region--noBorder:t-Region--noPadding'
 ,p_plug_display_sequence=>999
 ,p_plug_source=>'<link rel="stylesheet" href="#APP_FILES#pgn/f31666a98f715da3/browser/relationships.css"><script type="module">import(new URL("#APP_FILES#pgn/f31666a98f715da3/browser/relationships.mjs",document.baseURI).href).then(({installRelationships})=>installRelationships({page:11,entity:"opening"}));</script>'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('expand_shortcuts','N','output_as','HTML','show_line_breaks','N')).to_clob
 ,p_plug_display_condition_type=>'NEVER'
 );
 
@@ -22770,6 +22775,7 @@ wwv_flow_imp_page.create_page_plug(
 ,p_region_template_options=>'#DEFAULT#:t-Region--removeHeader:t-Region--noBorder:t-Region--noPadding'
 ,p_plug_display_sequence=>999
 ,p_plug_source=>'<link rel="stylesheet" href="#APP_FILES#pgn/f31666a98f715da3/browser/relationships.css"><script type="module">import(new URL("#APP_FILES#pgn/f31666a98f715da3/browser/relationships.mjs",document.baseURI).href).then(({installRelationships})=>installRelationships({page:21,entity:"gambit"}));</script>'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('expand_shortcuts','N','output_as','HTML','show_line_breaks','N')).to_clob
 ,p_plug_display_condition_type=>'NEVER'
 );
 
@@ -24197,7 +24203,7 @@ wwv_flow_imp_page.create_page_plug(
 ' ||''<a class="t-Button" data-chess-drawer="video_variation" data-token="''||apex_escape.html_attribute(l_token)||''" href="''||apex_escape.html_attribute(dialog_url(121))||''">Link Existing</a>''',
 ' ||''<a class="t-Button" data-chess-drawer="video_variation" data-token="''||apex_escape.html_attribute(l_token)||''" href="''||apex_escape.html_attribute(dialog_url(231))||''">Create New</a></div>'';',
 ' end if;',
-' for r in (select t.variation_id id,t.name title,dbms_lob.substr(t.description,240,1) detail,t.row_version from orac_chess.chess_variation_v t join orac_chess.chess_video_variation_v m on m.variation_id=t.variation_id where m.video_id=:P241_VIDEO_ID order by t.name) loop',
+' for r in (select t.variation_id id,t.name title,dbms_lob.substr(t.annotation,240,1) detail,t.row_version from orac_chess.chess_variation_v t join orac_chess.chess_video_variation_v m on m.variation_id=t.variation_id where m.video_id=:P241_VIDEO_ID order by t.name) loop',
 ' l_html := l_html||''<div class="chess-related-row"><span class="chess-related-actions">'';',
 ' if l_edit then',
 ' l_html := l_html||''<button type="button" class="t-Button t-Button--small t-Button--noLabel t-Button--icon" data-chess-unlink="video_variation" data-target="''||to_char(r.id)||''" data-label="''||apex_escape.html_attribute(r.title)||''" title="''||apex_escape.html_attribute(''Unlink variation ''||r.title)||''" aria-label="''||apex_escape.html_attribute(''Unlink variation ''||r.title)||''"><span class="fa fa-unlink" aria-hidden="true"></span></button>'';',
@@ -25163,6 +25169,7 @@ wwv_flow_imp_page.create_page_plug(
 ,p_region_template_options=>'#DEFAULT#:t-Region--removeHeader:t-Region--noBorder:t-Region--noPadding'
 ,p_plug_display_sequence=>999
 ,p_plug_source=>'<link rel="stylesheet" href="#APP_FILES#pgn/f31666a98f715da3/browser/relationships.css"><script type="module">import(new URL("#APP_FILES#pgn/f31666a98f715da3/browser/relationships.mjs",document.baseURI).href).then(({installRelationships})=>installRelationships({page:41,entity:"video"}));</script>'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('expand_shortcuts','N','output_as','HTML','show_line_breaks','N')).to_clob
 ,p_plug_display_condition_type=>'NEVER'
 );
 
@@ -25500,7 +25507,7 @@ wwv_flow_imp_page.create_page_plug(
 ' ||''<a class="t-Button" data-chess-drawer="concept_variation" data-token="''||apex_escape.html_attribute(l_token)||''" href="''||apex_escape.html_attribute(dialog_url(121))||''">Link Existing</a>''',
 ' ||''<a class="t-Button" data-chess-drawer="concept_variation" data-token="''||apex_escape.html_attribute(l_token)||''" href="''||apex_escape.html_attribute(dialog_url(231))||''">Create New</a></div>'';',
 ' end if;',
-' for r in (select t.variation_id id,t.name title,dbms_lob.substr(t.description,240,1) detail,t.row_version from orac_chess.chess_variation_v t join orac_chess.chess_concept_variation_v m on m.variation_id=t.variation_id where m.concept_id=:P251_CONCEPT_ID order by t.name) loop',
+' for r in (select t.variation_id id,t.name title,dbms_lob.substr(t.annotation,240,1) detail,t.row_version from orac_chess.chess_variation_v t join orac_chess.chess_concept_variation_v m on m.variation_id=t.variation_id where m.concept_id=:P251_CONCEPT_ID order by t.name) loop',
 ' l_html := l_html||''<div class="chess-related-row"><span class="chess-related-actions">'';',
 ' if l_edit then',
 ' l_html := l_html||''<button type="button" class="t-Button t-Button--small t-Button--noLabel t-Button--icon" data-chess-unlink="concept_variation" data-target="''||to_char(r.id)||''" data-label="''||apex_escape.html_attribute(r.title)||''" title="''||apex_escape.html_attribute(''Unlink variation ''||r.title)||''" aria-label="''||apex_escape.html_attribute(''Unlink variation ''||r.title)||''"><span class="fa fa-unlink" aria-hidden="true"></span></button>'';',
@@ -26101,6 +26108,7 @@ wwv_flow_imp_page.create_page_plug(
 ,p_region_template_options=>'#DEFAULT#:t-Region--removeHeader:t-Region--noBorder:t-Region--noPadding'
 ,p_plug_display_sequence=>999
 ,p_plug_source=>'<link rel="stylesheet" href="#APP_FILES#pgn/f31666a98f715da3/browser/relationships.css"><script type="module">import(new URL("#APP_FILES#pgn/f31666a98f715da3/browser/relationships.mjs",document.baseURI).href).then(({installRelationships})=>installRelationships({page:51,entity:"concept"}));</script>'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('expand_shortcuts','N','output_as','HTML','show_line_breaks','N')).to_clob
 ,p_plug_display_condition_type=>'NEVER'
 );
 

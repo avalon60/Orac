@@ -3,6 +3,31 @@
 The current DEV identity is application **10030**. Earlier deployment records
 below, including the first 08-Nov-2026 layout import, describe historical states.
 
+## Relationship controls HTML output — ORAC-CHESS-8, 22-Nov-2026
+
+The relationship generator now explicitly renders its stylesheet/module bootstrap
+as HTML, preventing APEX static-content defaults from printing the markup below
+Related videos. Both normal and recovery exports include the correction on
+pages 11, 21, 41, 51 and their preserved, hidden drawer copies 211, 221, 241,
+251. Existing component IDs, sources, asset paths and authorisation remain intact.
+
+Validation: 18 focused relationship/viewer tests passed; viewer and recovery
+generator checks and `git diff --check` passed independently. A fresh DEV app
+10030 export is preserved in `/tmp/orac-chess-8/before/f10030.sql`. The prepared
+`scoped.sql` replaces exactly eight Relationship controls regions; masking those
+regions proves the rest of the live export is unchanged before host import
+metadata. The authorised receipt-aware import completed into DEV FREEPDB1,
+workspace ORAC, application 10030, parsing schema ORAC_APX_PUB. The maintenance
+runner restored Orac afterwards. Host SQLcl verified the installed identity and
+matching application/registry receipt marker. A fresh post-import export proved
+exactly eight controls attributes changed, bootstrap sources were preserved,
+1,265 other components were unchanged and the component inventory was equal.
+Evidence: `/tmp/orac-chess-8/import.log`, `installed-metadata.log`,
+`postdeployment-verification.json`, and the `before/` and `after/` exports.
+
+The authenticated browser session has expired, so rendered-page verification
+and the opening 192 video result remain unverified.
+
 ## Report descriptors and related ECO visibility — 14-Nov-2026
 
 User-approved scoped import completed into DEV FREEPDB1, workspace ORAC,
@@ -2702,3 +2727,41 @@ without error. The harness forces the EDIT flag only in its test source; it does
 not establish authenticated role or browser behaviour. Its temporary session was
 deleted and no domain data was changed. Authenticated browser acceptance
 of filtered Edit, unfiltered Edit, VIEW and Cancel remains outstanding.
+
+### ORAC-CHESS-10 — Video relationship rendering (22-Nov-2026)
+
+Observed facts: DEV debug record `3197092`, matching the supplied Video error,
+records `ORA-00904: "T"."DESCRIPTION": invalid identifier` in the
+`video_variation` report on page41. The public `CHESS_VARIATION_V` exposes
+`ANNOTATION`, with no `DESCRIPTION` column. Other relationship target views
+expose `DESCRIPTION` as expected.
+
+Derived conclusion: the shared report generator applied the wrong descriptive
+column to Variation targets. It now selects `ANNOTATION` for Variations while
+retaining `DESCRIPTION` for other entities. The generated Video and Concept
+reports, including maintenance copies on pages241 and251, contain the correction
+in both canonical and recovery exports. Signed contexts, authorisation, load
+conditions, mutation APIs and optimistic locking are preserved. No remaining
+hypothesis is needed to explain the recorded invalid-identifier failure.
+
+Validation: 12 relationship/navigation tests passed, including coverage of all
+four Variation reports in both exports. Viewer and recovery generation checks
+and `git diff --check` passed. Live admin metadata verified SYSTEM / FREEPDB1;
+bounded queries using `ANNOTATION` against both relationship views completed
+without error. These checks do not establish authenticated browser acceptance.
+The receipt-aware DEV import completed on 22-Nov-2026 at 11:14 using a fresh
+live rollback export. Identity verification confirmed application10030 /
+ORAC_CHESS_ADMIN / ORAC / ORAC_APX_PUB in FREEPDB1, with an installed host
+receipt matching the application marker. Post-import comparison confirmed exactly
+four corrected report sources and the receipt refresh, with component inventory
+unchanged and 1,269 other components preserved. All four complete installed
+report sources parsed successfully under the APEX parsing schema. The maintenance
+runner was restored as PID33826. Backup, scoped import, logs and comparison
+evidence are under `/tmp/orac-chess-10/`. A temporary-session harness executed
+the complete corrected Video and Concept Variation renderers in both VIEW and
+EDIT branches without error: page41 returned 33 and 2,368 characters, and page51
+returned 33 and 2,380 characters respectively. These existing records had no
+linked Variation rows; the report SQL still compiled and executed. The harness
+forces the EDIT flag only in its test source, deletes its temporary sessions and
+makes no domain writes. It does not establish authenticated role or browser
+behaviour. Authenticated browser acceptance remains outstanding.
