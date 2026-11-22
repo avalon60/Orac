@@ -21,6 +21,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 SEEDS = ROOT / 'db/schema/seed_data'
 SNAPSHOT = ROOT / 'seed/current.json'
+CATALOGUE_KEY_LIMIT = 100
 COLUMNS = {
     'chess_content_source_v': 'creator,author,notes',
     'chess_eco_code_v': 'eco_code,description',
@@ -220,7 +221,15 @@ def portable(raw: dict, previous: dict | None = None) -> dict:
                 owner_id = row[owner_kind.lower() + '_id']
                 natural = maps[owner_kind][owner_id] + ':' + natural
             key = identities.get((kind, identity)) or old.get((kind, natural))
-            key = key or ('concept_' + natural.lower() if kind == 'CONCEPT' else kind.lower() + '_' + digest(natural)[:32])
+            if not key:
+                if kind == 'CONCEPT':
+                    key = 'concept_' + natural.lower()
+                    if len(key) > CATALOGUE_KEY_LIMIT:
+                        # A valid concept code starts with a letter, so this prefix
+                        # cannot overlap with keys based directly on concept codes.
+                        key = 'concept__' + digest(natural)
+                else:
+                    key = kind.lower() + '_' + digest(natural)[:32]
             ids[identity] = key
         maps[kind] = ids
     def resolve(kind: str, identity: Any) -> str | None:
@@ -286,7 +295,10 @@ def validate(snapshot: dict) -> dict:
         raise ValueError('Unsupported snapshot format')
     entries = snapshot['catalogue']['entries']
     by_key = {e['key']: e for e in entries}
-    if len(by_key) != len(entries) or any(not isinstance(k, str) or not re.fullmatch(r'[a-z0-9_]{1,100}', k) for k in by_key):
+    if len(by_key) != len(entries) or any(
+        not isinstance(k, str) or not re.fullmatch(rf'[a-z0-9_]{{1,{CATALOGUE_KEY_LIMIT}}}', k)
+        for k in by_key
+    ):
         raise ValueError('Duplicate or oversized catalogue key')
     natural = [(e['kind'], e['desired']['fields'].get('owner_key'), e['desired']['fields'].get('concept_code') if e['kind'] == 'CONCEPT' else e['desired']['fields']['name']) for e in entries]
     if len(set(natural)) != len(natural):

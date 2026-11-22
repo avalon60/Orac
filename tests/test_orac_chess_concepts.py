@@ -72,6 +72,39 @@ def test_concept_payload_and_video_link_render_losslessly() -> None:
     assert 'delete from' not in video_sql.lower()
 
 
+@pytest.mark.parametrize('length', [92, 93, 100])
+def test_concept_capture_generates_stable_keys_within_catalogue_limit(length: int) -> None:
+    """Round-trip maximum-length codes and their video references through seed rendering."""
+    code = 'A' * length
+    raw = {name: [] for name in refresh.COLUMNS}
+    concept = {'concept_id': 42, 'concept_code': code, 'name': 'New concept',
+               'category_code': 'OTHER'}
+    raw['chess_concept_v'] = [concept]
+    video = concept_snapshot()['videos'][0]
+    raw['chess_video_v'] = [{'video_id': 3, **{k: v for k, v in video.items() if not k.endswith('_keys')}}]
+    raw['chess_video_concept_v'] = [{'video_id': 3, 'concept_id': 42}]
+
+    snapshot = refresh.portable(raw)
+    key = snapshot['catalogue']['entries'][0]['key']
+    expected = 'concept_' + code.lower() if length == 92 else 'concept__' + refresh.digest(code)
+    assert key == expected
+    assert len(key) <= 100
+    assert snapshot['videos'][0]['concept_keys'] == [key]
+    video_sql = refresh.videos_sql(snapshot['videos'])
+    encoded = re.findall(r"append_payload\('([0-9a-f]+)'\)", video_sql)
+    videos = json.loads(b''.join(bytes.fromhex(chunk) for chunk in encoded).decode())
+    assert videos[0]['concept_keys'] == [key]
+
+    concept.update(concept_id=43, name='Renamed concept')
+    raw['chess_video_concept_v'][0]['concept_id'] = 43
+    assert refresh.portable(raw)['catalogue']['entries'][0]['key'] == key
+    snapshot['catalogue']['entries'][0]['key'] = 'earlier_concept_key'
+    snapshot['videos'][0]['concept_keys'] = ['earlier_concept_key']
+    assert refresh.portable(raw, snapshot)['videos'][0]['concept_keys'] == ['earlier_concept_key']
+    raw['catalogue_keys'] = [{'entity_kind': 'CONCEPT', 'concept_id': 43, 'catalogue_key': 'ledger_key'}]
+    assert refresh.portable(raw, snapshot)['videos'][0]['concept_keys'] == ['ledger_key']
+
+
 @pytest.mark.parametrize('field,value', [('concept_code', 'invalid code'), ('category_code', 'TACTICAL'),
                                         ('learning_order', 0), ('learning_order', 1.5),
                                         ('learning_order', True), ('difficulty_code', 'EASY')])
@@ -105,26 +138,6 @@ def test_selective_concepts_preserve_unselected_snapshot_and_files(tmp_path: Pat
     assert next(e for e in merged['catalogue']['entries'] if e['kind'] == 'CONCEPT')['desired']['fields']['description'] == 'Corrected definition'
     with pytest.raises(ValueError, match='existing'):
         refresh.select_groups(captured, None, ['concepts'])
-
-
-def test_authored_curriculum_has_fifty_classified_ordered_concepts() -> None:
-    """The two requested curricula retain their separate 1–25 learning order."""
-    data = json.loads(refresh.SNAPSHOT.read_text())
-    concepts = [e for e in data['catalogue']['entries'] if e['kind'] == 'CONCEPT']
-    assert len(concepts) == 50
-    assert len({e['desired']['fields']['concept_code'] for e in concepts}) == 50
-    for category in ('TACTIC', 'STRATEGY'):
-        rows = [e['desired']['fields'] for e in concepts if e['desired']['fields']['category_code'] == category]
-        assert len(rows) == 25
-        assert sorted(r['learning_order'] for r in rows) == list(range(1, 26))
-        for row in rows:
-            for label in ('Definition:', 'Practical application:', 'Objective:', 'Conditions:', 'Common mistakes:', 'Aliases:'):
-                assert label in row['description']
-            assert row['difficulty_code'] in ('BEGINNER', 'INTERMEDIATE', 'ADVANCED')
-    storms = next(e['desired']['fields'] for e in concepts if e['desired']['fields']['name'] == 'Pawn Storms')
-    assert storms['learning_order'] == 12
-    for word in ('king', 'castl', 'pieces', 'sacrific', 'files', 'overexten'):
-        assert word in storms['description'].lower()
 
 
 def test_concept_selection_includes_only_relevant_new_videos() -> None:
@@ -178,15 +191,24 @@ def test_acceptance_replays_the_actual_generated_video_block() -> None:
 
 
 def test_requested_curriculum_names_keep_exact_learning_sequence() -> None:
-    """Display order follows the requested tactical and strategic progressions."""
+    """Check authored lessons while allowing additional concepts in the live catalogue."""
     expected = {
         'TACTIC': 'Fork|Pin|Skewer|Discovered Attack|Double Attack|Removing the Defender|Deflection|Decoy|Overloading|Zwischenzug (Intermediate Move)|Discovered Check|Double Check|Back-Rank Mate|Mating Net|Sacrifice|Clearance|Interference|X-Ray Attack|Trapped Piece|Perpetual Check|Windmill|Desperado|Pawn Breakthrough|Underpromotion|Stalemate Trap',
         'STRATEGY': 'Centre Control|Piece Development|King Safety|Pawn Structure|Piece Activity|Initiative|Space Advantage|Open Files and Ranks|Outposts|Weak Squares|Pawn Breaks|Pawn Storms|Opposite-Side Castling Attacks|Minority Attack|Prophylaxis|Improving the Worst-Placed Piece|Good and Bad Bishops|Bishop Pair Advantage|Knight versus Bishop|Rook Activity and the Seventh Rank|Weak Pawns and Pawn Islands|Passed Pawns|Blockade|Trading and Simplification|Converting an Advantage',
     }
     rows = [e['desired']['fields'] for e in json.loads(refresh.SNAPSHOT.read_text())['catalogue']['entries'] if e['kind'] == 'CONCEPT']
+    assert len({row['concept_code'] for row in rows}) == len(rows)
+    by_name = {row['name']: row for row in rows}
+    labels = ('Definition:', 'Practical application:', 'Objective:', 'Conditions:', 'Common mistakes:', 'Aliases:')
     for category, names in expected.items():
-        actual = sorted((r for r in rows if r['category_code'] == category), key=lambda r: r['learning_order'])
-        assert [r['name'] for r in actual] == names.split('|')
+        for order, name in enumerate(names.split('|'), start=1):
+            row = by_name[name]
+            assert row['category_code'] == category
+            assert row['learning_order'] == order
+            assert row['difficulty_code'] in ('BEGINNER', 'INTERMEDIATE', 'ADVANCED')
+            assert all(label in row['description'] for label in labels)
+    storms = by_name['Pawn Storms']['description'].lower()
+    assert all(word in storms for word in ('king', 'castl', 'pieces', 'sacrific', 'files', 'overexten'))
 
 
 def test_final_installed_admin_variants_keep_both_concept_save_contracts() -> None:

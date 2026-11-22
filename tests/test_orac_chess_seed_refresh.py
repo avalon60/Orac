@@ -183,13 +183,12 @@ def test_staging_failure_preserves_all_original_files(tmp_path: Path, monkeypatc
 
 
 def test_live_alien_videos_and_associations_are_packaged() -> None:
+    """Preserve video identities, associations and current metadata in generated SQL."""
     data = json.loads(refresh.SNAPSHOT.read_text())
     alien = next(e['key'] for e in data['catalogue']['entries']
                  if e['kind'] == 'GAMBIT' and e['desired']['fields']['name'] == 'Alien Gambit')
     videos = {v['external_video_id']: v for v in data['videos']}
-    for identity, title in [('S6dozy6euxc', 'The Alien Gambit'),
-                            ('lP6BgSkOPlY', 'CRUSH The Alien Gambit With This Simple System')]:
-        assert videos[identity]['title'] == title
+    for identity in ('S6dozy6euxc', 'lP6BgSkOPlY'):
         assert alien in videos[identity]['gambit_keys']
     packaged = decode((refresh.SEEDS / 'chess_video.sql').read_text())
     assert packaged == data['videos']

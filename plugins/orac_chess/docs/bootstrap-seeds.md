@@ -46,9 +46,12 @@ catalogue identity ledger. Without
 `--ledger`, capture reuses keys by exact owner/name from the previous snapshot;
 an opening, gambit or variation rename cannot reliably be recognised this way.
 Concepts reuse their immutable `concept_code`, so a display-name change preserves
-identity even through the public views. Use an explicitly authorised direct
-Chess owner connection with `--ledger` when capturing renamed entities: this reads
-only the key, kind and entity identity columns, preserving keys across renames.
+identity even through the public views. A new concept uses `concept_` followed
+by its lowercase code. If that would exceed the 100-character key limit, it
+uses `concept__` followed by a deterministic hash of the code. Use an explicitly
+authorised direct Chess owner connection with `--ledger` when capturing renamed
+entities. This reads only the key, kind and entity identity columns, preserving
+keys across renames.
 It does not export ownership, tombstones or baseline JSON. No grants are added.
 Review renames carefully when capturing through public views.
 
@@ -85,17 +88,19 @@ release files remain unchanged on disk; their data includes are retired from
 active deployment. Existing Liquibase history remains intact. No checksum
 clearing is required.
 
-## Tactical and strategic concepts
+## Concepts
 
-The current snapshot includes 25 `TACTIC` and 25 `STRATEGY` entries in the
-existing catalogue payload. See the [concept guide](concepts.md) for the ordered
-curriculum, content standards, stable codes and maintenance examples.
+The current snapshot includes the tactical and strategic curricula and additional
+concepts captured from the source, including `OTHER` entries. See the
+[concept guide](concepts.md) for the ordered curriculum, content standards,
+stable codes and maintenance examples.
 `chess_catalogue.sql` applies them through the same ownership ledger as openings,
 gambits and variations. `chess_video.sql` processes all four video association
 tables: `CHESS_VIDEO_OPENING`, `CHESS_VIDEO_GAMBIT`,
 `CHESS_VIDEO_VARIATION` and `CHESS_VIDEO_CONCEPT`. Each endpoint is resolved from
 stable portable identities. Existing link APIs support many-to-many concepts
-and videos. No new video URLs, IDs or inferred teaching associations are supplied.
+and videos. The export includes video metadata and recorded relationships from
+the source database.
 
 The default full command includes all groups. Repeat `--only` to select
 `content-sources`, `eco`, `openings`, `gambits`, `variations`, `concepts` or

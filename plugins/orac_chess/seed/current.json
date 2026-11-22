@@ -8,7 +8,7 @@
             "name": "Scotch Game",
             "opening_type": "OPENING",
             "parent_key": null,
-            "strategy": "For the supplied reference position: White’s bishop on c4 has a clear diagonal to f7 in this position; coordinate further pressure with development and king safety. Black should use the space around d4 to develop minor pieces behind the centre; another unsupported advance can leave weak squares for the opponent’s knights.\n\nBlack can consider preparing d7–d6 to challenge e5, if king safety and the tactical position permit; check legality and calculate exchanges before opening files that either side’s rooks may use.\n\nBlack's knight on g4 influences e5; keeping that central influence can matter more than a premature pawn raid. White uses the knight on f3 to support e5; exchanging this support changes the central tension. Other branches need a fresh assessment."
+            "strategy": "For the supplied reference position: White’s bishop on c4 has a clear diagonal to f7 in this position; coordinate further pressure with development and king safety. Black should use the space around d4 to develop minor pieces behind the centre; another unsupported advance can leave weak squares for the opponent’s knights.\r\n\r\nBlack can consider preparing d7–d6 to challenge e5, if king safety and the tactical position permit; check legality and calculate exchanges before opening files that either side’s rooks may use.\r\n\r\nBlack's knight on g4 influences e5; keeping that central influence can matter more than a premature pawn raid. White uses the knight on f3 to support e5; exchanging this support changes the central tension. Other branches need a fresh assessment."
           },
           "relationships": {
             "aliases": [],
@@ -20,7 +20,7 @@
         },
         "key": "opening_0595cbb9f30cec73735f1a07d2620e7b",
         "kind": "OPENING",
-        "source_hash": "9b5c41b9a15a545a40141a95974e01dd60c2c3fe78d78ee62b8121834cc4045b"
+        "source_hash": "099bf3c8d09fe15df459cb4e45998f09e1a8271ca2d589ce5ab6f5b06c4f2a99"
       },
       {
         "desired": {
@@ -247,7 +247,7 @@
             "name": "Queen's Gambit",
             "opening_type": "OPENING",
             "parent_key": null,
-            "strategy": "For the supplied reference position: White should reinforce c4 against the opposing pawn on d5 while completing development and securing the king; extra expansion now risks losing the centre before the rooks can cooperate. Black can pressure c4 with the pawn on d5; maintaining this tension restricts the opponent’s freedom, while exchanging too early may help opposing pieces find active squares.\n\nNeither side should force an unsupported central break: establish piece support, then calculate which files open and whose king becomes exposed.\n\nBlack uses the queen on d8 to support d5; exchanging this support changes the central tension. White should free the bishop on f1 by coordinating the pawns on e2 and g2; opening a diagonal too early can expose the king."
+            "strategy": "For the supplied reference position: White should reinforce c4 against the opposing pawn on d5 while completing development and securing the king; extra expansion now risks losing the centre before the rooks can cooperate. Black can pressure c4 with the pawn on d5; maintaining this tension restricts the opponent’s freedom, while exchanging too early may help opposing pieces find active squares.\r\n\r\nNeither side should force an unsupported central break: establish piece support, then calculate which files open and whose king becomes exposed.\r\n\r\nBlack uses the queen on d8 to support d5; exchanging this support changes the central tension. White should free the bishop on f1 by coordinating the pawns on e2 and g2; opening a diagonal too early can expose the king."
           },
           "relationships": {
             "aliases": [],
@@ -258,7 +258,7 @@
         },
         "key": "opening_18a67fd7435e6fef1f9b674bdd23e9e4",
         "kind": "OPENING",
-        "source_hash": "18027bed731c0521e61b1cd3d53cd0f29703ba2a24736787b72738ea6239600c"
+        "source_hash": "9c8560c1afa131edabee59d895d3d19ec8823f81d192484db74fc051822a9a61"
       },
       {
         "desired": {
@@ -287,7 +287,7 @@
             "name": "London System",
             "opening_type": "SYSTEM",
             "parent_key": null,
-            "strategy": "For the supplied reference position: White should use the space around d4 to develop minor pieces behind the centre; another unsupported advance can leave weak squares for the opponent’s knights. Black’s bishop on g7 has a clear diagonal to d4 in this position; coordinate further pressure with development and king safety.\n\nNeither side should force an unsupported central break: establish piece support, then calculate which files open and whose king becomes exposed.\n\nBlack should coordinate the queen on a5 with minor pieces; unsupported queen attacks can lose time when opposing development comes with threats. White's bishop on f4 influences e5; central pawn exchanges should preserve that useful diagonal rather than obstruct it. Answer the current check before following these plans."
+            "strategy": "For the supplied reference position: White should use the space around d4 to develop minor pieces behind the centre; another unsupported advance can leave weak squares for the opponent’s knights. Black’s bishop on g7 has a clear diagonal to d4 in this position; coordinate further pressure with development and king safety.\r\n\r\nNeither side should force an unsupported central break: establish piece support, then calculate which files open and whose king becomes exposed.\r\n\r\nBlack should coordinate the queen on a5 with minor pieces; unsupported queen attacks can lose time when opposing development comes with threats. White's bishop on f4 influences e5; central pawn exchanges should preserve that useful diagonal rather than obstruct it. Answer the current check before following these plans."
           },
           "relationships": {
             "aliases": [
@@ -301,7 +301,7 @@
         },
         "key": "opening_20725d5cdd2f33581f4fb8c62c798dd8",
         "kind": "OPENING",
-        "source_hash": "12b7ddff615ab762d5f91703454a1cc9b5bc6d9c4a256fe9d6efb69762652185"
+        "source_hash": "3c6966f7121e19ee347e00c3fc085555abadb9f426b8161eaaf1b826be187eda"
       },
       {
         "desired": {
@@ -452,7 +452,7 @@
             "name": "French Defense",
             "opening_type": "OPENING",
             "parent_key": null,
-            "strategy": "For the supplied reference position: White’s bishop on d3 has a clear diagonal to b5 in this position; coordinate further pressure with development and king safety. Black’s bishop on b7 has a clear diagonal to e4 in this position; coordinate further pressure with development and king safety.\n\nBlack can consider preparing e6–e5 to challenge d4, if king safety and the tactical position permit; check legality and calculate exchanges before opening files that either side’s rooks may use.\n\nWhite uses the pawn on c3 and the knight on f3 to support d4; exchanging this support changes the central tension. White uses the bishop on d3 to support e4; exchanging this support changes the central tension. Other branches need a fresh assessment."
+            "strategy": "For the supplied reference position: White’s bishop on d3 has a clear diagonal to b5 in this position; coordinate further pressure with development and king safety. Black’s bishop on b7 has a clear diagonal to e4 in this position; coordinate further pressure with development and king safety.\r\n\r\nBlack can consider preparing e6–e5 to challenge d4, if king safety and the tactical position permit; check legality and calculate exchanges before opening files that either side’s rooks may use.\r\n\r\nWhite uses the pawn on c3 and the knight on f3 to support d4; exchanging this support changes the central tension. White uses the bishop on d3 to support e4; exchanging this support changes the central tension. Other branches need a fresh assessment."
           },
           "relationships": {
             "aliases": [],
@@ -482,7 +482,7 @@
         },
         "key": "opening_32f5ca443c535f05234678bbad6edbd9",
         "kind": "OPENING",
-        "source_hash": "868964fa316fb68a8e5adabc08bb57b0049ca25df6fb6b1b3930fac22b74cc0c"
+        "source_hash": "b5ab68ec7a64750d78d61409bb6dfd79c47c999d773ef815ef7dc2ce5229eeee"
       },
       {
         "desired": {
@@ -757,7 +757,7 @@
             "name": "Ruy Lopez",
             "opening_type": "OPENING",
             "parent_key": null,
-            "strategy": "For the supplied reference position: White should reinforce d4 against the opposing pawn on e5 while completing development and securing the king; extra expansion now risks losing the centre before the rooks can cooperate. Black can pressure d4 with the pawn on e5; maintaining this tension restricts the opponent’s freedom, while exchanging too early may help opposing pieces find active squares.\n\nBlack can consider preparing d6–d5 to challenge e4, if king safety and the tactical position permit; check legality and calculate exchanges before opening files that either side’s rooks may use.\n\nBlack uses the pawn on d6 and the knight on c6 to support e5; exchanging this support changes the central tension. Black's bishop on d7 influences f5; central pawn exchanges should preserve that useful diagonal rather than obstruct it. Other branches need a fresh assessment."
+            "strategy": "For the supplied reference position: White should reinforce d4 against the opposing pawn on e5 while completing development and securing the king; extra expansion now risks losing the centre before the rooks can cooperate. Black can pressure d4 with the pawn on e5; maintaining this tension restricts the opponent’s freedom, while exchanging too early may help opposing pieces find active squares.\r\n\r\nBlack can consider preparing d6–d5 to challenge e4, if king safety and the tactical position permit; check legality and calculate exchanges before opening files that either side’s rooks may use.\r\n\r\nBlack uses the pawn on d6 and the knight on c6 to support e5; exchanging this support changes the central tension. Black's bishop on d7 influences f5; central pawn exchanges should preserve that useful diagonal rather than obstruct it. Other branches need a fresh assessment."
           },
           "relationships": {
             "aliases": [],
@@ -807,7 +807,7 @@
         },
         "key": "opening_44f8cc40e5e23f3b300788acde31243f",
         "kind": "OPENING",
-        "source_hash": "b9234e6c3a703ad8b5e809bf008260ae7d8bc521719d779aa379e0f5597b7b2c"
+        "source_hash": "5dbcb00eb8d5ea18d0aff52df44d37897efd53a9d214711128a62a3a35c614f3"
       },
       {
         "desired": {
@@ -877,7 +877,7 @@
             "name": "Vienna Game",
             "opening_type": "OPENING",
             "parent_key": null,
-            "strategy": "For the supplied reference position: White should use the space around e4 to develop minor pieces behind the centre; another unsupported advance can leave weak squares for the opponent’s knights. Black should use the space around e5 to develop minor pieces behind the centre; another unsupported advance can leave weak squares for the opponent’s knights.\n\nNeither side should force an unsupported central break: establish piece support, then calculate which files open and whose king becomes exposed.\n\nWhite uses the knight on c3 and the queen on g4 to support e4; exchanging this support changes the central tension. Other branches need a fresh assessment."
+            "strategy": "For the supplied reference position: White should use the space around e4 to develop minor pieces behind the centre; another unsupported advance can leave weak squares for the opponent’s knights. Black should use the space around e5 to develop minor pieces behind the centre; another unsupported advance can leave weak squares for the opponent’s knights.\r\n\r\nNeither side should force an unsupported central break: establish piece support, then calculate which files open and whose king becomes exposed.\r\n\r\nWhite uses the knight on c3 and the queen on g4 to support e4; exchanging this support changes the central tension. Other branches need a fresh assessment."
           },
           "relationships": {
             "aliases": [],
@@ -892,7 +892,7 @@
         },
         "key": "opening_4c957e52d5869d3190ba2413b5131da4",
         "kind": "OPENING",
-        "source_hash": "ffee79ce7623a2dd6aef4e01cf9a18b4d87d4e1af51ef36cdecfd2d0bf285fb9"
+        "source_hash": "c6c15e655b19987a1846b538376b2eb7f69c72b00bb462c8b080674d786a2790"
       },
       {
         "desired": {
@@ -932,7 +932,7 @@
             "name": "Hippopotamus Defense",
             "opening_type": "OPENING",
             "parent_key": null,
-            "strategy": "For the supplied reference position: White should use the space around e4 to develop minor pieces behind the centre; another unsupported advance can leave weak squares for the opponent’s knights. Black should improve minor-piece activity before launching a pawn attack; coordinated pieces can support a central break, whereas loose development allows the opponent to open the position with tempo.\n\nNeither side should force an unsupported central break: establish piece support, then calculate which files open and whose king becomes exposed.\n\nBlack's knight on h6 influences f5; keeping that central influence can matter more than a premature pawn raid. Black should look for a useful route inward for the knight on h6; the edge limits its central influence."
+            "strategy": "For the supplied reference position: White should use the space around e4 to develop minor pieces behind the centre; another unsupported advance can leave weak squares for the opponent’s knights. Black should improve minor-piece activity before launching a pawn attack; coordinated pieces can support a central break, whereas loose development allows the opponent to open the position with tempo.\r\n\r\nNeither side should force an unsupported central break: establish piece support, then calculate which files open and whose king becomes exposed.\r\n\r\nBlack's knight on h6 influences f5; keeping that central influence can matter more than a premature pawn raid. Black should look for a useful route inward for the knight on h6; the edge limits its central influence."
           },
           "relationships": {
             "aliases": [],
@@ -943,7 +943,7 @@
         },
         "key": "opening_53513fcc956b62fefe85c0f8fbd68324",
         "kind": "OPENING",
-        "source_hash": "38bdc6d325c6346912be3fc0d0f11017cf39295b10d13b85f61f01f648bbe739"
+        "source_hash": "57b7c624216c289c65d3ec3a302dbebb25d001fec32c1ac92ea1377db2379272"
       },
       {
         "desired": {
@@ -1054,7 +1054,7 @@
             "name": "Sicilian Defense",
             "opening_type": "OPENING",
             "parent_key": null,
-            "strategy": "For the supplied reference position: White should reinforce d4 against the opposing pawn on c5 while completing development and securing the king; extra expansion now risks losing the centre before the rooks can cooperate. Black can pressure d4 with the pawn on c5; maintaining this tension restricts the opponent’s freedom, while exchanging too early may help opposing pieces find active squares.\n\nBlack can consider preparing d7–d6 to challenge e5, if king safety and the tactical position permit; check legality and calculate exchanges before opening files that either side’s rooks may use.\n\nWhite uses the pawn on d4 and the knight on f3 to support e5; exchanging this support changes the central tension. Other branches need a fresh assessment."
+            "strategy": "For the supplied reference position: White should reinforce d4 against the opposing pawn on c5 while completing development and securing the king; extra expansion now risks losing the centre before the rooks can cooperate. Black can pressure d4 with the pawn on c5; maintaining this tension restricts the opponent’s freedom, while exchanging too early may help opposing pieces find active squares.\r\n\r\nBlack can consider preparing d7–d6 to challenge e5, if king safety and the tactical position permit; check legality and calculate exchanges before opening files that either side’s rooks may use.\r\n\r\nWhite uses the pawn on d4 and the knight on f3 to support e5; exchanging this support changes the central tension. Other branches need a fresh assessment."
           },
           "relationships": {
             "aliases": [],
@@ -1144,7 +1144,7 @@
         },
         "key": "opening_5a8394cf470541b9fe43ace4bc6298cf",
         "kind": "OPENING",
-        "source_hash": "a049a8b23a609ac4c6007a000726530f285d0b902e00902dafee8f4acd60455e"
+        "source_hash": "dcf1877a910ebc68fdbcb2a2567c6ccaf03b101bab53d81ad1b1af7b0e22ef56"
       },
       {
         "desired": {
@@ -1393,7 +1393,7 @@
             "name": "Scandinavian Defense",
             "opening_type": "OPENING",
             "parent_key": null,
-            "strategy": "For the supplied reference position: White should improve minor-piece activity before launching a pawn attack; coordinated pieces can support a central break, whereas loose development allows the opponent to open the position with tempo. Black’s bishop on e6 has a clear diagonal to a2 in this position; coordinate further pressure with development and king safety.\n\nNeither side should force an unsupported central break: establish piece support, then calculate which files open and whose king becomes exposed.\n\nBlack's bishop on e6 influences c4, d5 and f5; central pawn exchanges should preserve that useful diagonal rather than obstruct it."
+            "strategy": "White's strategy: White should use the early attack on Black's queen to develop pieces with tempo, establish a strong central presence and complete kingside development. Moves such as Nc3, Nf3 and d4 help White gain space and coordinate pieces. White should avoid chasing the queen at the expense of development and look for opportunities to exploit Black's potentially delayed piece development.\r\n\r\nBlack's strategy: Black immediately challenges White's centre with 1...d5, aiming to disrupt White's pawn structure and achieve active, balanced play. After recovering the pawn, Black should position the queen safely, develop minor pieces efficiently and support the centre with moves such as ...c6 or ...e6. Black should aim for a solid pawn structure, timely castling and opportunities to challenge White's central control.\r\n\r\nOverall strategy: The Scandinavian Defence revolves around an early confrontation in the centre. White generally seeks to exploit development advantages and gain space, while Black aims to neutralise White's initiative through sound development, a resilient pawn structure and active counterplay."
           },
           "relationships": {
             "aliases": [],
@@ -1404,7 +1404,7 @@
         },
         "key": "opening_72546ab34680b4ba1d91bf5e9aeb947c",
         "kind": "OPENING",
-        "source_hash": "3f08e3f41f44ab72ba9e9a44059e40e28e7748de94d4672c7dc2984773fe469b"
+        "source_hash": "c1763a9bdda1941835cef45d27293e6e70a1ea2135a6aff04f46b279eb5b79ca"
       },
       {
         "desired": {
@@ -1453,7 +1453,7 @@
             "name": "Italian Game",
             "opening_type": "OPENING",
             "parent_key": null,
-            "strategy": "For the supplied reference position: White’s bishop on c4 has a clear diagonal to d5 in this position; coordinate further pressure with development and king safety. Black should use the space around d5 and d4 to develop minor pieces behind the centre; another unsupported advance can leave weak squares for the opponent’s knights.\n\nBlack can consider preparing d4–d3 to challenge c2, if king safety and the tactical position permit; check legality and calculate exchanges before opening files that either side’s rooks may use.\n\nBlack uses the knight on c6 to support d4; exchanging this support changes the central tension. Other branches need a fresh assessment."
+            "strategy": "For the supplied reference position: White’s bishop on c4 has a clear diagonal to d5 in this position; coordinate further pressure with development and king safety. Black should use the space around d5 and d4 to develop minor pieces behind the centre; another unsupported advance can leave weak squares for the opponent’s knights.\r\n\r\nBlack can consider preparing d4–d3 to challenge c2, if king safety and the tactical position permit; check legality and calculate exchanges before opening files that either side’s rooks may use.\r\n\r\nBlack uses the knight on c6 to support d4; exchanging this support changes the central tension. Other branches need a fresh assessment."
           },
           "relationships": {
             "aliases": [],
@@ -1473,7 +1473,7 @@
         },
         "key": "opening_77ab4ee2e4713eb6fda703ddbe78116b",
         "kind": "OPENING",
-        "source_hash": "182df02a3ae01f4cfea86a3d74f20924be323595660009d4baea1767f4e8e27d"
+        "source_hash": "6b53a66698442a2c001aa69c225c46eec2ddb38786768a8acbba48f22d332739"
       },
       {
         "desired": {
@@ -1544,7 +1544,7 @@
             "name": "Caro-Kann Defense",
             "opening_type": "OPENING",
             "parent_key": null,
-            "strategy": "For the supplied reference position: White must secure the king on d1 before seeking more material; central exchanges can expose it to checking attacks, making piece coordination more urgent than a fresh pawn thrust. Black should use the space around c6 to develop minor pieces behind the centre; another unsupported advance can leave weak squares for the opponent’s knights.\n\nNeither side should force an unsupported central break: establish piece support, then calculate which files open and whose king becomes exposed.\n\nThe black knight on b8 supports c6; moving it away can make that pawn harder to hold. White still has minor pieces on b1, c1 and f1; developing them gives the rooks more useful support than repeated moves by the queen."
+            "strategy": "For the supplied reference position: White must secure the king on d1 before seeking more material; central exchanges can expose it to checking attacks, making piece coordination more urgent than a fresh pawn thrust. Black should use the space around c6 to develop minor pieces behind the centre; another unsupported advance can leave weak squares for the opponent’s knights.\r\n\r\nNeither side should force an unsupported central break: establish piece support, then calculate which files open and whose king becomes exposed.\r\n\r\nThe black knight on b8 supports c6; moving it away can make that pawn harder to hold. White still has minor pieces on b1, c1 and f1; developing them gives the rooks more useful support than repeated moves by the queen."
           },
           "relationships": {
             "aliases": [],
@@ -1564,7 +1564,7 @@
         },
         "key": "opening_80e755c6b8045bfb82dea0f99c0dd523",
         "kind": "OPENING",
-        "source_hash": "5339722bbabaf1429e481f8e98fab0b5618594f3382f1fc0cebf29eb05034a49"
+        "source_hash": "ed62b90a82bb345f6947a4f7cdc208238930236b4225051d7e1dc33fed75abe0"
       },
       {
         "desired": {
@@ -1979,6 +1979,24 @@
       {
         "desired": {
           "fields": {
+            "description": null,
+            "name": "Scandanavian Defence",
+            "opening_type": "OPENING",
+            "parent_key": null,
+            "strategy": null
+          },
+          "relationships": {
+            "aliases": [],
+            "eco_codes": []
+          }
+        },
+        "key": "opening_aed061c7d2fa40d509203a7cde77e067",
+        "kind": "OPENING",
+        "source_hash": "24f90a7ce8ced122e94a5eb2a904c3be7eed753c74d28b6a4769d2398f5eeb4a"
+      },
+      {
+        "desired": {
+          "fields": {
             "description": "Black allows a large white centre and seeks counterplay with a fianchetto and central pawn breaks.",
             "name": "King's Indian Defense",
             "opening_type": "OPENING",
@@ -2192,6 +2210,24 @@
       {
         "desired": {
           "fields": {
+            "description": null,
+            "name": "Pillsbury Attack",
+            "opening_type": "OPENING",
+            "parent_key": "opening_18a67fd7435e6fef1f9b674bdd23e9e4",
+            "strategy": null
+          },
+          "relationships": {
+            "aliases": [],
+            "eco_codes": []
+          }
+        },
+        "key": "opening_b9b8a4211706a2f7d1bd964db7492992",
+        "kind": "OPENING",
+        "source_hash": "5661bb5a0725ff064911a7eaccf3382ae7718309f5d2ba4c23d41b708dd1856b"
+      },
+      {
+        "desired": {
+          "fields": {
             "description": "Carr Defense: source-defined line Carr Defense; moves 1. e4 h6 *",
             "name": "Carr Defense",
             "opening_type": "OPENING",
@@ -2339,7 +2375,7 @@
             "name": "Slav Defense",
             "opening_type": "OPENING",
             "parent_key": null,
-            "strategy": "For the supplied reference position: White should reinforce c4 against the opposing pawn on d5 while completing development and securing the king; extra expansion now risks losing the centre before the rooks can cooperate. Black can pressure c4 with the pawn on d5; maintaining this tension restricts the opponent’s freedom, while exchanging too early may help opposing pieces find active squares.\n\nBlack can consider preparing c6–c5 to challenge d4, if king safety and the tactical position permit; check legality and calculate exchanges before opening files that either side’s rooks may use.\n\nBlack uses the pawn on c6 and the knight on f6 to support d5; exchanging this support changes the central tension. Black still has minor pieces on f8; developing them gives the rooks more useful support than repeated moves by the queen. Other branches need a fresh assessment."
+            "strategy": "For the supplied reference position: White should reinforce c4 against the opposing pawn on d5 while completing development and securing the king; extra expansion now risks losing the centre before the rooks can cooperate. Black can pressure c4 with the pawn on d5; maintaining this tension restricts the opponent’s freedom, while exchanging too early may help opposing pieces find active squares.\r\n\r\nBlack can consider preparing c6–c5 to challenge d4, if king safety and the tactical position permit; check legality and calculate exchanges before opening files that either side’s rooks may use.\r\n\r\nBlack uses the pawn on c6 and the knight on f6 to support d5; exchanging this support changes the central tension. Black still has minor pieces on f8; developing them gives the rooks more useful support than repeated moves by the queen. Other branches need a fresh assessment."
           },
           "relationships": {
             "aliases": [],
@@ -2359,7 +2395,7 @@
         },
         "key": "opening_c560198b9462cbd918fa0428a8968620",
         "kind": "OPENING",
-        "source_hash": "ba989ddd7f8fc595d2d6b8fd8c1499d23a7e91870a1bc7052da477b48b892b88"
+        "source_hash": "6371f5ff84f1ca8186d54b76c71c8a836586891c62e49fa4f8add38f354bfbb7"
       },
       {
         "desired": {
@@ -2638,6 +2674,24 @@
         "key": "opening_dbab1bf438bb9b54bfaeed3690131b4c",
         "kind": "OPENING",
         "source_hash": "8ab2a072adcf0bd525c8f337aa09e55e35c990b6b4f245ff217b5ff5c0323411"
+      },
+      {
+        "desired": {
+          "fields": {
+            "description": "Disposable browser acceptance record, edited.",
+            "name": "ZZ_UI_BUGHUNT_20261120_Opening",
+            "opening_type": "OPENING",
+            "parent_key": null,
+            "strategy": null
+          },
+          "relationships": {
+            "aliases": [],
+            "eco_codes": []
+          }
+        },
+        "key": "opening_dc67d7567f20ec2d954975aae7e6860b",
+        "kind": "OPENING",
+        "source_hash": "e0ae4d638d46bf5814315b6e5c27f0a865abda0c735961b0c5715b18c364f794"
       },
       {
         "desired": {
@@ -4052,7 +4106,7 @@
           "fields": {
             "description": "D06",
             "name": "Queen's Gambit",
-            "strategy": "For the supplied reference position: White should use the space around d4 and e3 to develop minor pieces behind the centre; another unsupported advance can leave weak squares for the opponent’s knights. Black’s bishop on d6 has a clear diagonal to h2 in this position; coordinate further pressure with development and king safety.\n\nWhite can consider preparing e3–e4 to challenge d5, if king safety and the tactical position permit; check legality and calculate exchanges before opening files that either side’s rooks may use.\n\nBlack's bishop on d6 influences f4, c5 and e5; central pawn exchanges should preserve that useful diagonal rather than obstruct it. Black uses the knight on f6 to support d5; exchanging this support changes the central tension. Other branches need a fresh assessment."
+            "strategy": "For the supplied reference position: White should use the space around d4 and e3 to develop minor pieces behind the centre; another unsupported advance can leave weak squares for the opponent’s knights. Black’s bishop on d6 has a clear diagonal to h2 in this position; coordinate further pressure with development and king safety.\r\n\r\nWhite can consider preparing e3–e4 to challenge d5, if king safety and the tactical position permit; check legality and calculate exchanges before opening files that either side’s rooks may use.\r\n\r\nBlack's bishop on d6 influences f4, c5 and e5; central pawn exchanges should preserve that useful diagonal rather than obstruct it. Black uses the knight on f6 to support d5; exchanging this support changes the central tension. Other branches need a fresh assessment."
           },
           "relationships": {
             "eco_codes": [],
@@ -4065,7 +4119,7 @@
         },
         "key": "gambit_152531fb71f757dae8720a8426f6e3e3",
         "kind": "GAMBIT",
-        "source_hash": "0b2df4474caca6cb5216877f422ac084a0a4ffb242b3948bb8e89a2e20d447b6"
+        "source_hash": "0a32c83ff39c8b3aac9fa32de1911bbac7690243d82f9bbe89cbe88edfbda653"
       },
       {
         "desired": {
@@ -4192,7 +4246,7 @@
           "fields": {
             "description": "Black offers e5 against d4 and c4, seeking active knight play after capture.",
             "name": "Budapest Gambit",
-            "strategy": "For the supplied reference position: White should use the space around e5 and c4 to develop minor pieces behind the centre; another unsupported advance can leave weak squares for the opponent’s knights. Black needs rapid development and threats to justify the material deficit; allowing quiet exchanges without gaining activity lets the opponent consolidate and makes the sacrifice harder to sustain.\n\nBlack can consider preparing d7–d6 to challenge e5, if king safety and the tactical position permit; check legality and calculate exchanges before opening files that either side’s rooks may use.\n\nBlack's knight on g4 influences e5; keeping that central influence can matter more than a premature pawn raid. White uses the knight on f3 to support e5; exchanging this support changes the central tension. Other branches need a fresh assessment."
+            "strategy": "For the supplied reference position: White should use the space around e5 and c4 to develop minor pieces behind the centre; another unsupported advance can leave weak squares for the opponent’s knights. Black needs rapid development and threats to justify the material deficit; allowing quiet exchanges without gaining activity lets the opponent consolidate and makes the sacrifice harder to sustain.\r\n\r\nBlack can consider preparing d7–d6 to challenge e5, if king safety and the tactical position permit; check legality and calculate exchanges before opening files that either side’s rooks may use.\r\n\r\nBlack's knight on g4 influences e5; keeping that central influence can matter more than a premature pawn raid. White uses the knight on f3 to support e5; exchanging this support changes the central tension. Other branches need a fresh assessment."
           },
           "relationships": {
             "eco_codes": [
@@ -4205,7 +4259,7 @@
         },
         "key": "gambit_184d57a91c1e05543e59c248d93ff11f",
         "kind": "GAMBIT",
-        "source_hash": "26a4621bc317f7c7e91e90283725d5a4d7ced5a004ad3d5d0547616ff14b941d"
+        "source_hash": "f4edecbf8c036f936bc475be508077d3f580a3eb475b23fe643b5f85c39be750"
       },
       {
         "desired": {
@@ -5691,9 +5745,9 @@
       {
         "desired": {
           "fields": {
-            "description": "White sacrifices a knight on e5 in the Four Knights Game to drive back the black knights with pawns.",
+            "description": "White sacrifices a knight on e5 in the Four Knights Game to drive back the black knights with pawns.\r\n\r\nWe see an example at 13:05 of the YouTube video \"This Gambit CRUSHES EVERYONE | Chess Rating Climb 787 to 835\".",
             "name": "Halloween Gambit",
-            "strategy": "For the supplied reference position: White needs rapid development and threats to justify the material deficit; allowing quiet exchanges without gaining activity lets the opponent consolidate and makes the sacrifice harder to sustain. Black should complete development and secure the king: the f-pawn has advanced or been exchanged, so assess the resulting lines near the king before collecting another pawn.\n\nBlack can consider preparing d7–d6 to challenge e5, if king safety and the tactical position permit; check legality and calculate exchanges before opening files that either side’s rooks may use.\n\nBlack's knight on g6 influences f4 and e5; keeping that central influence can matter more than a premature pawn raid. White uses the pawn on d4 to support e5; exchanging this support changes the central tension. Other branches need a fresh assessment."
+            "strategy": "For the supplied reference position: White needs rapid development and threats to justify the material deficit; allowing quiet exchanges without gaining activity lets the opponent consolidate and makes the sacrifice harder to sustain. Black should complete development and secure the king: the f-pawn has advanced or been exchanged, so assess the resulting lines near the king before collecting another pawn.\r\n\r\nBlack can consider preparing d7–d6 to challenge e5, if king safety and the tactical position permit; check legality and calculate exchanges before opening files that either side’s rooks may use.\r\n\r\nBlack's knight on g6 influences f4 and e5; keeping that central influence can matter more than a premature pawn raid. White uses the pawn on d4 to support e5; exchanging this support changes the central tension. Other branches need a fresh assessment."
           },
           "relationships": {
             "eco_codes": [
@@ -5706,7 +5760,7 @@
         },
         "key": "gambit_34999306d0eabcde167737dde802742e",
         "kind": "GAMBIT",
-        "source_hash": "b630c77ed57f7d63d617b54467663ab3229aa601dec13b6c344db32d481fa6a1"
+        "source_hash": "e6b4a6be0cc07c6e68345875957bfd373cb31940d3568354f452afc4a5cd35de"
       },
       {
         "desired": {
@@ -5733,7 +5787,7 @@
           "fields": {
             "description": "White offers the f-pawn after e4 e5 to open lines and build a central initiative.",
             "name": "King's Gambit",
-            "strategy": "For the supplied reference position: White must secure the king on f1 before seeking more material; central exchanges can expose it to checking attacks, making piece coordination more urgent than a fresh pawn thrust. Black’s bishop on g7 has a clear diagonal to d4 in this position; coordinate further pressure with development and king safety.\n\nBlack can consider preparing f4–f3 to challenge g2, if king safety and the tactical position permit; check legality and calculate exchanges before opening files that either side’s rooks may use.\n\nBlack uses the pawn on g5 and the queen on h4 to support f4; exchanging this support changes the central tension. Black's knight on e7 influences d5 and f5; keeping that central influence can matter more than a premature pawn raid. Other branches need a fresh assessment."
+            "strategy": "For the supplied reference position: White must secure the king on f1 before seeking more material; central exchanges can expose it to checking attacks, making piece coordination more urgent than a fresh pawn thrust. Black’s bishop on g7 has a clear diagonal to d4 in this position; coordinate further pressure with development and king safety.\r\n\r\nBlack can consider preparing f4–f3 to challenge g2, if king safety and the tactical position permit; check legality and calculate exchanges before opening files that either side’s rooks may use.\r\n\r\nBlack uses the pawn on g5 and the queen on h4 to support f4; exchanging this support changes the central tension. Black's knight on e7 influences d5 and f5; keeping that central influence can matter more than a premature pawn raid. Other branches need a fresh assessment."
           },
           "relationships": {
             "eco_codes": [
@@ -5746,7 +5800,7 @@
         },
         "key": "gambit_351785df0d4ed38618ea525503df771b",
         "kind": "GAMBIT",
-        "source_hash": "465193c9cf5a172ab89b9b1c22f551098d61006fe39d9f79b1ff83f7b0f382c9"
+        "source_hash": "036fca9d7bae00520d27688eb99d7c6445d451275dd90ee34ff6a9e988902700"
       },
       {
         "desired": {
@@ -6253,7 +6307,7 @@
           "fields": {
             "description": "Alapin Gambit (Ruy Lopez): source-defined line Ruy Lopez: Alapin Defense, Alapin Gambit; moves 1. e4 e5 2. Nf3 Nc6 3. Bb5 Bb4 4. c3 Ba5 5. Bxc6 dxc6 *",
             "name": "Alapin Gambit (Ruy Lopez)",
-            "strategy": "For the supplied reference position: White should use the space around e4 and c3 to develop minor pieces behind the centre; another unsupported advance can leave weak squares for the opponent’s knights. Black’s bishop on a5 has a clear diagonal to c3 in this position; coordinate further pressure with development and king safety.\n\nNeither side should force an unsupported central break: establish piece support, then calculate which files open and whose king becomes exposed.\n\nWhite uses the pawn on b2 and the pawn on d2 to support c3; exchanging this support changes the central tension."
+            "strategy": "For the supplied reference position: White should use the space around e4 and c3 to develop minor pieces behind the centre; another unsupported advance can leave weak squares for the opponent’s knights. Black’s bishop on a5 has a clear diagonal to c3 in this position; coordinate further pressure with development and king safety.\r\n\r\nNeither side should force an unsupported central break: establish piece support, then calculate which files open and whose king becomes exposed.\r\n\r\nWhite uses the pawn on b2 and the pawn on d2 to support c3; exchanging this support changes the central tension."
           },
           "relationships": {
             "eco_codes": [
@@ -6267,7 +6321,7 @@
         },
         "key": "gambit_42eb52f4d2f9c665048cd24d320de193",
         "kind": "GAMBIT",
-        "source_hash": "f49906bf51ff7461c1893b6df4ae34d808007db69d88b78d8d1275f0e30c37ed"
+        "source_hash": "5abac693b68269620ba74d1de4ba68d77f24a7e41b4987ce4e38b297ffea1ded"
       },
       {
         "desired": {
@@ -6915,7 +6969,7 @@
           "fields": {
             "description": "Rousseau Gambit: source-defined line Italian Game: Rousseau Gambit; moves 1. e4 e5 2. Nf3 Nc6 3. Bc4 f5 *",
             "name": "Rousseau Gambit",
-            "strategy": "For the supplied reference position: White should reinforce e4 against the opposing pawn on f5 while completing development and securing the king; extra expansion now risks losing the centre before the rooks can cooperate. Black should complete development and secure the king: the f-pawn has advanced or been exchanged, so assess the resulting lines near the king before collecting another pawn.\n\nNeither side should force an unsupported central break: establish piece support, then calculate which files open and whose king becomes exposed.\n\nBlack uses the knight on c6 to support e5; exchanging this support changes the central tension. Other branches need a fresh assessment."
+            "strategy": "For the supplied reference position: White should reinforce e4 against the opposing pawn on f5 while completing development and securing the king; extra expansion now risks losing the centre before the rooks can cooperate. Black should complete development and secure the king: the f-pawn has advanced or been exchanged, so assess the resulting lines near the king before collecting another pawn.\r\n\r\nNeither side should force an unsupported central break: establish piece support, then calculate which files open and whose king becomes exposed.\r\n\r\nBlack uses the knight on c6 to support e5; exchanging this support changes the central tension. Other branches need a fresh assessment."
           },
           "relationships": {
             "eco_codes": [
@@ -6928,7 +6982,7 @@
         },
         "key": "gambit_4f5450697a93505c5c9cd992880e156d",
         "kind": "GAMBIT",
-        "source_hash": "da815c597ddb16f2d88fb08a464c833a3f632b98df7fabac5f7a5f2371fdc937"
+        "source_hash": "033490126df1741e4cd0461dfb7ec760b2fb672b5905552c142d0517e29c4e4e"
       },
       {
         "desired": {
@@ -7135,7 +7189,7 @@
           "fields": {
             "description": "Black offers a queenside pawn in the Scandinavian to develop quickly against the white centre.",
             "name": "Blackburne Gambit",
-            "strategy": "For the supplied reference position: White should improve minor-piece activity before launching a pawn attack; coordinated pieces can support a central break, whereas loose development allows the opponent to open the position with tempo. Black needs rapid development and threats to justify the material deficit; allowing quiet exchanges without gaining activity lets the opponent consolidate and makes the sacrifice harder to sustain.\n\nNeither side should force an unsupported central break: establish piece support, then calculate which files open and whose king becomes exposed.\n\nBlack can consider rook pressure on the half-open c-file once development permits; the opposing pawn supplies a target, but king safety still governs timing."
+            "strategy": "For the supplied reference position: White should improve minor-piece activity before launching a pawn attack; coordinated pieces can support a central break, whereas loose development allows the opponent to open the position with tempo. Black needs rapid development and threats to justify the material deficit; allowing quiet exchanges without gaining activity lets the opponent consolidate and makes the sacrifice harder to sustain.\r\n\r\nNeither side should force an unsupported central break: establish piece support, then calculate which files open and whose king becomes exposed.\r\n\r\nBlack can consider rook pressure on the half-open c-file once development permits; the opposing pawn supplies a target, but king safety still governs timing."
           },
           "relationships": {
             "eco_codes": [
@@ -7148,7 +7202,7 @@
         },
         "key": "gambit_5454ce51ee9179f08b4c45ec476939ff",
         "kind": "GAMBIT",
-        "source_hash": "f2c6cf48a48ad926392da1ac5a11982339ae6d287151315fa9270a05e8affe4f"
+        "source_hash": "17533eb927727dc59e3a95b36ce5efe4314662e0eef531c80bb3c79bf5c03c94"
       },
       {
         "desired": {
@@ -7673,9 +7727,9 @@
       {
         "desired": {
           "fields": {
-            "description": "Alapin Gambit (French Defense): source-defined line French Defense: Alapin Gambit; moves 1. e4 e6 2. d4 d5 3. Be3 *",
+            "description": "Alapin Gambit (French Defense): source-defined line French Defense: Alapin Gambit; moves 1. e4 e6 2. d4 d5 3. Be3 *\r\n\r\nThe video \"Special Tactics You Need To Know | Chess Rating Climb 1347 to 1376\",  features the gambit around 11:12. This demonstrates the Alapin Gambit with a tactical trap.",
             "name": "Alapin Gambit (French Defense)",
-            "strategy": "For the supplied reference position: White should reinforce e4 against the opposing pawn on d5 while completing development and securing the king; extra expansion now risks losing the centre before the rooks can cooperate. Black can pressure e4 with the pawn on d5; maintaining this tension restricts the opponent’s freedom, while exchanging too early may help opposing pieces find active squares.\n\nBlack can consider preparing e6–e5 to challenge d4, if king safety and the tactical position permit; check legality and calculate exchanges before opening files that either side’s rooks may use.\n\nWhite should free the bishop on e3 by coordinating the pawns on d4 and f2; opening a diagonal too early can expose the king. White's bishop on e3 influences d4 and f4; central pawn exchanges should preserve that useful diagonal rather than obstruct it."
+            "strategy": "For the supplied reference position: White should reinforce e4 against the opposing pawn on d5 while completing development and securing the king; extra expansion now risks losing the centre before the rooks can cooperate. Black can pressure e4 with the pawn on d5; maintaining this tension restricts the opponent’s freedom, while exchanging too early may help opposing pieces find active squares.\r\n\r\nBlack can consider preparing e6–e5 to challenge d4, if king safety and the tactical position permit; check legality and calculate exchanges before opening files that either side’s rooks may use.\r\n\r\nWhite should free the bishop on e3 by coordinating the pawns on d4 and f2; opening a diagonal too early can expose the king. White's bishop on e3 influences d4 and f4; central pawn exchanges should preserve that useful diagonal rather than obstruct it."
           },
           "relationships": {
             "eco_codes": [
@@ -7688,7 +7742,7 @@
         },
         "key": "gambit_646c41fb7596c683244074b9d2d153f1",
         "kind": "GAMBIT",
-        "source_hash": "ac407916ba28f36e9785963ab488953f860548a409b33d2bc746f6d627dbd51f"
+        "source_hash": "690ff8457952beaa59688eccb209ffab2ef529fe12031fb8c06bf7e1d814a739"
       },
       {
         "desired": {
@@ -8395,7 +8449,7 @@
           "fields": {
             "description": "White develops Bc4 after the central exchange in the Scotch, prioritising activity over immediate recapture.",
             "name": "Scotch Gambit",
-            "strategy": "For the supplied reference position: White’s bishop on c4 has a clear diagonal to f7 in this position; coordinate further pressure with development and king safety. Black can pressure c3 with the pawn on d4; maintaining this tension restricts the opponent’s freedom, while exchanging too early may help opposing pieces find active squares.\n\nNeither side should force an unsupported central break: establish piece support, then calculate which files open and whose king becomes exposed.\n\nBlack uses the knight on c6 and the bishop on c5 to support d4; exchanging this support changes the central tension. White uses the pawn on b2 and the knight on b1 to support c3; exchanging this support changes the central tension. Other branches need a fresh assessment."
+            "strategy": "For the supplied reference position: White’s bishop on c4 has a clear diagonal to f7 in this position; coordinate further pressure with development and king safety. Black can pressure c3 with the pawn on d4; maintaining this tension restricts the opponent’s freedom, while exchanging too early may help opposing pieces find active squares.\r\n\r\nNeither side should force an unsupported central break: establish piece support, then calculate which files open and whose king becomes exposed.\r\n\r\nBlack uses the knight on c6 and the bishop on c5 to support d4; exchanging this support changes the central tension. White uses the pawn on b2 and the knight on b1 to support c3; exchanging this support changes the central tension. Other branches need a fresh assessment."
           },
           "relationships": {
             "eco_codes": [
@@ -8408,7 +8462,7 @@
         },
         "key": "gambit_7304b6f8fafed16d5355d559884b5baf",
         "kind": "GAMBIT",
-        "source_hash": "b45a27cc4295545920f561802562795efd314402eea85c078655dea0ae5748a6"
+        "source_hash": "4bfd34beac750e23cee39b41ac26d1955faa6b518a13721193f7da41e88e8544"
       },
       {
         "desired": {
@@ -11536,6 +11590,22 @@
       {
         "desired": {
           "fields": {
+            "description": "Disposable edited Gambit.",
+            "name": "ZZ_UI_BUGHUNT_20261120_Gambit",
+            "strategy": null
+          },
+          "relationships": {
+            "eco_codes": [],
+            "opening_keys": []
+          }
+        },
+        "key": "gambit_b89025e07595f9b708e8dfe451fe0f61",
+        "kind": "GAMBIT",
+        "source_hash": "20c0499e2a2e96c988332f168d2095bb932f0ec2203be51278fcaff271854e98"
+      },
+      {
+        "desired": {
+          "fields": {
             "description": "Pachman Wing Gambit: source-defined line King's Pawn Game: Pachman Wing Gambit; moves 1. e4 e5 2. Nf3 Nc6 3. b4 *",
             "name": "Pachman Wing Gambit",
             "strategy": "For the supplied reference position: White should use the space around e4 to develop minor pieces behind the centre; another unsupported advance can leave weak squares for the opponent’s knights. Black’s bishop on f8 has a clear diagonal to b4 in this position; coordinate further pressure with development and king safety.\n\nNeither side should force an unsupported central break: establish piece support, then calculate which files open and whose king becomes exposed.\n\nWhite's pawn on b4 controls a5 and c5; this can support flank play, but further advances spend time needed for central development. Black uses the knight on c6 to support e5; exchanging this support changes the central tension. Other branches need a fresh assessment."
@@ -11658,7 +11728,7 @@
           "fields": {
             "description": "White offers c3 against the Sicilian capture on d4, seeking open files and rapid development.",
             "name": "Smith-Morra Gambit",
-            "strategy": "For the supplied reference position: White should reinforce c3 against the opposing pawn on d4 while completing development and securing the king; extra expansion now risks losing the centre before the rooks can cooperate. Black can pressure c3 with the pawn on d4; maintaining this tension restricts the opponent’s freedom, while exchanging too early may help opposing pieces find active squares.\n\nNeither side should force an unsupported central break: establish piece support, then calculate which files open and whose king becomes exposed.\n\nWhite uses the pawn on b2 and the knight on b1 to support c3; exchanging this support changes the central tension. Black can consider rook pressure on the half-open c-file once development permits; the opposing pawn supplies a target, but king safety still governs timing."
+            "strategy": "For the supplied reference position: White should reinforce c3 against the opposing pawn on d4 while completing development and securing the king; extra expansion now risks losing the centre before the rooks can cooperate. Black can pressure c3 with the pawn on d4; maintaining this tension restricts the opponent’s freedom, while exchanging too early may help opposing pieces find active squares.\r\n\r\nNeither side should force an unsupported central break: establish piece support, then calculate which files open and whose king becomes exposed.\r\n\r\nWhite uses the pawn on b2 and the knight on b1 to support c3; exchanging this support changes the central tension. Black can consider rook pressure on the half-open c-file once development permits; the opposing pawn supplies a target, but king safety still governs timing."
           },
           "relationships": {
             "eco_codes": [
@@ -11671,7 +11741,7 @@
         },
         "key": "gambit_ba3ef6dacb520071810360663a2904f0",
         "kind": "GAMBIT",
-        "source_hash": "b4febd97705a02eff033d2df745c4056c7e067b16f03a93c6a11d77ebcf8ac72"
+        "source_hash": "7c99b93ac20906bf3f054a1e03549497c7ccdd1bc44ac1056f81bf63c8c6212e"
       },
       {
         "desired": {
@@ -12018,7 +12088,7 @@
           "fields": {
             "description": "Mortimer-Evans Gambit: source-defined line Italian Game: Evans Gambit, Mortimer-Evans Gambit; moves 1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 Bxb4 5. c3 Bc5 6. d4 exd4 7. O-O d6 8. cxd4 Bb6 9. Nc3 Bg4 10. Qa4 Bd7 11. Qb3 Na5 12. Bxf7+ Kf8 13. Qc2 Kxf7 *",
             "name": "Mortimer-Evans Gambit",
-            "strategy": "For the supplied reference position: White needs rapid development and threats to justify the material deficit; allowing quiet exchanges without gaining activity lets the opponent consolidate and makes the sacrifice harder to sustain. Black must secure the king on f7 before seeking more material; central exchanges can expose it to checking attacks, making piece coordination more urgent than a fresh pawn thrust.\n\nBlack can consider preparing d6–d5 to challenge e4, if king safety and the tactical position permit; check legality and calculate exchanges before opening files that either side’s rooks may use.\n\nBlack's bishop on b6 influences d4 and c5; central pawn exchanges should preserve that useful diagonal rather than obstruct it. Black still has minor pieces on g8; developing them gives the rooks more useful support than repeated moves by the queen."
+            "strategy": "For the supplied reference position: White needs rapid development and threats to justify the material deficit; allowing quiet exchanges without gaining activity lets the opponent consolidate and makes the sacrifice harder to sustain. Black must secure the king on f7 before seeking more material; central exchanges can expose it to checking attacks, making piece coordination more urgent than a fresh pawn thrust.\r\n\r\nBlack can consider preparing d6–d5 to challenge e4, if king safety and the tactical position permit; check legality and calculate exchanges before opening files that either side’s rooks may use.\r\n\r\nBlack's bishop on b6 influences d4 and c5; central pawn exchanges should preserve that useful diagonal rather than obstruct it. Black still has minor pieces on g8; developing them gives the rooks more useful support than repeated moves by the queen."
           },
           "relationships": {
             "eco_codes": [
@@ -12031,7 +12101,7 @@
         },
         "key": "gambit_c42c33a23846bfeac1c2c31cec23306e",
         "kind": "GAMBIT",
-        "source_hash": "572dc3820d090de9d2dff895e6c3168355f8a02832044023a6f71e90caf6c474"
+        "source_hash": "af3ae26f68b385f689718c0fb033cae7cabf9b72cfeeb270ed5ba82622193c8a"
       },
       {
         "desired": {
@@ -12738,7 +12808,7 @@
           "fields": {
             "description": "Black offers a central pawn with e6 in the Scandinavian, aiming for rapid piece development.",
             "name": "Icelandic-Palme Gambit",
-            "strategy": "For the supplied reference position: White should reinforce d5 against the opposing pawn on e6 while completing development and securing the king; extra expansion now risks losing the centre before the rooks can cooperate. Black can pressure d5 with the pawn on e6; maintaining this tension restricts the opponent’s freedom, while exchanging too early may help opposing pieces find active squares.\n\nBlack can consider preparing c7–c6 to challenge d5, if king safety and the tactical position permit; check legality and calculate exchanges before opening files that either side’s rooks may use.\n\nWhite uses the pawn on c4 to support d5; exchanging this support changes the central tension. Black uses the pawn on f7 and the bishop on c8 to support e6; exchanging this support changes the central tension. Other branches need a fresh assessment."
+            "strategy": "For the supplied reference position: White should reinforce d5 against the opposing pawn on e6 while completing development and securing the king; extra expansion now risks losing the centre before the rooks can cooperate. Black can pressure d5 with the pawn on e6; maintaining this tension restricts the opponent’s freedom, while exchanging too early may help opposing pieces find active squares.\r\n\r\nBlack can consider preparing c7–c6 to challenge d5, if king safety and the tactical position permit; check legality and calculate exchanges before opening files that either side’s rooks may use.\r\n\r\nWhite uses the pawn on c4 to support d5; exchanging this support changes the central tension. Black uses the pawn on f7 and the bishop on c8 to support e6; exchanging this support changes the central tension. Other branches need a fresh assessment."
           },
           "relationships": {
             "eco_codes": [
@@ -12751,7 +12821,7 @@
         },
         "key": "gambit_cd7cc77eee0897db5ce1ca1a02f08f59",
         "kind": "GAMBIT",
-        "source_hash": "cfaccc004b4cfc56d90601b339c51105d666169de1c61e898578b042b0304c8d"
+        "source_hash": "93d71a2341a47ece81329dc8d67d2bc36d0b627fa520c1e9250d6288b99a89bd"
       },
       {
         "desired": {
@@ -12818,7 +12888,7 @@
           "fields": {
             "description": "White offers b4 in the Italian Game to gain time against the bishop on c5.",
             "name": "Evans Gambit",
-            "strategy": "For the supplied reference position: White’s bishop on c4 has a clear diagonal to f7 in this position; coordinate further pressure with development and king safety. Black should use the space around e5 to develop minor pieces behind the centre; another unsupported advance can leave weak squares for the opponent’s knights.\n\nNeither side should force an unsupported central break: establish piece support, then calculate which files open and whose king becomes exposed.\n\nBlack uses the knight on c6 to support e5; exchanging this support changes the central tension. Other branches need a fresh assessment."
+            "strategy": "For the supplied reference position: White’s bishop on c4 has a clear diagonal to f7 in this position; coordinate further pressure with development and king safety. Black should use the space around e5 to develop minor pieces behind the centre; another unsupported advance can leave weak squares for the opponent’s knights.\r\n\r\nNeither side should force an unsupported central break: establish piece support, then calculate which files open and whose king becomes exposed.\r\n\r\nBlack uses the knight on c6 to support e5; exchanging this support changes the central tension. Other branches need a fresh assessment."
           },
           "relationships": {
             "eco_codes": [
@@ -12831,7 +12901,7 @@
         },
         "key": "gambit_cea5fc0c29dfc077145ffe101136d7c8",
         "kind": "GAMBIT",
-        "source_hash": "c2c9be553f4bce62f22d493f27c1d245a52ec6dbc0c09a11fef5095b7f7baccf"
+        "source_hash": "3518a136fd69b028632b7be56dd7a62627ea93ae0de62fe81988a570212aa56a"
       },
       {
         "desired": {
@@ -14900,7 +14970,7 @@
           "fields": {
             "description": "Blackmar Gambit: source-defined line Blackmar-Diemer Gambit: Blackmar Gambit; moves 1. d4 d5 2. e4 dxe4 3. f3 *",
             "name": "Blackmar Gambit",
-            "strategy": "For the supplied reference position: White should complete development and secure the king: the f-pawn has advanced or been exchanged, so assess the resulting lines near the king before collecting another pawn. Black can pressure f3 with the pawn on e4; maintaining this tension restricts the opponent’s freedom, while exchanging too early may help opposing pieces find active squares.\n\nNeither side should force an unsupported central break: establish piece support, then calculate which files open and whose king becomes exposed.\n\nWhite uses the pawn on g2 and the knight on g1 to support f3; exchanging this support changes the central tension. Other branches need a fresh assessment."
+            "strategy": "For the supplied reference position: White should complete development and secure the king: the f-pawn has advanced or been exchanged, so assess the resulting lines near the king before collecting another pawn. Black can pressure f3 with the pawn on e4; maintaining this tension restricts the opponent’s freedom, while exchanging too early may help opposing pieces find active squares.\r\n\r\nNeither side should force an unsupported central break: establish piece support, then calculate which files open and whose king becomes exposed.\r\n\r\nWhite uses the pawn on g2 and the knight on g1 to support f3; exchanging this support changes the central tension. Other branches need a fresh assessment."
           },
           "relationships": {
             "eco_codes": [
@@ -14913,7 +14983,7 @@
         },
         "key": "gambit_f6c8fdfae74eea4dd74a930af5740783",
         "kind": "GAMBIT",
-        "source_hash": "3511d95113775b85c406ed8d6d85c498d088821f531d02d6f76d790396e025a6"
+        "source_hash": "e8b40150801d3f5e457c996ed4cdfd6f99c33c550c956bdbaa4b78ad6e345f27"
       },
       {
         "desired": {
@@ -120442,7 +120512,7 @@
           "fields": {
             "category_code": "TACTIC",
             "concept_code": "DECOY",
-            "description": "Definition: An enemy piece is lured onto a particular vulnerable square.\n\nPractical application: Offer material or give a forcing check that attracts the king or another piece to a square where a fork, pin or mating pattern works.\n\nObjective: Place the target where the follow-up combination becomes possible.\n\nConditions: A specific destination square creates an alignment or restricts the king.\n\nCommon mistakes: Confusing the destination-based aim of a decoy with simply drawing a defender away; the ideas can overlap.\n\nAliases: Attraction; luring",
+            "description": "Definition: An enemy piece is lured onto a particular vulnerable square.\r\n\r\nPractical application: Offer material or give a forcing check that attracts the king or another piece to a square where a fork, pin or mating pattern works.\r\n\r\nObjective: Place the target where the follow-up combination becomes possible.\r\n\r\nConditions: A specific destination square creates an alignment or restricts the king.\r\n\r\nCommon mistakes: Confusing the destination-based aim of a decoy with simply drawing a defender away; the ideas can overlap.\r\n\r\nAliases: Attraction; luring",
             "difficulty_code": "INTERMEDIATE",
             "learning_order": 8,
             "name": "Decoy"
@@ -120455,7 +120525,7 @@
         },
         "key": "concept_decoy",
         "kind": "CONCEPT",
-        "source_hash": "ed3479edf904d16abb3ae0fe7c7e9920e5184a8091edf74e125ac35504ff630f"
+        "source_hash": "a6f60335d76b71ada2561a7b56e5a5de2291a2b318ba8f764d0f5e15e749b57a"
       },
       {
         "desired": {
@@ -120576,6 +120646,26 @@
         "key": "concept_double_check",
         "kind": "CONCEPT",
         "source_hash": "b1c9d7dcf8810251af00c0fc33ce1343d25451e6d48b92aef6a03c7667245913"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "STRATEGY",
+            "concept_code": "FISHING_POLE",
+            "description": "The Fishing Pole Trap is an aggressive opening trap - most famously associated with the Ruy Lopez - in which Black deliberately pushes a kingside pawn forward (typically ...Ng4 followed by ...h5) to look like a \"fishing rod\" and bait White's light-squared bishop or knight into capturing on g4. Once White takes the bait, Black opens the h-file for the rook and launches a rapid kingside attack against White's castled king.\r\n\r\nThe Fishing Pole Trap is not necessarily restricted to the Ruy Lopez, as can be seen around 16:50 on the YouTube video \"Clever Trick To Win Games QUICKLY | Chess Rating Climb 1262 to 1301\"",
+            "difficulty_code": null,
+            "learning_order": null,
+            "name": "Fishing Pole Trap"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_fishing_pole",
+        "kind": "CONCEPT",
+        "source_hash": "aa6849b12eefe184ac500399ced6be550623b85c27909a0f7fec88394cdb3fde"
       },
       {
         "desired": {
@@ -120716,6 +120806,26 @@
         "key": "concept_knight_versus_bishop",
         "kind": "CONCEPT",
         "source_hash": "b30dc3d4ba9d63ad0fc056b95daea0747a033070581fae92aed7f51e6ba2aca3"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "STRATEGY",
+            "concept_code": "LOG_CHESS_PRINCIPALS",
+            "description": "https://youtu.be/7zZUz5DQZJM?is=Yxhj3Ad5QYt5zuGx\r\n\r\n​1. Develop your Knights before your Bishops [00:03:10]\r\n​Explanation: Knights have natural, predictable squares (like f3 and c3 for White, or c6 and f6 for Black). Developing them first gives you more information about what your opponent is doing before you commit your bishops to specific diagonals.\r\n\r\n​2. Defend pieces while developing at the same time [00:03:47]\r\n​Explanation: Avoid passively moving pawns just to defend an attacked piece if you can simultaneously bring out a minor piece (knight or bishop) that also provides defense. This avoids wasting tempo.\r\n\r\n​3. Principles are guideposts, not absolute laws [00:04:15]\r\n​Explanation: Chess principles tell you what to do most of the time, but they are not rigid rules. Knowing when and why you need to break a principle is part of becoming a stronger player.\r\n\r\n​4. The King’s bishop is one of the best attacking pieces [00:04:59]\r\n​Explanation: In e4 openings, the king's bishop targets key weaknesses near the enemy king very quickly, making it a prime piece for launching sacrifices and mating attacks.\r\n\r\n​5. Place each piece on its best square as quickly as possible [00:05:55]\r\n​Explanation: Do not waste time or make intermediate moves. Grandmasters deploy their pieces with urgency directly to their optimal squares so they can accomplish a lot early in the game.\r\n\r\n​6. Do not move the same piece twice in the opening [00:06:59]\r\n​Explanation: Once a piece is developed to a good square, leave it there and focus on developing your remaining undeveloped pieces rather than shifting the same piece back and forth.\r\n\r\n​7. Try to castle early, preferably on the kingside [00:07:27]\r\n​Explanation: Kingside castling is faster because it requires clearing fewer pieces, and it tucks your king safely behind a wall of three pawns.\r\n\r\n​8. Two minor pieces are generally better than a rook and a pawn [00:08:45]\r\n​Explanation: Minor pieces (knights and bishops) can immediately impact the middle game and put direct pressure on the opponent, whereas rooks are often trapped in the corners early on and take time to activate.\r\n\r\n​9. Develop all your pieces before starting tricky combinations [00:10:17]\r\n​Explanation: Avoid launching premature attacks or tactical combinations while major pieces are still sitting sleeping on their starting back-rank squares.\r\n\r\n​10. Always deal with major threats first, before continuing development [00:10:52]\r\n​Explanation: Do not go on autopilot just trying to develop pieces if your opponent creates an immediate threat. Address the threat first, then resume your development.\r\n\r\n​11. Each pawn moved in front of your castled king weakens your position [00:11:48]\r\n​Explanation: Moving the pawns in front of your castled king (like pushing to h3 or g3) creates permanent squares and structural weaknesses that the opponent can exploit. Try to keep the three original pawns intact as long as possible.\r\n\r\n​12. Develop a piece and attack at the same time whenever possible [00:13:34]\r\n​Explanation: Combining piece development with a direct threat or attack maximizes efficiency and forces your opponent onto the defensive.\r\n\r\n​13. Open lines favor the player with superior development [00:13:50]\r\n​Explanation: Do not open up files and diagonals if your opponent is better developed, because they will be the ones who successfully exploit those newly opened lines.\r\n\r\n​14. The knight on f3 (or equivalent) is the best defender of the kingside [00:14:39]\r\n​Explanation: Defensive knights block invading enemy pieces and protect crucial squares (like h2 and g3) around your castled king. Trading or removing them often invites a kingside attack.\r\n\r\n​15. Whoever controls the center has better attacking chances [00:15:19]\r\n​Explanation: Central control provides spatial dominance, freedom of movement for your pieces, and a stable platform from which to launch flank or kingside attacks.",
+            "difficulty_code": null,
+            "learning_order": null,
+            "name": "Logical Chess Move by Move - 15 Principles"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_log_chess_principals",
+        "kind": "CONCEPT",
+        "source_hash": "4e95a91b874111527d563f4017296730856660cb523609fc7ab0f46b6b50c3d9"
       },
       {
         "desired": {
@@ -120902,7 +121012,7 @@
           "fields": {
             "category_code": "STRATEGY",
             "concept_code": "PAWN_STORMS",
-            "description": "Definition: A pawn storm is a coordinated advance of several pawns towards the opponent's king to gain space and open attacking lines.\n\nPractical application: Support the advancing pawns with pieces ready to use the files and diagonals they open. Pawn sacrifices can tear away the king's shelter or open a file for a rook. Opposite-side castling frequently encourages storms because advancing pawns on the attacking wing need not directly dismantle your own king's shelter.\n\nObjective: Open access to the enemy king and create sustained attacking pressure, potentially leading to sacrifices, discovered attacks or mating nets.\n\nConditions: A reasonably secure centre, supporting pieces near the attack and a king on the wing towards which the pawns can advance.\n\nCommon mistakes: Overextending pawns without piece support or ignoring a central counterbreak. A storm can weaken your own king, especially with same-side castling, and create targets if the attack stalls. This is a strategic attacking plan, not a guaranteed tactical combination.\n\nAliases: Pawn avalanche; kingside pawn storm; queenside pawn storm. Unlike an ordinary pawn advance, a storm coordinates several pawns against the king; a positional pawn break primarily changes a pawn structure, although a break can form part of a storm",
+            "description": "Definition: A pawn storm is a coordinated advance of several pawns towards the opponent's king to gain space and open attacking lines.\r\n\r\nPractical application: Support the advancing pawns with pieces ready to use the files and diagonals they open. Pawn sacrifices can tear away the king's shelter or open a file for a rook. Opposite-side castling frequently encourages storms because advancing pawns on the attacking wing need not directly dismantle your own king's shelter.\r\n\r\nObjective: Open access to the enemy king and create sustained attacking pressure, potentially leading to sacrifices, discovered attacks or mating nets.\r\n\r\nConditions: A reasonably secure centre, supporting pieces near the attack and a king on the wing towards which the pawns can advance.\r\n\r\nCommon mistakes: Overextending pawns without piece support or ignoring a central counterbreak. A storm can weaken your own king, especially with same-side castling, and create targets if the attack stalls. This is a strategic attacking plan, not a guaranteed tactical combination.\r\n\r\nAliases: Pawn avalanche; kingside pawn storm; queenside pawn storm. Unlike an ordinary pawn advance, a storm coordinates several pawns against the king; a positional pawn break primarily changes a pawn structure, although a break can form part of a storm",
             "difficulty_code": "INTERMEDIATE",
             "learning_order": 12,
             "name": "Pawn Storms"
@@ -120915,14 +121025,14 @@
         },
         "key": "concept_pawn_storms",
         "kind": "CONCEPT",
-        "source_hash": "e27a8ecadf5ecbf2d423e5e4972222e3998e63e31225604f81b639ee7dcc5f48"
+        "source_hash": "7404b3f14650cf9cb2179b088222224b4bfed126059a9f55ed807344204dd02f"
       },
       {
         "desired": {
           "fields": {
             "category_code": "STRATEGY",
             "concept_code": "PAWN_STRUCTURE",
-            "description": "Definition: The arrangement of pawns determines lasting strengths, weaknesses and routes for pieces.\n\nPractical application: Identify pawn chains, weak pawns and likely pawn breaks, then place pieces where those features support them.\n\nObjective: Choose plans that fit the position's durable features.\n\nConditions: Closed centres, fixed pawn chains and exchanges that change the structure.\n\nCommon mistakes: Calling a pawn formation good or bad without considering piece activity and tactical demands.\n\nAliases: Pawn formation; pawn skeleton",
+            "description": "Definition: The arrangement of pawns determines lasting strengths, weaknesses and routes for pieces.\r\n\r\nPractical application: Identify pawn chains, weak pawns and likely pawn breaks, then place pieces where those features support them.\r\n\r\nObjective: Choose plans that fit the position's durable features.\r\n\r\nConditions: Closed centres, fixed pawn chains and exchanges that change the structure.\r\n\r\nCommon mistakes: Calling a pawn formation good or bad without considering piece activity and tactical demands.\r\n\r\nAliases: Pawn formation; pawn skeleton",
             "difficulty_code": "BEGINNER",
             "learning_order": 4,
             "name": "Pawn Structure"
@@ -120935,7 +121045,7 @@
         },
         "key": "concept_pawn_structure",
         "kind": "CONCEPT",
-        "source_hash": "a469934a9aa3f6f47264e3202f67336fcea9c666bfdc0b717b3a9e8df6d467a9"
+        "source_hash": "4baed4beb62be4d9b1cf3093622895d0e764804f97bfa4a2c28a3c1f77090039"
       },
       {
         "desired": {
@@ -121316,11 +121426,36 @@
         "key": "concept_zwischenzug",
         "kind": "CONCEPT",
         "source_hash": "a8eccb8beb90aaeca2ae123c040ddd566d2d85863611d266ce5841b25dfc7924"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "OTHER",
+            "concept_code": "ZZ_UI_BUGHUNT_20261120",
+            "description": null,
+            "difficulty_code": null,
+            "learning_order": null,
+            "name": "ZZ_UI_BUGHUNT_20261120_Concept"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_zz_ui_bughunt_20261120",
+        "kind": "CONCEPT",
+        "source_hash": "988a12a42e82138fa14cdd14646d52b119bf2f0d251cde0b4c16b050b4e26b73"
       }
     ],
-    "source_revision": "02bb680cf07e6a95c5d1e1c2efb084f0defd9ae7a6d7b3ecdfe7680e26ca0d96"
+    "source_revision": "9a6c288d4420cde6e5f1b45d32f924c00c6045910efa4f63ae934a7c46d2097a"
   },
   "content_sources": [
+    {
+      "author": null,
+      "creator": "AdviceCabinet",
+      "notes": null
+    },
     {
       "author": "Alexandru Banzea",
       "creator": "Alex Banzea",
@@ -121458,8 +121593,18 @@
     },
     {
       "author": null,
+      "creator": "The Gambit Gambler",
+      "notes": "A-Z of Gambits"
+    },
+    {
+      "author": null,
       "creator": "Yellow Rook",
       "notes": null
+    },
+    {
+      "author": "Browser acceptance",
+      "creator": "ZZ_UI_BUGHUNT_20261120_Source",
+      "notes": "Edited disposable source."
     },
     {
       "author": "Antonio Radic",
@@ -123484,13 +123629,15 @@
     {
       "concept_keys": [],
       "creator": "Chess Vibes",
-      "description": "",
-      "duration_seconds": null,
+      "description": "Includes the \"breating room for the king rationale, and an example smothered mate.",
+      "duration_seconds": 1331,
       "external_video_id": "-ABcQWEz_m8",
       "gambit_keys": [],
-      "opening_keys": [],
+      "opening_keys": [
+        "opening_32f5ca443c535f05234678bbad6edbd9"
+      ],
       "platform": "YouTube",
-      "published_on": null,
+      "published_on": "2024-05-31T00:00:00",
       "title": "How To DESTROY Passive Openings",
       "variation_keys": [],
       "video_url": "https://www.youtube.com/watch?v=-ABcQWEz_m8"
@@ -123498,13 +123645,13 @@
     {
       "concept_keys": [],
       "creator": "Chess Vibes",
-      "description": "",
-      "duration_seconds": null,
+      "description": null,
+      "duration_seconds": 1388,
       "external_video_id": "-Q22GOfwz0w",
       "gambit_keys": [],
       "opening_keys": [],
       "platform": "YouTube",
-      "published_on": null,
+      "published_on": "2024-08-23T00:00:00",
       "title": "A Brilliant Plan for d4 Players! | Logical Chess Ep. 22",
       "variation_keys": [],
       "video_url": "https://www.youtube.com/watch?v=-Q22GOfwz0w"
@@ -123512,13 +123659,13 @@
     {
       "concept_keys": [],
       "creator": "Chess Vibes",
-      "description": "",
-      "duration_seconds": null,
+      "description": null,
+      "duration_seconds": 4039,
       "external_video_id": "-YfteEm6G-o",
       "gambit_keys": [],
       "opening_keys": [],
       "platform": "YouTube",
-      "published_on": null,
+      "published_on": "2024-10-07T00:00:00",
       "title": "Watch This Before You Play Another Game | Chess Rating Climb 1141 to 1191",
       "variation_keys": [],
       "video_url": "https://www.youtube.com/watch?v=-YfteEm6G-o"
@@ -123526,13 +123673,13 @@
     {
       "concept_keys": [],
       "creator": "Chess Vibes",
-      "description": "",
-      "duration_seconds": null,
+      "description": null,
+      "duration_seconds": 3269,
       "external_video_id": "0cQdqxCP0wo",
       "gambit_keys": [],
       "opening_keys": [],
       "platform": "YouTube",
-      "published_on": null,
+      "published_on": "2025-05-16T00:00:00",
       "title": "Are Chess Gambits Ruining My Rating? Grandmaster's Honest Review",
       "variation_keys": [],
       "video_url": "https://www.youtube.com/watch?v=0cQdqxCP0wo"
@@ -123541,12 +123688,12 @@
       "concept_keys": [],
       "creator": "Chess Vibes",
       "description": "ChessVibes instructional video presenting four levels of the interference tactic.",
-      "duration_seconds": null,
+      "duration_seconds": 978,
       "external_video_id": "0ehLrDd2pn4",
       "gambit_keys": [],
       "opening_keys": [],
       "platform": "YouTube",
-      "published_on": null,
+      "published_on": "2024-07-09T00:00:00",
       "title": "4 Levels of INTERFERENCE (Chess Tactic)",
       "variation_keys": [],
       "video_url": "https://www.youtube.com/watch?v=0ehLrDd2pn4"
@@ -123554,27 +123701,77 @@
     {
       "concept_keys": [],
       "creator": "Chess Vibes",
-      "description": "",
-      "duration_seconds": null,
+      "description": null,
+      "duration_seconds": 2826,
       "external_video_id": "3678IfgOGd0",
-      "gambit_keys": [],
+      "gambit_keys": [
+        "gambit_cd7cc77eee0897db5ce1ca1a02f08f59"
+      ],
       "opening_keys": [],
       "platform": "YouTube",
-      "published_on": null,
+      "published_on": "2023-06-26T00:00:00",
       "title": "Icelandic Gambit Ideas and Other Example Games - Rating Climb 557 to 606 ELO (Chess.com Speedrun)",
       "variation_keys": [],
       "video_url": "https://www.youtube.com/watch?v=3678IfgOGd0"
     },
     {
-      "concept_keys": [],
+      "concept_keys": [
+        "concept_pawn_storms"
+      ],
       "creator": "Chess Vibes",
-      "description": "",
-      "duration_seconds": null,
-      "external_video_id": "5IV_cHgBpXw",
+      "description": null,
+      "duration_seconds": 668,
+      "external_video_id": "3omrdCztGnE",
       "gambit_keys": [],
       "opening_keys": [],
       "platform": "YouTube",
-      "published_on": null,
+      "published_on": "2022-03-24T00:00:00",
+      "title": "Pawn Storm Principles You Need To Know",
+      "variation_keys": [],
+      "video_url": "https://youtu.be/3omrdCztGnE?is=Io8LFSvYiZ7JQ4HM"
+    },
+    {
+      "concept_keys": [],
+      "creator": "Chess Vibes",
+      "description": null,
+      "duration_seconds": 3866,
+      "external_video_id": "3xjMO-HXceM",
+      "gambit_keys": [
+        "gambit_646c41fb7596c683244074b9d2d153f1"
+      ],
+      "opening_keys": [],
+      "platform": "YouTube",
+      "published_on": "2024-11-11T00:00:00",
+      "title": "Special Tactics You Need To Know | Chess Rating Climb 1347 to 1376",
+      "variation_keys": [],
+      "video_url": "https://youtu.be/3xjMO-HXceM?is=SK-jipdOI16JFSES"
+    },
+    {
+      "concept_keys": [],
+      "creator": "The Gambit Gambler",
+      "description": null,
+      "duration_seconds": 271,
+      "external_video_id": "4eAifQjxH4E",
+      "gambit_keys": [],
+      "opening_keys": [],
+      "platform": "YouTube",
+      "published_on": "2021-04-16T00:00:00",
+      "title": "Adams Gambit",
+      "variation_keys": [],
+      "video_url": "https://youtu.be/4eAifQjxH4E?is=Qx1vXQAf02MPv6uP"
+    },
+    {
+      "concept_keys": [],
+      "creator": "Chess Vibes",
+      "description": "Trap against the French Defence.\r\n\r\n1. MAIN LINE\r\n1. e4 e6 2. d4 d5 3. Be3 dxe4 4. f3 exf3\r\n5. Nxf3 Nf6 6. Bd3 Be7 7. O-O O-O\r\n8. Qe1 b6 9. Qh4 Bb7 10. Bg5 c5\r\n11. Bxf6 Bxf6 12. Qxh7#\r\n\r\n2. VARIATION - 4...Nf6\r\n1. e4 e6 2. d4 d5 3. Be3 dxe4 4. f3 Nf6\r\n5. fxe4 Nxe4 6. Bd3 Qh4+ 7. g3 Nxg3\r\n8. Bf2 Bd6 9. Qf3\r\n\r\n3. VARIATION - 6...Nf6\r\n1. e4 e6 2. d4 d5 3. Be3 dxe4 4. f3 Nf6\r\n5. fxe4 Nxe4 6. Bd3 Nf6\r\n\r\n4. VARIATION - 10...Nbd7\r\n1. e4 e6 2. d4 d5 3. Be3 dxe4 4. f3 exf3\r\n5. Nxf3 Nf6 6. Bd3 Be7 7. O-O O-O\r\n8. Qe1 b6 9. Qh4 Bb7 10. Bg5 Nbd7\r\n11. Bxh7+ Nxh7 12. Bxe7\r\n\r\n5. VARIATION - 10...h6\r\n1. e4 e6 2. d4 d5 3. Be3 dxe4 4. f3 exf3\r\n5. Nxf3 Nf6 6. Bd3 Be7 7. O-O O-O\r\n8. Qe1 b6 9. Qh4 Bb7 10. Bg5 h6\r\n11. Bxh6 gxh6 12. Qxh6 Nbd7\r\n13. Ng5 c5 14. Bh7+ Kh8\r\n15. Bf5+ Kg8 16. Nxe6 fxe6\r\n17. Bxe6+ Rf7 18. Rf5\r\n\r\n6. VARIATION - 10...g6\r\n1. e4 e6 2. d4 d5 3. Be3 dxe4 4. f3 exf3\r\n5. Nxf3 Nf6 6. Bd3 Be7 7. O-O O-O\r\n8. Qe1 b6 9. Qh4 Bb7 10. Bg5 g6\r\n11. Ne5 Nbd7 12. Nxd7 Nxd7\r\n13. Bxe7",
+      "duration_seconds": 723,
+      "external_video_id": "5IV_cHgBpXw",
+      "gambit_keys": [],
+      "opening_keys": [
+        "opening_32f5ca443c535f05234678bbad6edbd9"
+      ],
+      "platform": "YouTube",
+      "published_on": "2025-11-27T00:00:00",
       "title": "This Opening IS UNFAIR!!",
       "variation_keys": [],
       "video_url": "https://www.youtube.com/watch?v=5IV_cHgBpXw"
@@ -123582,43 +123779,126 @@
     {
       "concept_keys": [],
       "creator": "Chess Vibes",
-      "description": "",
-      "duration_seconds": null,
-      "external_video_id": "6IZNJS8UcB8",
+      "description": null,
+      "duration_seconds": 1167,
+      "external_video_id": "5Prwt3SKuvw",
       "gambit_keys": [],
-      "opening_keys": [],
+      "opening_keys": [
+        "opening_5a8394cf470541b9fe43ace4bc6298cf",
+        "opening_c560198b9462cbd918fa0428a8968620"
+      ],
       "platform": "YouTube",
-      "published_on": null,
-      "title": "I Wasted Years Against The Scandinavian Until I Learned This",
+      "published_on": "2023-05-06T00:00:00",
+      "title": "A Wild Line You Need To Learn - Sicilian Defense Counter (Tricky Gambit)",
+      "variation_keys": [],
+      "video_url": "https://youtu.be/5Prwt3SKuvw?is=plxTGAcZJsT7-es9"
+    },
+    {
+      "concept_keys": [],
+      "creator": "Chess Vibes",
+      "description": "Blackmar Gambit\r\n\r\n1. MAIN LINE\r\n1. e4 d5 2. d4 dxe4 3. Nc3 Nf6 4. f3 exf3\r\n5. Nxf3 Bg4 6. h3 Bh5 7. g4 Bg6 8. Ne5 e6\r\n9. Bg2 c6 10. h4 h6 11. Nxg6 fxg6\r\n12. Qd3 Kf7 13. Rf1\r\n\r\n2. VARIATION - 10...Bxc2\r\n1. e4 d5 2. d4 dxe4 3. Nc3 Nf6 4. f3 exf3\r\n5. Nxf3 Bg4 6. h3 Bh5 7. g4 Bg6 8. Ne5 e6\r\n9. Bg2 c6 10. h4 Bxc2 11. Qxc2 Qxd4\r\n12. Qe2\r\n\r\n3. VARIATION - 10...Be7\r\n1. e4 d5 2. d4 dxe4 3. Nc3 Nf6 4. f3 exf3\r\n5. Nxf3 Bg4 6. h3 Bh5 7. g4 Bg6 8. Ne5 e6\r\n9. Bg2 c6 10. h4 Be7 11. h5\r\n\r\n4. VARIATION - 10...h5\r\n1. e4 d5 2. d4 dxe4 3. Nc3 Nf6 4. f3 exf3\r\n5. Nxf3 Bg4 6. h3 Bh5 7. g4 Bg6 8. Ne5 e6\r\n9. Bg2 c6 10. h4 h5 11. Nxg6 fxg6\r\n12. g5 Nd5 13. Nxd5 exd5 14. O-O\r\n\r\n5. VARIATION - 10...Bb4\r\n1. e4 d5 2. d4 dxe4 3. Nc3 Nf6 4. f3 exf3\r\n5. Nxf3 Bg4 6. h3 Bh5 7. g4 Bg6 8. Ne5 e6\r\n9. Bg2 c6 10. h4 Bb4 11. h5 Be4\r\n\r\n6. VARIATION - 9. Nxg6\r\n1. e4 d5 2. d4 dxe4 3. Nc3 Nf6 4. f3 exf3\r\n5. Nxf3 Bg4 6. h3 Bh5 7. g4 Bg6 8. Ne5 e6\r\n9. Nxg6 hxg6 10. Qd2 Nxg4\r\n11. hxg4 Rxh1\r\n\r\n7. VARIATION - 6...Bxf3, 7...Qxd4\r\n1. e4 d5 2. d4 dxe4 3. Nc3 Nf6 4. f3 exf3\r\n5. Nxf3 Bg4 6. h3 Bxf3 7. Qxf3 Qxd4\r\n8. Qxb7 Qe5+ 9. Kd1\r\n\r\n8. VARIATION - 6...Bxf3, 13...Nxc3\r\n1. e4 d5 2. d4 dxe4 3. Nc3 Nf6 4. f3 exf3\r\n5. Nxf3 Bg4 6. h3 Bxf3 7. Qxf3 c6\r\n8. Be3 e6 9. Bd3 Be7 10. O-O O-O\r\n11. Rf2 Nbd7 12. Raf1 Nd5\r\n13. Qe4 Nxc3 14. Qxh7#\r\n\r\n9. VARIATION - 6...Bxf3, 13...N7f6\r\n1. e4 d5 2. d4 dxe4 3. Nc3 Nf6 4. f3 exf3\r\n5. Nxf3 Bg4 6. h3 Bxf3 7. Qxf3 c6\r\n8. Be3 e6 9. Bd3 Be7 10. O-O O-O\r\n11. Rf2 Nbd7 12. Raf1 Nd5\r\n13. Qe4 N7f6 14. Rxf6 Nxf6\r\n15. Rxf6 Bxf6 16. Qxh7#\r\n\r\n10. VARIATION - 6...Bxf3, 13. Qh5\r\n1. e4 d5 2. d4 dxe4 3. Nc3 Nf6 4. f3 exf3\r\n5. Nxf3 Bg4 6. h3 Bxf3 7. Qxf3 c6\r\n8. Be3 e6 9. Bd3 Be7 10. O-O O-O\r\n11. Rf2 Nbd7 12. Raf1 Nd5\r\n13. Qh5 N7f6 14. Rxf6 Nxf6\r\n15. Rxf6 Bxf6 16. Qxh7#\r\n\r\n11. VARIATION - 10. O-O-O\r\n1. e4 d5 2. d4 dxe4 3. Nc3 Nf6 4. f3 exf3\r\n5. Nxf3 Bg4 6. h3 Bxf3 7. Qxf3 c6\r\n8. Be3 e6 9. Bd3 Be7 10. O-O-O O-O\r\n11. g4 Nbd7 12. h4\r\n\r\n12. VARIATION - 5...e6, 10...a6\r\n1. e4 d5 2. d4 dxe4 3. Nc3 Nf6 4. f3 exf3\r\n5. Nxf3 e6 6. Bd3 Be7 7. O-O O-O\r\n8. Qe1 b6 9. Qh4 Bb7 10. Bg5 a6\r\n11. Bxf6 Bxf6 12. Qxh7#\r\n\r\n13. VARIATION - 5...e6, 10...Nbd7\r\n1. e4 d5 2. d4 dxe4 3. Nc3 Nf6 4. f3 exf3\r\n5. Nxf3 e6 6. Bd3 Be7 7. O-O O-O\r\n8. Qe1 b6 9. Qh4 Bb7 10. Bg5 Nbd7\r\n11. Bxh7+ Nxh7 12. Bxe7\r\n\r\n14. VARIATION - 5...e6, 10...h6, 14...Nxh7\r\n1. e4 d5 2. d4 dxe4 3. Nc3 Nf6 4. f3 exf3\r\n5. Nxf3 e6 6. Bd3 Be7 7. O-O O-O\r\n8. Qe1 b6 9. Qh4 Bb7 10. Bg5 h6\r\n11. Bxh6 gxh6 12. Qxh6 Nbd7\r\n13. Ng5 Re8 14. Bh7+ Nxh7\r\n15. Qxh7+ Kf8 16. Qxf7#\r\n\r\n15. VARIATION - 5...e6, 10...h6, 14...Kh8\r\n1. e4 d5 2. d4 dxe4 3. Nc3 Nf6 4. f3 exf3\r\n5. Nxf3 e6 6. Bd3 Be7 7. O-O O-O\r\n8. Qe1 b6 9. Qh4 Bb7 10. Bg5 h6\r\n11. Bxh6 gxh6 12. Qxh6 Nbd7\r\n13. Ng5 Re8 14. Bh7+ Kh8 15. Nxf7#\r\n\r\n16. VARIATION - 7...Nbd7\r\n1. e4 d5 2. d4 dxe4 3. Nc3 Nf6 4. f3 exf3\r\n5. Nxf3 e6 6. Bd3 Be7 7. O-O Nbd7\r\n8. Be3 c6 9. Qe1 Qc7 10. Rd1 b6\r\n\r\n17. VARIATION - 5...c6\r\n1. e4 d5 2. d4 dxe4 3. Nc3 Nf6\r\n4. f3 exf3 5. Nxf3 c6 6. Bc4\r\n\r\n18. VARIATION - 4...e3\r\n1. e4 d5 2. d4 dxe4 3. Nc3 Nf6\r\n4. f3 e3 5. Bxe3\r\n\r\n19. VARIATION - 3...f5\r\n1. e4 d5 2. d4 dxe4 3. Nc3 f5\r\n4. f3 exf3 5. Nxf3\r\n\r\n20. VARIATION - 2...c6\r\n1. e4 d5 2. d4 c6\r\n\r\n21. VARIATION - 2...e6\r\n1. e4 d5 2. d4 e6\r\n\r\n22. VARIATION - 2. exd5\r\n1. e4 d5 2. exd5\r\n\r\n23. VARIATION - 1...c6\r\n1. e4 c6 2. d4 d5 3. Nc3 dxe4\r\n4. Bc4 Nf6 5. f3\r\n\r\n24. VARIATION - 1. d4\r\n1. d4 d5 2. e4",
+      "duration_seconds": 1538,
+      "external_video_id": "6IZNJS8UcB8",
+      "gambit_keys": [
+        "gambit_f6c8fdfae74eea4dd74a930af5740783"
+      ],
+      "opening_keys": [
+        "opening_72546ab34680b4ba1d91bf5e9aeb947c"
+      ],
+      "platform": "YouTube",
+      "published_on": "2025-11-04T00:00:00",
+      "title": "I Wasted Years Against The Scandinavian Until I Learned This (Blackmar Gambit)",
       "variation_keys": [],
       "video_url": "https://www.youtube.com/watch?v=6IZNJS8UcB8"
     },
     {
       "concept_keys": [],
       "creator": "Chess Vibes",
-      "description": "",
-      "duration_seconds": null,
+      "description": null,
+      "duration_seconds": 1674,
+      "external_video_id": "7xqmsvniunw",
+      "gambit_keys": [],
+      "opening_keys": [
+        "opening_44f8cc40e5e23f3b300788acde31243f"
+      ],
+      "platform": "YouTube",
+      "published_on": "2026-07-02T00:00:00",
+      "title": "Ruy Lopez Basic -Main Lines, Ideas, Traps",
+      "variation_keys": [],
+      "video_url": "https://youtu.be/7xqmsvniunw?is=beDFN_MY6DTalrDB"
+    },
+    {
+      "concept_keys": [
+        "concept_log_chess_principals"
+      ],
+      "creator": "Chess Vibes",
+      "description": null,
+      "duration_seconds": 1245,
+      "external_video_id": "7zZUz5DQZJM",
+      "gambit_keys": [],
+      "opening_keys": [],
+      "platform": "YouTube",
+      "published_on": "2024-03-29T00:00:00",
+      "title": "Why You Keep Losing | 15 Chess Principles You MUST KNOW",
+      "variation_keys": [],
+      "video_url": "https://youtu.be/7zZUz5DQZJM?is=zlOSrMMZDCmSURZ4"
+    },
+    {
+      "concept_keys": [],
+      "creator": "Chess Vibes",
+      "description": null,
+      "duration_seconds": 1413,
       "external_video_id": "8r6HdNDlBak",
       "gambit_keys": [],
       "opening_keys": [
         "opening_4c957e52d5869d3190ba2413b5131da4"
       ],
       "platform": "YouTube",
-      "published_on": null,
+      "published_on": "2026-07-17T00:00:00",
       "title": "Vienna Game Basics - Main Lines, Ideas, Traps",
       "variation_keys": [],
       "video_url": "https://www.youtube.com/watch?v=8r6HdNDlBak"
     },
     {
       "concept_keys": [],
+      "creator": "Remote Chess Academy",
+      "description": null,
+      "duration_seconds": 529,
+      "external_video_id": "AWE8nHXFR3U",
+      "gambit_keys": [
+        "gambit_ba3ef6dacb520071810360663a2904f0"
+      ],
+      "opening_keys": [],
+      "platform": "YouTube",
+      "published_on": "2023-05-23T00:00:00",
+      "title": "How to Play the Smith-Morra Gambit Theory and Traps Explained | Best Sicilian Counter",
+      "variation_keys": [],
+      "video_url": "https://youtu.be/AWE8nHXFR3U?is=q6KJTSSaFz9_bx6D"
+    },
+    {
+      "concept_keys": [],
+      "creator": "Remote Chess Academy",
+      "description": null,
+      "duration_seconds": 1036,
+      "external_video_id": "B2IKO2co2oE",
+      "gambit_keys": [],
+      "opening_keys": [],
+      "platform": "YouTube",
+      "published_on": "2025-07-30T00:00:00",
+      "title": "Capablanca's 5 Positional Rules to Win [Easiest Strategy]",
+      "variation_keys": [],
+      "video_url": "https://youtu.be/B2IKO2co2oE?is=a7g5d95urpzS0qM_"
+    },
+    {
+      "concept_keys": [],
       "creator": "Chess Vibes",
-      "description": "",
-      "duration_seconds": null,
+      "description": null,
+      "duration_seconds": 1369,
       "external_video_id": "Bo93mIhnDz4",
       "gambit_keys": [],
       "opening_keys": [],
       "platform": "YouTube",
-      "published_on": null,
+      "published_on": "2021-10-13T00:00:00",
       "title": "The Top 23 Checkmate Patterns | Most Important Mating Patterns In Chess | Chess Tactics and Ideas",
       "variation_keys": [],
       "video_url": "https://www.youtube.com/watch?v=Bo93mIhnDz4"
@@ -123626,13 +123906,17 @@
     {
       "concept_keys": [],
       "creator": "Chess Vibes",
-      "description": "",
-      "duration_seconds": null,
+      "description": null,
+      "duration_seconds": 7594,
       "external_video_id": "BuFW1OurBOY",
-      "gambit_keys": [],
-      "opening_keys": [],
+      "gambit_keys": [
+        "gambit_cd7cc77eee0897db5ce1ca1a02f08f59"
+      ],
+      "opening_keys": [
+        "opening_72546ab34680b4ba1d91bf5e9aeb947c"
+      ],
       "platform": "YouTube",
-      "published_on": null,
+      "published_on": "2021-08-12T00:00:00",
       "title": "The Scandinavian - Icelandic Gambit - Live Opening Study Session!",
       "variation_keys": [],
       "video_url": "https://www.youtube.com/watch?v=BuFW1OurBOY"
@@ -123640,13 +123924,13 @@
     {
       "concept_keys": [],
       "creator": "Chess Vibes",
-      "description": "",
-      "duration_seconds": null,
+      "description": null,
+      "duration_seconds": 4175,
       "external_video_id": "DI2ahEJOqd8",
       "gambit_keys": [],
       "opening_keys": [],
       "platform": "YouTube",
-      "published_on": null,
+      "published_on": "2025-05-19T00:00:00",
       "title": "The Greatest Queen Sacrifice Of My Career | Chess Rating Climb 2085 Rapid",
       "variation_keys": [],
       "video_url": "https://www.youtube.com/watch?v=DI2ahEJOqd8"
@@ -123654,13 +123938,15 @@
     {
       "concept_keys": [],
       "creator": "Chess Vibes",
-      "description": "",
-      "duration_seconds": null,
+      "description": null,
+      "duration_seconds": 4041,
       "external_video_id": "DK81yWqkgi4",
       "gambit_keys": [],
-      "opening_keys": [],
+      "opening_keys": [
+        "opening_20725d5cdd2f33581f4fb8c62c798dd8"
+      ],
       "platform": "YouTube",
-      "published_on": null,
+      "published_on": "2024-08-05T00:00:00",
       "title": "How To PUNISH THE LONDON SYSTEM | Chess Rating Climb 835 to 875",
       "variation_keys": [],
       "video_url": "https://www.youtube.com/watch?v=DK81yWqkgi4"
@@ -123668,13 +123954,13 @@
     {
       "concept_keys": [],
       "creator": "Remote Chess Academy",
-      "description": "",
-      "duration_seconds": null,
+      "description": null,
+      "duration_seconds": 726,
       "external_video_id": "Dk2sTeaFDGk",
       "gambit_keys": [],
       "opening_keys": [],
       "platform": "YouTube",
-      "published_on": null,
+      "published_on": "2024-01-08T00:00:00",
       "title": "5 BEST Openings for Black (2025)",
       "variation_keys": [],
       "video_url": "https://www.youtube.com/watch?v=Dk2sTeaFDGk"
@@ -123683,26 +123969,42 @@
       "concept_keys": [],
       "creator": "Chess Vibes",
       "description": "Grand Prix Attack",
-      "duration_seconds": null,
+      "duration_seconds": 1293,
       "external_video_id": "J_Kkr4s7ANU",
       "gambit_keys": [],
       "opening_keys": [],
       "platform": "YouTube",
-      "published_on": null,
+      "published_on": "2025-10-18T00:00:00",
       "title": "Why Aggressive Players Learn the Grand Prix Attack First",
       "variation_keys": [],
       "video_url": "https://www.youtube.com/watch?v=J_Kkr4s7ANU"
     },
     {
       "concept_keys": [],
+      "creator": "Chess Vibes",
+      "description": null,
+      "duration_seconds": 194,
+      "external_video_id": "KEmkjOL_hCc",
+      "gambit_keys": [
+        "gambit_152531fb71f757dae8720a8426f6e3e3"
+      ],
+      "opening_keys": [],
+      "platform": "YouTube",
+      "published_on": "2020-10-30T00:00:00",
+      "title": "The Queen's Gambit explained in 3 minutes",
+      "variation_keys": [],
+      "video_url": "https://youtu.be/KEmkjOL_hCc?is=bGEbqFoIQKBp3zcR"
+    },
+    {
+      "concept_keys": [],
       "creator": "Remote Chess Academy",
-      "description": "",
-      "duration_seconds": null,
+      "description": null,
+      "duration_seconds": 1229,
       "external_video_id": "KcxS3kfGbEw",
       "gambit_keys": [],
       "opening_keys": [],
       "platform": "YouTube",
-      "published_on": null,
+      "published_on": "2025-10-24T00:00:00",
       "title": "The Most Underrated Chess Opening Against 1.e4 for Black",
       "variation_keys": [],
       "video_url": "https://www.youtube.com/watch?v=KcxS3kfGbEw"
@@ -123710,27 +124012,43 @@
     {
       "concept_keys": [],
       "creator": "Chess Vibes",
-      "description": "",
-      "duration_seconds": null,
+      "description": null,
+      "duration_seconds": 1207,
       "external_video_id": "LlD8peEUHCc",
       "gambit_keys": [],
       "opening_keys": [],
       "platform": "YouTube",
-      "published_on": null,
+      "published_on": "2025-10-04T00:00:00",
       "title": "This Opening Should Be BANNED (Scotch Gambit Basics)",
       "variation_keys": [],
       "video_url": "https://www.youtube.com/watch?v=LlD8peEUHCc"
     },
     {
+      "concept_keys": [
+        "concept_pawn_storms"
+      ],
+      "creator": "Remote Chess Academy",
+      "description": null,
+      "duration_seconds": 1382,
+      "external_video_id": "M2w8gk_5Hvo",
+      "gambit_keys": [],
+      "opening_keys": [],
+      "platform": "YouTube",
+      "published_on": "2017-04-30T00:00:00",
+      "title": "3 important principles of pawn storm",
+      "variation_keys": [],
+      "video_url": "https://youtu.be/M2w8gk_5Hvo?is=4Dwd-A8Z2PU5XIGu"
+    },
+    {
       "concept_keys": [],
       "creator": "Remote Chess Academy",
-      "description": "",
-      "duration_seconds": null,
+      "description": null,
+      "duration_seconds": 643,
       "external_video_id": "Mh1B-FXFHKM",
       "gambit_keys": [],
       "opening_keys": [],
       "platform": "YouTube",
-      "published_on": null,
+      "published_on": "2026-07-27T00:00:00",
       "title": "Destroy the Most Annoying Chess Opening After 1.d4",
       "variation_keys": [],
       "video_url": "https://www.youtube.com/watch?v=Mh1B-FXFHKM"
@@ -123738,36 +124056,118 @@
     {
       "concept_keys": [],
       "creator": "Chess Vibes",
-      "description": "",
-      "duration_seconds": null,
+      "description": null,
+      "duration_seconds": 4231,
+      "external_video_id": "NdaYrEls2R4",
+      "gambit_keys": [
+        "gambit_646c41fb7596c683244074b9d2d153f1"
+      ],
+      "opening_keys": [],
+      "platform": "YouTube",
+      "published_on": "2025-03-03T00:00:00",
+      "title": "This Trap FOOLS EVERYONE Under 1900 | Chess Rating Climb 1845 Rapid ELO",
+      "variation_keys": [],
+      "video_url": "https://youtu.be/NdaYrEls2R4?is=mS4-Qh8ugH6iHCaA"
+    },
+    {
+      "concept_keys": [],
+      "creator": "Chess Vibes",
+      "description": null,
+      "duration_seconds": 1140,
       "external_video_id": "Nma7Cx1IoG8",
       "gambit_keys": [],
       "opening_keys": [],
       "platform": "YouTube",
-      "published_on": null,
+      "published_on": "2022-02-08T00:00:00",
       "title": "How To Deal With Pins On Your Knights",
       "variation_keys": [],
       "video_url": "https://www.youtube.com/watch?v=Nma7Cx1IoG8"
     },
     {
       "concept_keys": [],
+      "creator": "Remote Chess Academy",
+      "description": null,
+      "duration_seconds": 735,
+      "external_video_id": "O9RYlV2oOo4",
+      "gambit_keys": [
+        "gambit_351785df0d4ed38618ea525503df771b"
+      ],
+      "opening_keys": [
+        "opening_a1040371e83c2f7ef094fd842a9879c0"
+      ],
+      "platform": "YouTube",
+      "published_on": "2023-02-20T00:00:00",
+      "title": "Aggressive Variation in the Bishop's Opening [King's Gambit Crossover]",
+      "variation_keys": [],
+      "video_url": "https://www.youtube.com/watch?v=O9RYlV2oOo4"
+    },
+    {
+      "concept_keys": [],
+      "creator": "Remote Chess Academy",
+      "description": null,
+      "duration_seconds": 1270,
+      "external_video_id": "ONB_yxkpAws",
+      "gambit_keys": [
+        "gambit_152531fb71f757dae8720a8426f6e3e3"
+      ],
+      "opening_keys": [],
+      "platform": "YouTube",
+      "published_on": "2024-07-17T00:00:00",
+      "title": "Every Queen's Gambit Player MUST know These 9 Ideas",
+      "variation_keys": [],
+      "video_url": "https://youtu.be/ONB_yxkpAws?is=_4gQPCTjqPNZfrqe"
+    },
+    {
+      "concept_keys": [
+        "concept_pawn_storms"
+      ],
+      "creator": "AdviceCabinet",
+      "description": null,
+      "duration_seconds": 452,
+      "external_video_id": "RknWrTSXu64k",
+      "gambit_keys": [],
+      "opening_keys": [],
+      "platform": "YouTube",
+      "published_on": "2026-03-16T00:00:00",
+      "title": "How to CORRECTLY Pawn Storm",
+      "variation_keys": [],
+      "video_url": "https://youtu.be/RknWrTSXu64?is=VD96oSeNO-0j3rXt"
+    },
+    {
+      "concept_keys": [],
       "creator": "Chess Vibes",
-      "description": "",
-      "duration_seconds": null,
+      "description": null,
+      "duration_seconds": 1631,
       "external_video_id": "RmOTovPOvJ0",
       "gambit_keys": [],
       "opening_keys": [],
       "platform": "YouTube",
-      "published_on": null,
+      "published_on": "2022-01-29T00:00:00",
       "title": "15 Ways To Win With Pawns",
       "variation_keys": [],
       "video_url": "https://www.youtube.com/watch?v=RmOTovPOvJ0"
     },
     {
       "concept_keys": [],
+      "creator": "Chess Vibes",
+      "description": null,
+      "duration_seconds": 285,
+      "external_video_id": "S2hd1UxEAvo",
+      "gambit_keys": [
+        "gambit_351785df0d4ed38618ea525503df771b"
+      ],
+      "opening_keys": [],
+      "platform": "YouTube",
+      "published_on": "2020-11-01T00:00:00",
+      "title": "The King's Gambit (chess opening) explained in 4 minutes by a chess master",
+      "variation_keys": [],
+      "video_url": "https://youtu.be/S2hd1UxEAvo?is=WMEMsyK0Hty6ev1S"
+    },
+    {
+      "concept_keys": [],
       "creator": "GothamChess",
       "description": null,
-      "duration_seconds": null,
+      "duration_seconds": 2024,
       "external_video_id": "S6dozy6euxc",
       "gambit_keys": [
         "gambit_aaba33216946ba3fd823b1d360d290f0"
@@ -123775,20 +124175,54 @@
       "opening_keys": [],
       "platform": "YouTube",
       "published_on": "2024-02-02T00:00:00",
-      "title": "The Alien Gambit",
+      "title": "Crush EVERYONE with the Alien Gambit!",
       "variation_keys": [],
       "video_url": "https://www.youtube.com/watch?v=S6dozy6euxc"
     },
     {
       "concept_keys": [],
+      "creator": "ChesswithAkeem",
+      "description": null,
+      "duration_seconds": 8165,
+      "external_video_id": "UkF58Ie--dU",
+      "gambit_keys": [
+        "gambit_c42c33a23846bfeac1c2c31cec23306e",
+        "gambit_cea5fc0c29dfc077145ffe101136d7c8"
+      ],
+      "opening_keys": [],
+      "platform": "YouTube",
+      "published_on": "2025-12-15T00:00:00",
+      "title": "How I Master the EVANS GAMBIT to Get 2000 elo in Chess",
+      "variation_keys": [],
+      "video_url": "https://youtu.be/UkF58Ie--dU?is=f8wLuTxCZcVNa9uW"
+    },
+    {
+      "concept_keys": [],
+      "creator": "Chess Vibes",
+      "description": null,
+      "duration_seconds": 3837,
+      "external_video_id": "V6B_DzSjk5s",
+      "gambit_keys": [
+        "gambit_34999306d0eabcde167737dde802742e",
+        "gambit_4f5450697a93505c5c9cd992880e156d"
+      ],
+      "opening_keys": [],
+      "platform": "YouTube",
+      "published_on": "2024-07-29T00:00:00",
+      "title": "This Gambit CRUSHES EVERYONE | Chess Rating Climb 787 to 835",
+      "variation_keys": [],
+      "video_url": "https://youtu.be/V6B_DzSjk5s?is=czD29-Ql_PrlR5CC"
+    },
+    {
+      "concept_keys": [],
       "creator": "Chess Vibes",
       "description": "Nelson Lopez of ChessVibes\r\n\r\n📕Tune Your Chess Tactics Antenna Book📕\r\nNEW IN CHESS: https://www.newinchess.com/tune-your-...\r\nAMAZON: https://a.co/d/0hZ2Hs5R\r\n\r\n🏫 CHESS VIBES ACADEMY 🏫\r\nhttps://chessvibes.net/chess-vibes-ac...\r\n\r\n📝 Free 2 Minute Lessons Straight To Your Inbox 📝\r\nhttps://chessvibes.net/newsletter/\r\n\r\n📗 FREE MIDDLEGAME GUIDE 📗\r\n https://chessvibes.net/10-middlegame-...\r\n\r\n🚀 Breaking 1500 Course 🚀\r\nhttps://chessvibes.net/breaking1500\r\n\r\n👉 Play Chess Here:\r\nhttps://go.chess.com/ChessVibes",
-      "duration_seconds": null,
+      "duration_seconds": 1728,
       "external_video_id": "WkJKjeP0fwI",
       "gambit_keys": [],
       "opening_keys": [],
       "platform": "YouTube",
-      "published_on": "2026-08-23T00:00:00",
+      "published_on": "2026-10-23T00:00:00",
       "title": "28 Crucial Tactics You Need To Know",
       "variation_keys": [],
       "video_url": "https://www.youtube.com/watch?v=WkJKjeP0fwI"
@@ -123796,13 +124230,15 @@
     {
       "concept_keys": [],
       "creator": "The Chess Giant",
-      "description": "",
-      "duration_seconds": null,
+      "description": null,
+      "duration_seconds": 1205,
       "external_video_id": "XHPWs6ibt-c",
-      "gambit_keys": [],
+      "gambit_keys": [
+        "gambit_cd7cc77eee0897db5ce1ca1a02f08f59"
+      ],
       "opening_keys": [],
       "platform": "YouTube",
-      "published_on": null,
+      "published_on": "2025-04-07T00:00:00",
       "title": "How to Play the Icelandic Gambit: Beginner’s Guide to Chess Openings",
       "variation_keys": [],
       "video_url": "https://www.youtube.com/watch?v=XHPWs6ibt-c"
@@ -123810,27 +124246,105 @@
     {
       "concept_keys": [],
       "creator": "Chess Vibes",
-      "description": "",
-      "duration_seconds": null,
-      "external_video_id": "af8Air9_kKY",
+      "description": null,
+      "duration_seconds": 843,
+      "external_video_id": "XZt0JD5LB2g",
+      "gambit_keys": [
+        "gambit_cea5fc0c29dfc077145ffe101136d7c8"
+      ],
+      "opening_keys": [
+        "opening_77ab4ee2e4713eb6fda703ddbe78116b"
+      ],
+      "platform": "YouTube",
+      "published_on": "2021-03-24T00:00:00",
+      "title": "Common Mistakes in the Evan's Gambit - Part 2! Rating Range: 1000-1400",
+      "variation_keys": [],
+      "video_url": "https://www.youtube.com/watch?v=XZt0JD5LB2g"
+    },
+    {
+      "concept_keys": [],
+      "creator": "Remote Chess Academy",
+      "description": null,
+      "duration_seconds": 927,
+      "external_video_id": "Z_Vhe5gVJQo",
       "gambit_keys": [],
       "opening_keys": [],
       "platform": "YouTube",
-      "published_on": null,
+      "published_on": "2026-11-13T00:00:00",
+      "title": "Which Opening Against 1.d4 is Best for Your Chess Style",
+      "variation_keys": [],
+      "video_url": "https://youtu.be/Z_Vhe5gVJQo?is=H_LrcLb8y-yJ3g5L"
+    },
+    {
+      "concept_keys": [],
+      "creator": "Chess Vibes",
+      "description": null,
+      "duration_seconds": 1923,
+      "external_video_id": "af8Air9_kKY",
+      "gambit_keys": [],
+      "opening_keys": [
+        "opening_0595cbb9f30cec73735f1a07d2620e7b"
+      ],
+      "platform": "YouTube",
+      "published_on": "2026-07-09T00:00:00",
       "title": "Scotch Game Basics - Main Lines, Ideas, Traps",
       "variation_keys": [],
       "video_url": "https://www.youtube.com/watch?v=af8Air9_kKY"
     },
     {
       "concept_keys": [],
+      "creator": "The Chess Giant",
+      "description": null,
+      "duration_seconds": 796,
+      "external_video_id": "amKYfoMZSLw",
+      "gambit_keys": [],
+      "opening_keys": [],
+      "platform": "YouTube",
+      "published_on": "2021-03-05T00:00:00",
+      "title": "Chess Openings: Learn to Play the Hippopotamus Defense",
+      "variation_keys": [],
+      "video_url": "https://youtu.be/amKYfoMZSLw?is=UGwG5hPofyzdzjCN"
+    },
+    {
+      "concept_keys": [],
+      "creator": "Chess Vibes",
+      "description": null,
+      "duration_seconds": 1691,
+      "external_video_id": "bMMNRqYNZ8E",
+      "gambit_keys": [],
+      "opening_keys": [
+        "opening_20725d5cdd2f33581f4fb8c62c798dd8"
+      ],
+      "platform": "YouTube",
+      "published_on": "2022-05-07T00:00:00",
+      "title": "The 17 Best Traps In The London System",
+      "variation_keys": [],
+      "video_url": "https://youtu.be/bMMNRqYNZ8E?is=iaeTNgBeh4Rlukce"
+    },
+    {
+      "concept_keys": [],
+      "creator": "AdviceCabinet",
+      "description": null,
+      "duration_seconds": 667,
+      "external_video_id": "bSpssu1Ro98",
+      "gambit_keys": [],
+      "opening_keys": [],
+      "platform": "YouTube",
+      "published_on": "2026-09-25T00:00:00",
+      "title": "A Better Way to Calculate Than Checks, Captures, Threats",
+      "variation_keys": [],
+      "video_url": "https://www.youtube.com/watch?v=bSpssu1Ro98&t=496s"
+    },
+    {
+      "concept_keys": [],
       "creator": "ChessTeacher Games",
-      "description": "",
-      "duration_seconds": null,
+      "description": null,
+      "duration_seconds": 962,
       "external_video_id": "dwSE222U37Y",
       "gambit_keys": [],
       "opening_keys": [],
       "platform": "YouTube",
-      "published_on": null,
+      "published_on": "2025-12-16T00:00:00",
       "title": "EVERYONE FALLS for the SAME OPENING TRICK😱🚀 (The Best One)",
       "variation_keys": [],
       "video_url": "https://www.youtube.com/watch?v=dwSE222U37Y"
@@ -123838,43 +124352,77 @@
     {
       "concept_keys": [],
       "creator": "Chess Vibes",
-      "description": "",
-      "duration_seconds": null,
+      "description": null,
+      "duration_seconds": 811,
       "external_video_id": "eCkbChYLEd4",
       "gambit_keys": [
         "gambit_152531fb71f757dae8720a8426f6e3e3"
       ],
-      "opening_keys": [],
+      "opening_keys": [
+        "opening_18a67fd7435e6fef1f9b674bdd23e9e4"
+      ],
       "platform": "YouTube",
-      "published_on": null,
+      "published_on": "2023-06-03T00:00:00",
       "title": "Crush The Queen's Gambit - An Aggressive Countergambit",
       "variation_keys": [],
       "video_url": "https://www.youtube.com/watch?v=eCkbChYLEd4"
     },
     {
       "concept_keys": [],
+      "creator": "GothamChess",
+      "description": null,
+      "duration_seconds": 2056,
+      "external_video_id": "eJTtVlgOg2w",
+      "gambit_keys": [],
+      "opening_keys": [],
+      "platform": "YouTube",
+      "published_on": "2021-01-15T00:00:00",
+      "title": "How To Use Pawns In Chess",
+      "variation_keys": [],
+      "video_url": "https://youtu.be/eJTtVlgOg2w?is=2pl8dXsKg-sAJ0mY"
+    },
+    {
+      "concept_keys": [],
       "creator": "Chess Vibes",
-      "description": "",
-      "duration_seconds": null,
+      "description": null,
+      "duration_seconds": 344,
       "external_video_id": "fuyecnGoiKQ",
       "gambit_keys": [],
       "opening_keys": [],
       "platform": "YouTube",
-      "published_on": null,
+      "published_on": "2020-12-16T00:00:00",
       "title": "Chess Opening Traps to WIN Fast: Dutch Defense Tricks, Strategy & Ideas | Quick Checkmate Tips",
       "variation_keys": [],
       "video_url": "https://www.youtube.com/watch?v=fuyecnGoiKQ"
     },
     {
+      "concept_keys": [
+        "concept_fishing_pole"
+      ],
+      "creator": "Chess Vibes",
+      "description": null,
+      "duration_seconds": 3594,
+      "external_video_id": "gv5BsR2N8xw",
+      "gambit_keys": [
+        "gambit_184d57a91c1e05543e59c248d93ff11f"
+      ],
+      "opening_keys": [],
+      "platform": "YouTube",
+      "published_on": "2024-10-28T00:00:00",
+      "title": "Clever Trick To Win Games QUICKLY | Chess Rating Climb 1262 to 1301",
+      "variation_keys": [],
+      "video_url": "https://youtu.be/gv5BsR2N8xw?is=VSxA761ah7FjPyvp"
+    },
+    {
       "concept_keys": [],
       "creator": "Chess Vibes",
-      "description": "",
-      "duration_seconds": null,
+      "description": null,
+      "duration_seconds": 1435,
       "external_video_id": "hPYvljiJWDk",
       "gambit_keys": [],
       "opening_keys": [],
       "platform": "YouTube",
-      "published_on": null,
+      "published_on": "2025-10-07T00:00:00",
       "title": "You Will Make Your Opponents Quit Chess (Von Hennig Gambit vs Caro-Kann)",
       "variation_keys": [],
       "video_url": "https://www.youtube.com/watch?v=hPYvljiJWDk"
@@ -123882,13 +124430,13 @@
     {
       "concept_keys": [],
       "creator": "Remote Chess Academy",
-      "description": "",
-      "duration_seconds": null,
+      "description": null,
+      "duration_seconds": 801,
       "external_video_id": "hn7mNdF2E_Q",
       "gambit_keys": [],
       "opening_keys": [],
       "platform": "YouTube",
-      "published_on": null,
+      "published_on": "2024-01-01T00:00:00",
       "title": "5 BEST Openings for 2025 (for White)",
       "variation_keys": [],
       "video_url": "https://www.youtube.com/watch?v=hn7mNdF2E_Q"
@@ -123897,28 +124445,48 @@
       "concept_keys": [],
       "creator": "Chess Vibes",
       "description": "Budapest Gambit",
-      "duration_seconds": null,
+      "duration_seconds": 4623,
       "external_video_id": "iALyvNzPdJs",
       "gambit_keys": [],
       "opening_keys": [
         "opening_4c957e52d5869d3190ba2413b5131da4"
       ],
       "platform": "YouTube",
-      "published_on": null,
+      "published_on": "2026-01-26T00:00:00",
       "title": "53 Seconds...It Was Over | Chess Rating Climb 1185 to 1232",
       "variation_keys": [],
       "video_url": "https://www.youtube.com/watch?v=iALyvNzPdJs"
     },
     {
       "concept_keys": [],
+      "creator": "Chess Vibes",
+      "description": "Evans Gambit at 28:02",
+      "duration_seconds": 3907,
+      "external_video_id": "j-_a2IL99uU",
+      "gambit_keys": [
+        "gambit_cea5fc0c29dfc077145ffe101136d7c8"
+      ],
+      "opening_keys": [
+        "opening_77ab4ee2e4713eb6fda703ddbe78116b"
+      ],
+      "platform": "YouTube",
+      "published_on": "2026-06-05T00:00:00",
+      "title": "I Didn't Know The Evans Gambit Was So Good | Chess Rating Climb 1721 to 1746",
+      "variation_keys": [],
+      "video_url": "https://www.youtube.com/watch?v=j-_a2IL99uU"
+    },
+    {
+      "concept_keys": [],
       "creator": "Remote Chess Academy",
-      "description": "",
-      "duration_seconds": null,
+      "description": null,
+      "duration_seconds": 900,
       "external_video_id": "k56f00GD59A",
-      "gambit_keys": [],
+      "gambit_keys": [
+        "gambit_7304b6f8fafed16d5355d559884b5baf"
+      ],
       "opening_keys": [],
       "platform": "YouTube",
-      "published_on": null,
+      "published_on": "2025-03-24T00:00:00",
       "title": "Crush Everyone with the Most Aggressive Opening for White",
       "variation_keys": [],
       "video_url": "https://www.youtube.com/watch?v=k56f00GD59A"
@@ -123927,7 +124495,7 @@
       "concept_keys": [],
       "creator": "Chess Centurion",
       "description": null,
-      "duration_seconds": null,
+      "duration_seconds": 1123,
       "external_video_id": "lP6BgSkOPlY",
       "gambit_keys": [
         "gambit_aaba33216946ba3fd823b1d360d290f0"
@@ -123940,15 +124508,19 @@
       "video_url": "https://www.youtube.com/watch?v=lP6BgSkOPlY&t=432s"
     },
     {
-      "concept_keys": [],
+      "concept_keys": [
+        "concept_fishing_pole"
+      ],
       "creator": "Chess Vibes",
-      "description": "",
-      "duration_seconds": null,
+      "description": null,
+      "duration_seconds": 303,
       "external_video_id": "la6jIQyypNY",
       "gambit_keys": [],
-      "opening_keys": [],
+      "opening_keys": [
+        "opening_44f8cc40e5e23f3b300788acde31243f"
+      ],
       "platform": "YouTube",
-      "published_on": null,
+      "published_on": "2020-10-22T00:00:00",
       "title": "4 Opening traps to play as black against the Ruy Lopez!  Fishing Pole Trap, Mortimer Trap, and more!",
       "variation_keys": [],
       "video_url": "https://www.youtube.com/watch?v=la6jIQyypNY"
@@ -123956,13 +124528,13 @@
     {
       "concept_keys": [],
       "creator": "Chess Vibes",
-      "description": "",
-      "duration_seconds": null,
+      "description": null,
+      "duration_seconds": 1685,
       "external_video_id": "mJUpLyXVSVo",
       "gambit_keys": [],
       "opening_keys": [],
       "platform": "YouTube",
-      "published_on": null,
+      "published_on": "2023-07-11T00:00:00",
       "title": "A Forced Queen Trap In 6 Moves!  Rating Climb - 1068 to 1085 (Chess.com Speedrun)",
       "variation_keys": [],
       "video_url": "https://www.youtube.com/watch?v=mJUpLyXVSVo"
@@ -123970,13 +124542,13 @@
     {
       "concept_keys": [],
       "creator": "Chess Vibes",
-      "description": "",
-      "duration_seconds": null,
+      "description": null,
+      "duration_seconds": 889,
       "external_video_id": "ns8bbZ5OJxw",
       "gambit_keys": [],
       "opening_keys": [],
       "platform": "YouTube",
-      "published_on": null,
+      "published_on": "2023-02-02T00:00:00",
       "title": "Sneaky Lines In The Scotch Gambit!",
       "variation_keys": [],
       "video_url": "https://www.youtube.com/watch?v=ns8bbZ5OJxw"
@@ -123984,13 +124556,31 @@
     {
       "concept_keys": [],
       "creator": "Chess Vibes",
-      "description": "",
-      "duration_seconds": null,
+      "description": null,
+      "duration_seconds": 1124,
+      "external_video_id": "o4ywsXSgAeA",
+      "gambit_keys": [
+        "gambit_cea5fc0c29dfc077145ffe101136d7c8"
+      ],
+      "opening_keys": [
+        "opening_77ab4ee2e4713eb6fda703ddbe78116b"
+      ],
+      "platform": "YouTube",
+      "published_on": "2021-03-22T00:00:00",
+      "title": "Top Mistakes in the Evans Gambit and How To Avoid Them! Evan's Gambit Opening Principles and Ideas!",
+      "variation_keys": [],
+      "video_url": "https://www.youtube.com/watch?v=o4ywsXSgAeA"
+    },
+    {
+      "concept_keys": [],
+      "creator": "Chess Vibes",
+      "description": null,
+      "duration_seconds": 1882,
       "external_video_id": "o7ALEPcUaSU",
       "gambit_keys": [],
       "opening_keys": [],
       "platform": "YouTube",
-      "published_on": null,
+      "published_on": "2021-10-17T00:00:00",
       "title": "Top 18 Attacking Principles/Concepts In Chess - How To Attack Correctly - How To Sacrifice Pieces!",
       "variation_keys": [],
       "video_url": "https://www.youtube.com/watch?v=o7ALEPcUaSU"
@@ -123998,27 +124588,57 @@
     {
       "concept_keys": [],
       "creator": "Remote Chess Academy",
-      "description": "",
-      "duration_seconds": null,
+      "description": null,
+      "duration_seconds": 1194,
       "external_video_id": "rXHnS9Dgo3c",
       "gambit_keys": [],
       "opening_keys": [],
       "platform": "YouTube",
-      "published_on": null,
+      "published_on": "2024-05-31T00:00:00",
       "title": "How to Counter 1.d4 with the Dutch Defense | Universal System for Black",
       "variation_keys": [],
       "video_url": "https://www.youtube.com/watch?v=rXHnS9Dgo3c"
     },
     {
       "concept_keys": [],
+      "creator": "GothamChess",
+      "description": null,
+      "duration_seconds": 566,
+      "external_video_id": "rmbU97iftC8",
+      "gambit_keys": [],
+      "opening_keys": [
+        "opening_80e755c6b8045bfb82dea0f99c0dd523"
+      ],
+      "platform": "YouTube",
+      "published_on": "2020-06-08T00:00:00",
+      "title": "Learn the Caro-Kann Defense | 10-Minute Chess Openings",
+      "variation_keys": [],
+      "video_url": "https://youtu.be/rmbU97iftC8?is=xUnbjd-LcFQuWowg"
+    },
+    {
+      "concept_keys": [],
+      "creator": "Chess Vibes",
+      "description": null,
+      "duration_seconds": 3832,
+      "external_video_id": "s0gsvZLzu-I",
+      "gambit_keys": [],
+      "opening_keys": [],
+      "platform": "YouTube",
+      "published_on": "2024-10-21T00:00:00",
+      "title": "CRUSH EARLY PAWN ADVANCES (Step-By-Step) | Chess Rating Climb 1228 to 1262",
+      "variation_keys": [],
+      "video_url": "https://youtu.be/s0gsvZLzu-I?is=e9VujmUd_gBpoPVg"
+    },
+    {
+      "concept_keys": [],
       "creator": "ChessTeacher Games",
-      "description": "",
-      "duration_seconds": null,
+      "description": null,
+      "duration_seconds": 1425,
       "external_video_id": "sXOTeHbszqg",
       "gambit_keys": [],
       "opening_keys": [],
       "platform": "YouTube",
-      "published_on": null,
+      "published_on": "2025-12-20T00:00:00",
       "title": "WIN 99% of your CHESS GAMES",
       "variation_keys": [],
       "video_url": "https://www.youtube.com/watch?v=sXOTeHbszqg"
@@ -124026,27 +124646,59 @@
     {
       "concept_keys": [],
       "creator": "Chess Vibes",
-      "description": "",
-      "duration_seconds": null,
+      "description": null,
+      "duration_seconds": 888,
+      "external_video_id": "t3lboV_kRH4",
+      "gambit_keys": [
+        "gambit_34999306d0eabcde167737dde802742e"
+      ],
+      "opening_keys": [],
+      "platform": "YouTube",
+      "published_on": "2021-10-26T00:00:00",
+      "title": "The Halloween Gambit - Ideas and Concepts | The Best Win Rate in the Four Knights Game!",
+      "variation_keys": [],
+      "video_url": "https://youtu.be/t3lboV_kRH4?is=VqmQrZYJt1QVrVkr"
+    },
+    {
+      "concept_keys": [],
+      "creator": "Chess Vibes",
+      "description": null,
+      "duration_seconds": 1158,
       "external_video_id": "uA-ybJodO70",
       "gambit_keys": [],
       "opening_keys": [],
       "platform": "YouTube",
-      "published_on": null,
+      "published_on": "2021-11-14T00:00:00",
       "title": "10 Concepts About Pawn Tension",
       "variation_keys": [],
       "video_url": "https://www.youtube.com/watch?v=uA-ybJodO70"
     },
     {
+      "concept_keys": [
+        "concept_fishing_pole"
+      ],
+      "creator": "Chess Vibes",
+      "description": null,
+      "duration_seconds": 3985,
+      "external_video_id": "um-1xrSztvk",
+      "gambit_keys": [],
+      "opening_keys": [],
+      "platform": "YouTube",
+      "published_on": "2024-07-15T00:00:00",
+      "title": "FISHING POLE TRAP IS SO GOOD | Chess Rating Climb 682 to 730",
+      "variation_keys": [],
+      "video_url": "https://youtu.be/um-1xrSztvk?is=oJUpIMC2Wy32cxRz"
+    },
+    {
       "concept_keys": [],
       "creator": "Chess Vibes",
-      "description": "",
-      "duration_seconds": null,
+      "description": null,
+      "duration_seconds": 1164,
       "external_video_id": "ump_jFX5oXQ",
       "gambit_keys": [],
       "opening_keys": [],
       "platform": "YouTube",
-      "published_on": null,
+      "published_on": "2021-10-24T00:00:00",
       "title": "6 Steps To Make A Plan In ANY SITUATION - Chess Strategy, Tips and Tricks - Chess Plans and Ideas",
       "variation_keys": [],
       "video_url": "https://www.youtube.com/watch?v=ump_jFX5oXQ"
@@ -124054,13 +124706,15 @@
     {
       "concept_keys": [],
       "creator": "Chess Vibes",
-      "description": "",
-      "duration_seconds": null,
+      "description": null,
+      "duration_seconds": 1222,
       "external_video_id": "wNic3uCaBTk",
       "gambit_keys": [],
-      "opening_keys": [],
+      "opening_keys": [
+        "opening_72546ab34680b4ba1d91bf5e9aeb947c"
+      ],
       "platform": "YouTube",
-      "published_on": null,
+      "published_on": "2023-10-06T00:00:00",
       "title": "Never Lose To The Scandinavian Again",
       "variation_keys": [],
       "video_url": "https://www.youtube.com/watch?v=wNic3uCaBTk"
@@ -124068,13 +124722,13 @@
     {
       "concept_keys": [],
       "creator": "Chess Vibes",
-      "description": "",
-      "duration_seconds": null,
+      "description": null,
+      "duration_seconds": 1482,
       "external_video_id": "wdRIBdIySrg",
       "gambit_keys": [],
       "opening_keys": [],
       "platform": "YouTube",
-      "published_on": null,
+      "published_on": "2024-08-16T00:00:00",
       "title": "Simple, Yet Powerful Opening System: The Colle! | Logical Chess Ep. 21",
       "variation_keys": [],
       "video_url": "https://www.youtube.com/watch?v=wdRIBdIySrg"
@@ -124082,13 +124736,13 @@
     {
       "concept_keys": [],
       "creator": "Remote Chess Academy",
-      "description": "",
-      "duration_seconds": null,
+      "description": null,
+      "duration_seconds": 636,
       "external_video_id": "xd5rR7tCEuI",
       "gambit_keys": [],
       "opening_keys": [],
       "platform": "YouTube",
-      "published_on": null,
+      "published_on": "2026-07-24T00:00:00",
       "title": "Secret Opening Weapon for White Against the French Defense",
       "variation_keys": [],
       "video_url": "https://www.youtube.com/watch?v=xd5rR7tCEuI"
@@ -124096,27 +124750,47 @@
     {
       "concept_keys": [],
       "creator": "ChesswithAkeem",
-      "description": "",
-      "duration_seconds": null,
+      "description": null,
+      "duration_seconds": 7236,
       "external_video_id": "y9ET5-Q35pg",
-      "gambit_keys": [],
+      "gambit_keys": [
+        "gambit_34999306d0eabcde167737dde802742e"
+      ],
       "opening_keys": [],
       "platform": "YouTube",
-      "published_on": null,
+      "published_on": "2025-10-18T00:00:00",
       "title": "How I Went From 500 to 2000 in Chess with HALLOWEEN GAMBIT",
       "variation_keys": [],
       "video_url": "https://www.youtube.com/watch?v=y9ET5-Q35pg"
     },
     {
-      "concept_keys": [],
+      "concept_keys": [
+        "concept_pawn_structure"
+      ],
+      "creator": "GothamChess",
+      "description": null,
+      "duration_seconds": 1378,
+      "external_video_id": "yAnNQY2Ac6w",
+      "gambit_keys": [],
+      "opening_keys": [],
+      "platform": "YouTube",
+      "published_on": "2020-12-21T00:00:00",
+      "title": "Top 5 Pawn Structures You Should Know",
+      "variation_keys": [],
+      "video_url": "https://youtu.be/yAnNQY2Ac6w?is=EzN7PlT9K96UYYTN"
+    },
+    {
+      "concept_keys": [
+        "concept_fishing_pole"
+      ],
       "creator": "Chess Vibes",
-      "description": "",
-      "duration_seconds": null,
+      "description": null,
+      "duration_seconds": 530,
       "external_video_id": "yYgQ4WxJMBQ",
       "gambit_keys": [],
       "opening_keys": [],
       "platform": "YouTube",
-      "published_on": null,
+      "published_on": "2022-02-11T00:00:00",
       "title": "Fishing Pole Chess Trap - Concepts and Alternate Variations",
       "variation_keys": [],
       "video_url": "https://www.youtube.com/watch?v=yYgQ4WxJMBQ"
@@ -124124,13 +124798,13 @@
     {
       "concept_keys": [],
       "creator": "Yellow Rook",
-      "description": "",
-      "duration_seconds": null,
+      "description": null,
+      "duration_seconds": 1125,
       "external_video_id": "yusczVFpEGo",
       "gambit_keys": [],
       "opening_keys": [],
       "platform": "YouTube",
-      "published_on": null,
+      "published_on": "2025-08-30T00:00:00",
       "title": "I Feared the Scholar’s Mate, Now I Love When They Try It (You’ll Love It Too)",
       "variation_keys": [],
       "video_url": "https://www.youtube.com/watch?v=yusczVFpEGo"
