@@ -36,6 +36,26 @@ recovery exports embed the same bytes.
 | 110 / 111 | Content Sources | Creator / publisher, author and notes |
 | 9999 | Login | Existing Oracle APEX Accounts |
 
+### Browse details and explicitly edit
+
+Opening, Gambit, Variation and Concept names, Game descriptors and Commentary
+titles open the existing detail page in read-only mode. Related-record links use
+the saved record identifier. Game descriptors use the existing player metadata;
+no separate title field is required. Plain text without a related record stays
+plain text.
+
+Use **Close** to return through the browsing context. Variation details retain
+their native dialog. Read-only details keep PGN playback, video watching and
+expandable ECO information available, while modification actions are unavailable.
+Use the collection's explicitly labelled **Edit** or **Create** action for
+maintenance. Existing application authorisation and version checks still apply.
+Server-side checks also protect form submissions and mutating AJAX callbacks;
+hiding buttons alone does not enforce this distinction.
+
+The ORAC-CHESS-5 source changes require import and authenticated desktop/mobile
+verification before this behaviour can be confirmed in the installed application.
+See [verification](verification.md).
+
 Opening and Gambit details keep the selected saved name above **View**. The selector opens on the subject **Synopsis**, followed by
 **PGN Viewer** and **Variations**. Opening also offers **Aliases** and **Gambits**; Gambit offers
 **Linked openings**. **ECO Codes** is the final view on both pages and appears
@@ -81,8 +101,8 @@ there is no Show All option. Save a new concept before associating videos. Each 
 video shows its title, creator and formatted duration, with **Watch** opening its
 HTTP(S) URL in a safe new tab. **Edit video** opens the shared Video modal.
 **Unlink** asks for confirmation and removes only that subject's association;
-the shared video and its other associations remain. Expand **Link video**, use the searchable Popup LOV to select an available
-video, then confirm **Link**. Already linked videos are excluded; searching or
+the shared video and its other associations remain. Choose **Link Existing** in the
+report header, search the native drawer for an available video, then confirm **Link**. Already linked videos are excluded; searching or
 selecting alone does not add an association. Save a new subject before adding
 videos. Wait for a video action to finish before saving the subject. The page
 blocks submission while the action is pending so Save uses its returned version.
@@ -94,7 +114,7 @@ report. Both buttons open the same maintenance page.
 On the Videos report, **Create video** is available at the top right above the
 report and below the report. Both buttons open the same cleared Video drawer.
 
-**Create video** opens a cleared Video modal. Saving from a subject creates the
+**Create New** in a related report opens the shared Video form in a cleared drawer. Saving from a subject creates the
 video and its association atomically; a stale or invalid subject leaves no new
 video behind. Creating from the main Videos page creates an unassociated video.
 Cancel closes the modal without submitting or validating. Invalid input keeps
@@ -680,16 +700,17 @@ All operations retain optimistic locking and the caller-owned transaction.
 ### Gambits linked to an opening
 
 On an Opening, select **Gambits** to see each linked gambit's name and a
-short description (up to 240 characters). Internal identifiers are hidden. Select
-a gambit name to open the read-only **Gambit Details** drawer with its full
-Description and Strategy. **Close** returns to the same opening without saving
-or submitting its form. Missing descriptions and strategies have explanatory
-fallback text; an unavailable gambit has a friendly message.
+short description (up to 240 characters). Internal identifiers are hidden. The
+leading **View** icon opens the complete Gambit detail page in read-only mode.
+**Close** returns through the browsing context without saving or submitting.
 
-Expand **Link** to reveal the searchable **Gambit** Popup LOV. Select an
-unlinked gambit and confirm **Link** to associate it with the saved opening.
-Use **Unlink** on a linked row to remove that association and retain the gambit.
-The separate Gambit maintenance page retains its existing editing workflow.
+In edit mode, **Link Existing** opens a searchable native drawer. Choose an
+unlinked gambit and confirm **Link**. **Create New** opens the shared Gambit form
+in a drawer and creates the gambit and association in one transaction. A failed
+association leaves no orphan gambit. The broken-link icon is first in each row;
+its accessible name and tooltip identify the gambit. Confirming it removes only
+that association, preserving the shared gambit and its other links. The adjacent
+pencil opens the shared form for editing.
 
 ### PGN move viewer and variation exploration
 
@@ -700,14 +721,14 @@ controls, strict input support, child-line semantics and local asset maintenance
 
 Gambit maintenance groups **Gambit Synopsis**, **PGN Viewer**, **Variations**
 and **Linked openings** using View, with **ECO Codes** last and visible only
-when selected. Its saved name stays visible above View; related videos remain visible. On Opening, Gambit and
-Concept pages, **Link video** sits beside **Create video**, to its left, with matching button dimensions. Both buttons place their icons after the text. **Link video** has a link icon and is a button-style disclosure: select it
-to show or hide the searchable video Popup LOV and confirmation action. It supports keyboard
-activation and retains the theme focus indicator. Each linked-video row starts
-with **Watch**, a pencil button to edit the video and a broken-link button to
-unlink it. The icon buttons have accessible names and tooltips. These actions
-stay together before the wrapping title, creator and duration. Video labels separate the
-title, creator and platform with plain hyphens to survive APEX imports.
+when selected. Its saved name stays visible above View; related videos remain
+visible. Opening, Gambit and Concept video reports share **Link Existing** and
+**Create New** header actions. Rows begin with accessible broken-link, View and
+Edit actions, followed by Watch where a safe external URL is available. The title,
+creator, platform, duration and short description wrap beside the actions. In both
+VIEW and EDIT, a video title opens its HTTP or HTTPS URL in a safe separate tab;
+missing or unsupported URLs remain plain text. All dynamic labels and URLs are
+escaped.
 The Variation drawer opens on **Variation details**. Use its **View** selector
 to switch to **Variation details** or **ECO Codes**. The selection
 resets to details when the drawer opens.
@@ -753,12 +774,38 @@ Save a base record before changing its relationships. Unsaved records show a
 save-first message and do not offer relationship actions; the server also
 rejects premature requests. Delete is available only for saved records.
 
-Relationship regions use a **Link** disclosure, a searchable Popup LOV of
-eligible unlinked records, and an explicit **Link** confirmation. Database-backed
-parent and subject selectors also use Popup LOVs; short category lists remain
-ordinary select lists. Linked-row **Unlink** actions identify their own target,
-independently of the candidate selector. Report search filters current links;
-use the Link selector to find records to add.
+Applicable association reports share **Link Existing** and **Create New** actions
+in the header. Both open native right drawers. Link Existing excludes current
+associations; searching or choosing alone performs no write. Confirm **Link** to
+add the association. Create New reuses the existing entity form and saves the new
+record and association atomically. Validation errors remain in the drawer;
+Cancel closes it without writing. Successful actions close the drawer and refresh
+only the originating report, retaining unsaved parent fields. The parent accepts
+only an exact matching signed origin and observed-version return.
+
+| Origin | Association reports with Link Existing / Create New |
+| --- | --- |
+| Opening | Gambits, Related videos |
+| Gambit | Linked openings, Related videos |
+| Video | Openings, Gambits, Variations, Concepts |
+| Concept | Openings, Gambits, Variations, Videos |
+
+Aliases are scalar names: use their dedicated **Create Alias** drawer and
+association-only broken-link removal. They have no invented View or Edit entity
+actions. Variation ownership, a Game's opening and Commentary's exactly-one
+subject are edited through their existing forms. They cannot be unlinked into an
+invalid ownerless state. Indirect variations inherited through an opening's linked
+gambits retain their actual owner and offer no misleading Unlink action. ECO
+editing keeps its specialised staged workflow.
+
+All mutations require the explicit EDIT render and Administration Rights.
+VIEW hides association mutators; signed server checks also reject forged or
+missing drawer contexts. Legacy link items/processes remain hidden compatibility
+definitions so existing item references resolve; the permanent inline forms are
+not rendered. The maintained generator is `tools/relationship_drawers.py`, applied
+last by `tools/generate_viewer_apex.py`. Native wrappers 211/221/231/241/251 reuse
+forms 11/21/31/41/51; page121 is the shared Link/Alias drawer. No database schema or
+knowledge-model change is involved.
 
 Commentary requires Kind, Title, Content and exactly one subject. Save validates
 required fields with specific messages. Cancel skips validation and does not

@@ -11,7 +11,9 @@ wwv_flow_imp_page.create_page_plug(
 'begin',
 @QUERY@
 '    l_html := l_html || ''<details><summary>'';',
-'    if r.source_label is not null then l_html := l_html || apex_escape.html(r.source_label) || '' ''; end if;',
+'    if r.source_label is not null then',
+'      l_html := l_html || ''<a data-orac-entity-view="true" href="'' || apex_escape.html_attribute(apex_page.get_url(p_page=>r.source_page,p_clear_cache=>to_char(r.source_page),p_items=>''P''||r.source_page||case r.source_page when 11 then ''_OPENING_ID'' when 21 then ''_GAMBIT_ID'' else ''_VARIATION_ID'' end||'',P''||r.source_page||''_VIEW_MODE'',p_values=>r.source_id||'',VIEW'')) || ''">'' || apex_escape.html(r.source_label) || ''</a> '';',
+'    end if;',
 '    l_html := l_html || ''<span class="t-Badge">'' || apex_escape.html(r.eco_code) || ''</span></summary><div class="chess-eco-description">'';',
 '    l_offset := 1;',
 '    while l_offset <= dbms_lob.getlength(r.description) loop',

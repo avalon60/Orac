@@ -11,6 +11,10 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 import re
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from orac_chess.tools.relationship_drawers import decode
 
 
 def generate(source: Path) -> str:
@@ -22,22 +26,83 @@ def generate(source: Path) -> str:
     Returns:
         SQLcl script containing anonymous assertions and no application data writes.
     """
-    s=source.read_text(encoding="utf-8")
-    block=s.split("p_process_name=>'Save video'",1)[1].split('p_process_clob_language',1)[0]
-    plsql='\n'.join(re.findall(r"^'((?:[^']|'')*)'(?:,|\)\))?$",block,re.M)).replace("''", "'")
-    parser=plsql[plsql.index('  function parse_duration'):plsql.index('  end parse_duration;')+len('  end parse_duration;')]
-    query=re.search(r",p_plug_source=>'select video_id, platform, external_video_id, video_url, title, creator, duration_seconds, (.*?) duration_display, published_on",s).group(1).replace("''", "'")
-    date_parse=re.search(r"l_published_on := (.*?);",plsql).group(1).replace(':P41_PUBLISHED_ON','p_value')
-    normalise_date=re.search(r"p_process_name=>'Normalise published date'\n,p_process_sql_clob=>'(.*?)'\n",s).group(1).replace("''", "'").replace(':P41_PUBLISHED_ON','l_value')
-    date_parse=date_parse.replace('p_value', 'l_value')
-    date_format=re.search(r"to_char\(published_on,''DD-Mon-YYYY'',''NLS_DATE_LANGUAGE=English''\)",s).group(0).replace("''", "'").replace('published_on','p_date')
-    checks=[]
-    for value,expected in [(None,'null'),('00:01','1'),('59:59','3599'),('60:00','3600'),('1:00:00','3600'),('2777777:46:39','9999999999')]:
-     lit='null' if value is None else "'"+value+"'"
-     checks.append(f'  expect_duration({lit}, {expected});')
-    for value in ['00:00','0:00:00','-1:00','1.5:00','1:60','1:00:60','1:60:00','1','1:2','1:02:03:04','2777777:46:40','999999999999999999999:00',' 1:00','1:00 ']:
-     checks.append(f"  reject_duration('{value}');")
-    out='''-- Author: Clive Bostock
+    s = source.read_text(encoding="utf-8")
+    block = next(
+        block
+        for block in re.findall(
+            r"wwv_flow_imp_page.create_page_process\(.*?\n\);", s, re.S
+        )
+        if "p_process_name=>'Save video'" in block
+    )
+    plsql = decode(block, "process_sql_clob")
+    parser = plsql[
+        plsql.index("  function parse_duration") : plsql.index("  end parse_duration;")
+        + len("  end parse_duration;")
+    ]
+    region = next(
+        block
+        for block in re.findall(
+            r"wwv_flow_imp_page.create_page_plug\(.*?\n\);", s, re.S
+        )
+        if " duration_display," in block
+    )
+    query = re.search(
+        r"duration_seconds, (.*?) duration_display, published_on",
+        decode(region, "plug_source"),
+    ).group(1)
+    date_parse = (
+        re.search(r"l_published_on := (.*?);", plsql)
+        .group(1)
+        .replace(":P41_PUBLISHED_ON", "p_value")
+    )
+    normalise_date = (
+        re.search(
+            r"p_process_name=>'Normalise published date'\n,p_process_sql_clob=>'(.*?)'\n",
+            s,
+        )
+        .group(1)
+        .replace("''", "'")
+        .replace(":P41_PUBLISHED_ON", "l_value")
+    )
+    date_parse = date_parse.replace("p_value", "l_value")
+    date_format = (
+        re.search(
+            r"to_char\(published_on,''DD-Mon-YYYY'',''NLS_DATE_LANGUAGE=English''\)", s
+        )
+        .group(0)
+        .replace("''", "'")
+        .replace("published_on", "p_date")
+    )
+    checks = []
+    for value, expected in [
+        (None, "null"),
+        ("00:01", "1"),
+        ("59:59", "3599"),
+        ("60:00", "3600"),
+        ("1:00:00", "3600"),
+        ("2777777:46:39", "9999999999"),
+    ]:
+        lit = "null" if value is None else "'" + value + "'"
+        checks.append(f"  expect_duration({lit}, {expected});")
+    for value in [
+        "00:00",
+        "0:00:00",
+        "-1:00",
+        "1.5:00",
+        "1:60",
+        "1:00:60",
+        "1:60:00",
+        "1",
+        "1:2",
+        "1:02:03:04",
+        "2777777:46:40",
+        "999999999999999999999:00",
+        " 1:00",
+        "1:00 ",
+    ]:
+        checks.append(f"  reject_duration('{value}');")
+    out = (
+        """-- Author: Clive Bostock
     -- Date: 07-Nov-2026
     -- Purpose: Run the actual exported duration parser and date expressions without data writes.
     -- Usage: SQLcl @/tmp/chess_duration_date_acceptance.sql
@@ -47,17 +112,27 @@ def generate(source: Path) -> str:
     set define off
     alter session set nls_date_language=French;
     declare
-    '''+parser+'''
+    """
+        + parser
+        + """
       function display_duration(duration_seconds number) return varchar2 is
-      begin return '''+query+'''; end;
+      begin return """
+        + query
+        + """; end;
       function parse_date(p_value varchar2) return date is
         l_value varchar2(32767) := p_value;
       begin
-        '''+normalise_date+'''
-        return '''+date_parse+''';
+        """
+        + normalise_date
+        + """
+        return """
+        + date_parse
+        + """;
       end;
       function display_date(p_date date) return varchar2 is
-      begin return '''+date_format+'''; end;
+      begin return """
+        + date_format
+        + """; end;
       procedure expect_duration(p_value varchar2, p_expected number) is
         l_actual number := parse_duration(p_value);
       begin
@@ -89,7 +164,9 @@ def generate(source: Path) -> str:
         raise_application_error(-20999, 'Accepted invalid date: ' || p_value || ' as ' || to_char(l_date, 'YYYY-MM-DD'));
       end;
     begin
-    '''+ '\n'.join(checks)+'''
+    """
+        + "\n".join(checks)
+        + """
       if display_duration(1) != '00:01' or display_duration(3599) != '59:59'
          or display_duration(3600) != '1:00:00' or display_duration(null) is not null then
         raise_application_error(-20999, 'Duration display mismatch');
@@ -113,19 +190,23 @@ def generate(source: Path) -> str:
     /
     rollback;
     alter session set nls_date_language=English;
-    '''
+    """
+    )
     return out
 
 
 def main() -> None:
     """Write the acceptance script to the explicitly selected output path."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--source', type=Path,
-                        default=Path(__file__).resolve().parents[1] / 'apex/orac_chess_admin.sql')
-    parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument(
+        "--source",
+        type=Path,
+        default=Path(__file__).resolve().parents[1] / "apex/orac_chess_admin.sql",
+    )
+    parser.add_argument("--output", type=Path, required=True)
     arguments = parser.parse_args()
     arguments.output.write_text(generate(arguments.source), encoding="utf-8")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

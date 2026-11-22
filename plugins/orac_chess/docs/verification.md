@@ -2334,3 +2334,371 @@ Rendered verification was attempted through the existing Openings browser tab.
 Selecting Edit redirected to the application login because the session had
 expired. Desktop and narrow-width visual checks of initial Synopsis, ECO
 selection/hiding and Save/Cancel accessibility therefore remain unverified.
+
+
+## ORAC-CHESS-5 entity navigation — source verification, 21-Nov-2026
+
+Prepared source links the six collection descriptors and saved relationships to
+existing entity pages in VIEW mode, while explicit Edit/Create actions carry EDIT.
+Game descriptors use players with a `Game <id>` fallback. Normal-page Close uses a
+bounded tab/session return stack; native dialogs close without submitting. The
+navigation integration test covers a modal-to-normal handoff and reopening the
+origin modal without duplicating its return frame. Unsaved modal changes prompt
+before the handoff; actual APEX history, region-selection and PGN-state retention
+still need browser acceptance.
+
+Server controls use six uncached authorization schemes, protected request-only
+mode/nonce/context items and a session-salted hash bound to app, session, page,
+entity PK and mode. A separate early submit process raises a safe error for
+read-only mutation requests. Video mutation AJAX explicitly posts the render
+context and subject PK. These source contracts have tests; they are not proof of
+installed mutation denial.
+
+Read-only inspection verified FREEPDB1 and installed APEX 24.2.0. Installed API
+metadata confirmed `APEX_UTIL.GET_HASH` accepts `P_VALUES` and `P_SALTED`, and
+`CREATE_PAGE_ITEM` supports `P_IS_PERSISTENT`. The generated items use
+`p_is_persistent=>'N'`; the installed import API has no
+`p_session_state_storage` parameter. Oracle documents
+[session-salted GET_HASH](https://docs.oracle.com/en/database/oracle/apex/24.2/aeapi/GET_HASH-Function.html)
+and [Hidden item per-request memory state](https://docs.oracle.com/en/database/oracle/apex/24.2/htmdb/about-item-types.html).
+The runtime mapping, missing/altered context denial and cross-tab isolation remain
+unverified in an authenticated application session.
+
+Source checks completed:
+
+- **43 passed** across `test_orac_chess_entity_navigation.py`,
+  `test_orac_chess_pgn_viewer.py`, `test_orac_chess_eco.py`,
+  `test_orac_chess_concepts.py` and `test_orac_chess_variation_selector.py`.
+- All **four Node test files** passed: browser model, APEX integration, viewer and
+  entity navigation. Navigation covers nested/bounded frames, URL origin/app/page
+  rejection, friendly routes, direct-load fallback, session isolation and the
+  native modal handoff.
+- ECO, viewer and recovery generators each pass `--check`; `git diff --check`
+  passed. Generator reconciliation handles fresh Builder exports without ECO
+  markers and removes duplicated generated page/static component definitions.
+- Adding the Opening selector suite produced **49 passed / 6 failed** overall.
+  Its remaining failures concern split SQL literal matching, omitted explicit
+  default `N` metadata and compact versus spaced selector attributes. The two
+  superseded descriptor-route assertions were updated for VIEW navigation.
+- Maintenance/callback suites produced **11 passed / 10 failed**. The same ten
+  failures were reproduced against unchanged HEAD exports/tests in an isolated
+  baseline. They concern export formatting, existing page-51 disclosure CSS,
+  hidden video metadata assertions and older Query Chess page-120 behavior.
+  Those baseline failures were not represented as successful verification.
+
+No APEX import, schema change, grant change or privileged database write was
+performed. The recovery export was regenerated and retains its stronger
+withdrawn-runtime Game/Variation restriction. See the
+[concrete deployment scope](entity-navigation-deployment.md) for affected pages,
+shared authorization/static assets, fresh-backup requirements and receipt-aware
+import procedure. A fresh backup and assembled scoped export must be prepared
+after privileged approval; this record does not claim they already exist.
+
+Before completion, deploy through that route and verify authenticated forged
+SAVE/DELETE/LINK/UNLINK and video callbacks with missing/altered/stale contexts;
+check both cross-tab open orders and unchanged database rows/versions on denial.
+Then verify all six descriptor/PK routes, meaningful LOV link text, explicit
+Edit/Create success and stale-version rejection, filtered/paged return paths,
+nested/modal navigation, PGN playback, video Watch and ECO expansion at desktop,
+tablet and mobile widths. No installed security or rendered UI acceptance is
+claimed here.
+
+
+### ORAC-CHESS-5 — DEV import, 21-Nov-2026
+
+After the user's explicit “Please import” approval, the receipt-aware host
+APEX-only import completed in FREEPDB1 / ORAC / application 10030, alias
+ORAC_CHESS_ADMIN, parsing schema ORAC_APX_PUB. A fresh privileged export supplied
+the staging source; comparison against the existing repository baseline found
+only export property ordering/default omission on the affected live pages.
+Unrelated live pages and existing asset graphs were preserved.
+
+The first import rejected the invalid page-item protection code `C`. The source
+was corrected to the installed item's session-checksum code `S`, both packaged
+exports were regenerated, and the scoped retry succeeded. The Orac runner was
+restored in the finally path after each attempt. Final import log contains no
+ORA/PLS/SP2 errors and confirms commit; the restored runner (PID 1751555 at
+verification time) opened its TCP listener on `127.0.0.1:8765`.
+
+Fresh installed-export comparison verified:
+
+- The intended 14 pages were imported: 10, 11, 20, 21, 30, 31, 41, 50, 51, 60,
+  61, 70, 71 and 81, with six new uncached edit authorization schemes.
+- All ten unselected pages remain byte-for-byte equal to the fresh pre-import
+  export: 0, 1, 22, 40, 80, 90, 110, 111, 120 and 9999.
+- All 37 new content-addressed static files equal the repository bytes exactly.
+  Old graphs were retained for unchanged consumers, including page22.
+- All 18 mode/nonce/context items are installed with `p_is_persistent=>'N'`;
+  VIEW_MODE uses session-checksum protection `S`, and the exported native Hidden
+  attributes confirm `value_protected='Y'`.
+- Host receipt status is `installed`, with application/workspace identity 10030 /
+  6124117855177754. A read-only boolean comparison returned `MATCH` between the
+  host receipt marker and installed `ORAC_INSTALL_RECEIPT`; marker values were
+  not exposed.
+
+After the protection-code correction, the three new entity-navigation contract
+tests passed and all three generator `--check` commands passed again. Earlier
+focused/Node results and baseline test limitations remain as recorded above.
+Evidence is under `/tmp/orac-chess-5-deploy/`: `before/f10030.sql`, `scoped.sql`,
+`import.log`, `after/f10030.sql`, `verification.json`,
+`receipt-verification.log` and `runner-restart.log`.
+
+The desktop browser reload reached Chess Sign In because the import expired its
+session. Authenticated desktop/tablet/mobile navigation, mutation denial,
+cross-tab isolation, edit/create save paths and PGN/video/ECO interactions remain
+unverified pending user sign-in. The import and metadata checks do not establish
+those runtime behaviors, so ticket acceptance is still incomplete.
+
+### ORAC-CHESS-5 — Close correction, 21-Nov-2026
+
+The user reported that read-only detail pages did not show Close and requested
+Cancel-like return to the previous Interactive Report. A fresh installed export
+confirmed that all six Close definitions existed, used the Cancel region, had no
+edit authorization, and required the strict condition `VIEW_MODE = VIEW`.
+Installed Buttons Container and Standard templates both contain the Close slot.
+Readonly field conditions instead use a null-safe default: missing mode means
+VIEW. This established a visibility-contract mismatch; missing request-only mode
+on the reported path remained an unverified hypothesis because no authenticated
+pre-fix session was available for inspection.
+
+Close now uses the same null-safe readonly expression as the fields:
+`nvl(:P<page>_VIEW_MODE,'VIEW') <> 'EDIT'`. It explicitly skips validation, retains
+the existing non-submitting return helper, and copies each page's Cancel region,
+position and template. Commentary therefore uses its working CHANGE slot.
+Existing Edit-mode Cancel and all mutation guards remain unchanged.
+
+The five entity-navigation contract tests passed, including both exports and
+checks that Close uses the working Cancel placement, has no edit authorization,
+is validation-free and uses the missing-mode readonly default. All three
+generator checks and `git diff --check` passed.
+
+The existing approved deployment authority covered a receipt-aware corrective
+DEV import. Its fresh live-derived staging export changed only the six Close
+button definitions on 11, 21, 31, 51, 61 and 71. The import succeeded; post-export
+comparison verified every other component on those pages unchanged and all 18
+other pages byte-for-byte unchanged. APEX normalized the PL/SQL condition to its
+EXPRESSION/language-PLSQL metadata. The host receipt returned MATCH. The finally
+path restored runner PID 2097040, which opened its listener on
+`127.0.0.1:8765`.
+
+Backup, exact scoped source, final export, import log, receipt check and comparison
+summary are in `/tmp/orac-chess-5-close-fix/`. Installed metadata verification does
+not establish rendered visibility or return behavior; authenticated browser
+acceptance is recorded separately when available.
+
+### ORAC-CHESS-5 — navigation bootstrap correction, 21-Nov-2026
+
+Authenticated browser evidence after the Close-visibility correction showed Close
+on the Opening detail page but clicking it did not return. The console reported
+that the APEX-expanded `r/orac/10030/files/static/.../navigation.mjs` URL could not
+be resolved as an ES module specifier, followed by
+`window.oracEntityClose is not a function`. This established the immediate return
+failure: the inline static import treated APEX's relative file URL as a bare
+module name, so the navigation helper was never installed on either the report
+or detail. The same browser run reported that Related records required a template
+with an ID attribute and that its region element could not be found.
+
+Both inline bootstrap producers now use
+`import(new URL(asset, document.baseURI).href)` before invoking
+`installNavigation`. The generated navigation and Related records regions use
+the standard ID-bearing region template. A new test executes the actual emitted
+bootstrap for all 14 affected pages with an APEX-style relative file URL, checks
+its resolved absolute URL and verifies one installer call. All six
+entity-navigation contract tests passed; all three generator checks and the
+whitespace check passed.
+
+A fresh live-derived, receipt-aware corrective import changed only the 14
+navigation regions and four existing Related records regions (11, 31, 61, 71).
+The installed export confirms the absolute module loader and ID-bearing templates;
+comparison verified all other page components preserved. The receipt returned
+MATCH. Runner PID 2106422 was restored in the finally path and its listener opened
+on `127.0.0.1:8765`. Evidence is under
+`/tmp/orac-chess-5-navigation-fix/`, including before/scoped/after exports,
+`import.log`, `receipt-verification.log` and `verification.json`.
+
+These installed-source checks do not replace an authenticated return-path check
+following this correction; that browser outcome is recorded separately below
+when available.
+
+### ORAC-CHESS-5 — numeric friendly return routes, 21-Nov-2026
+
+The authenticated follow-up found that the module now loaded and Close was
+visible, but Close still did not return. The rendered Opening bootstrap contained
+a numeric friendly fallback `/ords/r/orac/orac_chess_admin/10?session=...`; its
+actual detail URL likewise used `/11`. The helper allowed named friendly aliases
+but rejected these numeric endpoints. Its rejected fallback reached the APEX
+redirect function as null, producing the observed `startsWith` TypeError. This
+rendered-source and console evidence established a second return-path defect.
+
+The URL validator now accepts numeric friendly endpoints only when their page
+number is in the existing allowlist. Close also refuses a null/invalid fallback
+before calling APEX redirect. An executable browser-module integration test uses
+the actual numeric report/detail URL shape: it checks storing the report origin,
+history return from detail, direct-detail collection fallback and safe rejection
+of invalid numeric pages/fallback origins. That Node test file and all six Python
+entity-navigation tests passed. All three generator checks passed.
+
+The narrow receipt-aware DEV import changed 14 navigation-region module URLs and
+added one standalone content-addressed `navigation.mjs`; other viewer graphs and
+references were retained. The installed module bytes equal the source, all 115
+existing static files were preserved, and all other page components compare
+unchanged against the fresh live backup. The host receipt returned MATCH. Runner
+PID 2115074 was restored and opened its listener on `127.0.0.1:8765`.
+Evidence is in `/tmp/orac-chess-5-numeric-fix/`, including fresh before/scoped/after
+exports, import/receipt logs and `verification.json`. Rendered acceptance after
+this final correction is recorded separately when available.
+
+### ORAC-CHESS-5 — authenticated Close acceptance, 21-Nov-2026
+
+After the numeric-friendly-route correction, authenticated desktop browser
+interaction confirmed:
+
+- Openings saved **Sparse** report → **Yusupov-Rubinstein System** → visible
+  **Close** → Openings, with **Sparse** still selected.
+- Gambits → **King's Gambit** → visible **Close** → Gambits.
+- Variations → **Sicilian Defense Main Line** native modal → its action-region
+  **Close** (not the window X) → the underlying Variations report.
+- Concepts saved **Default** report → **Converting an Advantage** → visible
+  **Close** → Concepts, with **Default** retained.
+- Games → **Avalon211 vs Vinh-BOT** → visible **Close** → Games.
+
+The Commentary collection was empty, so no saved Commentary row was available to
+exercise read-only page71. No fixture or catalogue data was created for that
+check. Its installed condition, placement and return bootstrap are covered by
+source/installed metadata checks, but its rendered Close behavior remains
+unverified. Tablet/mobile, broader nested navigation and original mutation-denial
+acceptance remain outside these desktop Close checks.
+
+A separate original-ticket defect was observed while checking Variations: the
+Opening LOV column on report30 generated a route containing
+`/11?p11_opening_id=Sicilian%20Defense`, passing display text where an Opening PK
+is required. This was not changed by the narrow Close correction and prevents
+claiming complete ORAC-CHESS-5 relationship-route acceptance. It requires a
+separate source fix and authenticated verification of PK-based LOV link routing.
+
+
+## ORAC-CHESS-6 — video title links and DEV import, 21-Nov-2026
+
+Opening 11, Gambit 21 and Concept 51 now render related-video titles as escaped
+external links in both VIEW and EDIT, guarded by the existing case-insensitive
+`^https?://` rule. URLs use `apex_escape.html_attribute`; titles use
+`apex_escape.html`. Unsupported or missing URLs retain plain escaped titles.
+Links use `target="_blank"` and `rel="noopener noreferrer"`. Bold titles,
+creator/duration and Watch/Edit/Unlink controls are preserved. The page40 Videos
+report already uses `#VIDEO_URL#` and was preserved. Remaining `r.title`
+references are the escaped link label and the deliberate plain-text fallback;
+Watch remains a separate existing action.
+
+The receipt-aware DEV import completed against FREEPDB1 / ORAC / application
+10030 / ORAC_CHESS_ADMIN / ORAC_APX_PUB. A fresh live export was the staging base;
+only the three related-video region sources were replaced. Post-import source
+comparison joined APEX export continuation chunks and confirmed exact prepared
+PL/SQL in all three regions. Every other exported component was retained;
+expected changes were the host receipt marker/version, application import SCN
+and export timestamp. Receipt verification returned `MATCH`, import logs contained
+no ORA/PLS/SP2 errors, and the restored runner PID 2148494 started its listener on
+127.0.0.1:8765. Backup, scoped import, installed export and evidence are under
+`/tmp/orac-chess-6-deploy/`, including `verification.json` and identity/import logs.
+
+Validation: viewer generator `--check`, recovery regeneration and `--check`, and
+`git diff --check` passed. The three focused related-video title, separator and
+leading-action tests passed. The requested four-module suite returned 42 passed
+and 15 failed. A baseline rerun with only the new title expressions removed and
+the new test deselected returned 41 passed and the same 15 failures; the title
+expressions were then fully restored. These existing failures are export/assertion
+drift outside this ticket:
+
+- `test_video_creator_popup_searches_source_and_author_but_returns_creator`
+- `test_eco_editors_stage_changes_and_keep_context_read_only`
+- `test_related_video_returns_preserve_observed_subject_state`
+- `test_related_video_native_lov_searches_only_unlinked_candidates`
+- `test_video_modal_uses_protected_origin_and_safe_subject_links`
+- `test_report_entity_lovs_preserve_numeric_keys_and_edit_links`
+- `test_link_video_disclosures_look_like_buttons`
+- `test_concept_video_tabs_and_reciprocal_controls`
+- `test_generated_date_acceptance_uses_early_server_normalisation`
+- `test_save_first_status_renders_html` (main and recovery)
+- `test_closed_native_link_disclosures_hide_confirmation` (main and recovery)
+- `test_derived_video_identity_is_client_mutable_and_record_id_stays_protected`
+  (main and recovery)
+
+Authenticated desktop/narrow VIEW/EDIT browser checks were not performed in this
+pass. Separate-tab behaviour, keyboard focus and live action usability remain
+manual acceptance checks; source and import evidence do not establish them.
+
+
+## ORAC-CHESS-7 — relationship drawers, 21-Nov-2026
+
+The source now generates 12 association report managers and a scalar alias
+drawer. The shared form wrappers compose creation and association under a caller
+savepoint; approved database APIs and relationship types remain unchanged.
+Variation/Game/Commentary ownership remains subject to existing required-owner
+rules, with no invalid detach action.
+
+Source evidence is under `/tmp/orac-chess-7/`: the plan, preserved baseline,
+pytest logs, fresh live backup and scoped import assembly. The final focused
+Python suite passed 69 tests, including three new relationship-generation tests;
+15 Concept tests also passed with the repository root on PYTHONPATH.
+The browser-module tests exercise exact origin/version/token matching, forged and
+stale returns, cancellation without writes, row-target unlink, serialised
+mutations, late-result rejection and preservation of unsaved parent values.
+Rollback-only live database acceptance passed
+`CHESS_RELATIONSHIP_DRAWER_ACCEPTANCE_PASSED` and
+`CHESS_SUBJECT_VIDEO_ACCEPTANCE_PASSED`, including duplicate/stale rejection,
+composed create/link rollback with no orphan, association-only unlink and caller
+transaction ownership. All disposable fixtures rolled back. The log is
+`/tmp/orac-chess-7/association-acceptance.log`.
+Read-only Oracle DBMS_SQL parsing passed the generated reports, callbacks, Link
+drawer and shared form Save/context adapters in verified FREEPDB1. The receipt-aware scoped DEV import completed on 21-Nov-2026 at 22:54:44. The
+first attempt stopped at an empty PL/SQL block left by staging removal of an old
+authorization definition; staging was corrected to retain `null;` statements and
+the complete scoped import then succeeded. The maintenance runner was restored
+in its finally path as PID2338155. No schema installation was performed.
+
+Critical host verification confirmed application10030, aliasORAC_CHESS_ADMIN,
+workspaceORAC and parsing schemaORAC_APX_PUB. The host installation receipt is
+`installed` and its marker matches `ORAC_INSTALL_RECEIPT`; marker values are not
+recorded here. The post-import export confirms all six new native right drawers,
+208 page PL/SQL/content sources equal to staging, 12 authorization sources equal,
+39 exact new static assets, all116 old static assets retained byte-for-byte,
+16 unaffected pages unchanged and unique same-type component IDs. Evidence:
+`/tmp/orac-chess-7/installed-metadata.log`, `after/f10030.sql`, `import.log` and
+`postdeployment-verification.json`. All viewer/ECO/recovery generator checks and
+`git diff --check` passed again after import.
+
+Authenticated browser acceptance remains separate; source, installed-export and
+mocked-browser checks alone do not establish live UI acceptance.
+
+### ORAC-CHESS-9 — large relationship report rendering (22-Nov-2026)
+
+The recorded APEX debug error for Opening 192 was `ORA-06502` at the
+relationship report's Unlink button assembly. Its accumulated `CLOB` was
+concatenated directly with the numeric related-record ID. A DEV SQL reproduction
+confirmed that the numeric operand fails once the accumulated report exceeds
+32 KB; converting the ID explicitly to text preserves the `CLOB` and succeeds
+at 40,018 characters. Filtering the collection report was the route into the
+record, rather than the cause of the rendering failure.
+
+The shared relationship generator now uses `to_char(r.id)` for the Unlink
+button's `data-target`. Both canonical and recovery exports contain the same
+correction in twelve relationship reports and twelve maintenance-drawer copies.
+No link targets, checksums, signed contexts, authorisation or mutation handling
+changed. The source regression checks all 24 emitted reports in both exports;
+57 focused relationship, navigation, Opening selector and administration tests
+passed. Viewer and recovery generator checks and `git diff --check` passed.
+
+The authorised DEV import used a fresh live export and the receipt-aware host
+installer. Assembly changed only those 24 expressions, preserving all other live
+components. Evidence is retained under `/tmp/orac-chess-9/`, including the fresh
+backup, scoped export, changed component IDs, import and maintenance logs.
+The runner was restored as PID 2992076 and its listener on `127.0.0.1:8765` was
+verified healthy. Post-import verification confirmed application 10030 / ORAC_CHESS_ADMIN / ORAC /
+ORAC_APX_PUB and an installed receipt whose host marker matches. The fresh
+post-import export contains exactly the 24 corrected report sources and the
+expected host receipt refresh; 1,249 other component definitions are unchanged.
+A temporary APEX-session harness executed the complete generated Gambits renderer
+for Opening 192 with its EDIT branch enabled and returned 83,625 characters
+without error. The harness forces the EDIT flag only in its test source; it does
+not establish authenticated role or browser behaviour. Its temporary session was
+deleted and no domain data was changed. Authenticated browser acceptance
+of filtered Edit, unfiltered Edit, VIEW and Cancel remains outstanding.

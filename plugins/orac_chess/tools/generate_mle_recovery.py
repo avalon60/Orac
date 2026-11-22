@@ -38,19 +38,19 @@ def generate(root: Path) -> dict[Path, str]:
         'Maintain openings, gambits, games, variations and their instructional material. PGN is validated before saving.',
         'Maintain openings, gambits and their instructional material. Games and variations are read only while the PGN validator runtime is withdrawn.',
     )
-    for page in (30,31,60,61):
+    for page in (30,31,60,61,231):
         marker = f'prompt --application/pages/page_{page:05}'
         at = source.index(marker)
         end = source.index('prompt --application/pages/page_', at + len(marker))
         part = source[at:end]
         part = re.sub(r'wwv_flow_imp_page.create_page_button\(.*?\n\);\n', lambda m: '' if re.search(r"p_button_name=>'(SAVE|DELETE|HEADERS|CREATE|CREATE_TOP|CREATE_BOTTOM)'", m[0]) else m[0], part, flags=re.S)
-        if page in (31,61):
+        if page in (31,61,231):
             part = re.sub(r"p_display_as=>'NATIVE_(?:TEXT_FIELD|TEXTAREA|NUMBER_FIELD|SELECT_LIST|DATE_PICKER_APEX)'", "p_display_as=>'NATIVE_DISPLAY_ONLY'", part)
-            if page == 31:
+            if page in (31,231):
                 part = re.sub(
                     r"wwv_flow_imp_page.create_page_item\(.*?\n\);",
                     lambda match: match[0].replace("p_display_as=>'NATIVE_POPUP_LOV'", "p_display_as=>'NATIVE_DISPLAY_ONLY'")
-                    if any(f"p_name=>'{name}'" in match[0] for name in ("P31_OPENING_ID", "P31_GAMBIT_ID", "P31_PARENT_VARIATION_ID"))
+                    if any(f"p_name=>'{name}'" in match[0] for name in (f"P{page}_OPENING_ID", f"P{page}_GAMBIT_ID", f"P{page}_PARENT_VARIATION_ID"))
                     else match[0], part, flags=re.S,
                 )
             region = f"""wwv_flow_imp_page.create_page_plug(

@@ -73,6 +73,22 @@ def generate(source: str) -> str:
     for name, component in components.items():
         begin = f"-- BEGIN GENERATED ECO {name}\n"
         end = f"-- END GENERATED ECO {name}\n"
+        if begin not in source and end not in source:
+            # A fresh APEX Builder export strips generated comments. Reconcile only
+            # the declared component IDs, preserving unrelated Builder metadata.
+            rendered = render_component(component)
+            blocks = re.findall(r"wwv_flow_imp_page.create_\w+\(.*?\n\);", rendered, re.S)
+            if component["type"] == "css":
+                continue
+            for block in blocks:
+                identity = re.search(r"p_id=>wwv_flow_imp.id\((\d+)\)", block)
+                if not identity:
+                    raise ValueError(f"Missing identity for {name}")
+                pattern = r"wwv_flow_imp_page.create_\w+\(\n p_id=>wwv_flow_imp.id\(" + identity[1] + r"\).*?\n\);"
+                source, count = re.subn(pattern, lambda _: block, source, flags=re.S)
+                if count != 1:
+                    raise ValueError(f"Missing or duplicated component {identity[1]}")
+            continue
         if source.count(begin) != 1 or source.count(end) != 1:
             raise ValueError(f"Missing or duplicated markers for {name}")
         before, rest = source.split(begin, 1)
@@ -88,7 +104,11 @@ def main() -> int:
     args = parser.parse_args()
     try:
         existing = EXPORT.read_text(encoding="utf-8")
-        generated = generate(existing)
+        import sys
+        sys.path.insert(0, str(ROOT.parent))
+        from orac_chess.tools.generate_viewer_apex import generate as generate_viewer
+
+        generated = generate_viewer(generate(existing))
         if args.check:
             if existing != generated:
                 raise ValueError(f"{EXPORT}: ECO components are stale")

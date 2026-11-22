@@ -10,7 +10,15 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+
 from pathlib import Path
+import re
+import sys
+
+# CLI execution and importlib-based checks share the plugin namespace.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from orac_chess.tools.entity_navigation import generate as generate_entity_navigation
+from orac_chess.tools.relationship_drawers import generate as generate_relationship_drawers
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPORT = ROOT / 'apex/orac_chess_admin.sql'
@@ -30,7 +38,7 @@ def sql_lines(value: str) -> str:
 
 def asset_sources() -> dict[str, bytes]:
     """Return the explicit source mapping, retaining all relative module imports."""
-    files = [ROOT / 'browser' / name for name in ('model.mjs', 'viewer.mjs', 'apex.mjs', 'bootstrap.mjs', 'viewer.css', 'pieces.svg', 'PIECES-LICENSE')]
+    files = [ROOT / 'browser' / name for name in ('model.mjs', 'viewer.mjs', 'apex.mjs', 'bootstrap.mjs', 'navigation.mjs', 'relationships.mjs', 'relationships.css', 'viewer.css', 'pieces.svg', 'PIECES-LICENSE')]
     files += [ROOT / 'tools/mle/validator.mjs', ROOT / 'vendor/chess.js-1.4.0/chess.mjs', ROOT / 'vendor/chess.js-1.4.0/LICENSE']
     vendor = ROOT / 'vendor/cm-chessboard-8.15.4'
     files += [p for p in vendor.rglob('*') if p.is_file() and p.suffix in ('.js', '.css', '.svg')]
@@ -150,7 +158,7 @@ end;"""
     ownership = f'v.{subject}_id=:{item}'
     if page == 11:
         ownership = f'({ownership} or v.gambit_id in (select gambit_id from orac_chess.chess_opening_gambit_v where opening_id=:{item}))'
-    query = f"""select v.variation_id,v.name,v.line_kind,p.name parent_name,v.branch_ply
+    query = f"""select v.variation_id,v.name,v.line_kind,v.parent_variation_id,p.name parent_name,v.branch_ply
 from orac_chess.chess_variation_v v
 left join orac_chess.chess_variation_v p on p.variation_id=v.parent_variation_id
 where {ownership}
@@ -207,16 +215,16 @@ wwv_flow_imp_page.create_worksheet(
 """
     columns = [('VARIATION_ID', 'Variation ID', 'NUMBER'), ('NAME', 'Name', 'STRING'),
                ('LINE_KIND', 'Line kind', 'STRING'), ('PARENT_NAME', 'Parent', 'STRING'),
-               ('BRANCH_PLY', 'Branch ply', 'NUMBER')]
+               ('BRANCH_PLY', 'Branch ply', 'NUMBER'), ('PARENT_VARIATION_ID', 'Parent ID', 'NUMBER')]
     for index, (name, label, kind) in enumerate(columns):
-        hidden = ",p_display_text_as=>'HIDDEN_ESCAPE_SC'" if index == 0 else ",p_display_text_as=>'ESCAPE_SC'"
+        hidden = ",p_display_text_as=>'HIDDEN_ESCAPE_SC'" if name in ('VARIATION_ID','PARENT_VARIATION_ID') else ",p_display_text_as=>'ESCAPE_SC'"
         link = (
             ",p_column_link=>'f?p=&APP_ID.:31:&APP_SESSION.::&DEBUG.:RP:P31_VARIATION_ID:#VARIATION_ID#'\n"
             ",p_column_linktext=>'#NAME#'\n"
-            if name == 'NAME' else ''
+            if name == 'NAME' else (",p_column_link=>'f?p=&APP_ID.:31:&APP_SESSION.::&DEBUG.:31:P31_VARIATION_ID,P31_VIEW_MODE:#PARENT_VARIATION_ID#,VIEW'\n,p_column_linktext=>'#PARENT_NAME#'\n" if name == 'PARENT_NAME' else '')
         )
         result += f"""wwv_flow_imp_page.create_worksheet_column(
- p_id=>wwv_flow_imp.id({base + 3 + index})
+ p_id=>wwv_flow_imp.id({base + 3 + index if index < 5 else base + 50})
 ,p_db_column_name=>'{name}'
 ,p_display_order=>{index + 1}
 ,p_column_identifier=>'{chr(65 + index)}'
@@ -309,7 +317,25 @@ def generate(source: str) -> str:
         close = section.rfind('end;\n/\n')
         section = replace_section(section, f'PAGE_{page}', components(page), section[close:])
         source = source[:start] + section + source[next_page:]
-    return source
+    # A fresh Builder export can contain the same generated components outside
+    # their comment markers. Keep one definition per stable component identity.
+    seen: set[str] = set()
+    pattern = r'wwv_flow_imp_page.create_\w+\(\n p_id=>wwv_flow_imp.id\((\d+)\).*?\n\);'
+    matches = list(re.finditer(pattern, source, re.S))
+    for match in reversed(matches):
+        identity = match[1]
+        if identity in seen:
+            source = source[:match.start()] + source[match.end():]
+        else:
+            seen.add(identity)
+    static_seen: set[str] = set()
+    static_pattern = r'wwv_flow_imp_shared.create_app_static_file\(\n p_id=>wwv_flow_imp.id\((\d+)\).*?\n\);'
+    for match in reversed(list(re.finditer(static_pattern,source,re.S))):
+        if match[1] in static_seen:
+            source = source[:match.start()] + source[match.end():]
+        else:
+            static_seen.add(match[1])
+    return generate_relationship_drawers(generate_entity_navigation(source, asset_prefix()), asset_prefix())
 
 
 def main() -> int:

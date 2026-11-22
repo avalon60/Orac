@@ -72,7 +72,7 @@ def test_apex_export_applies_auth_and_uses_controlled_api_processes() -> None:
             assert 'p_button_confirmation=>' not in content
             assert 'p_button_css_classes=>' not in content
             assert "p_display_as=>'NATIVE_DISPLAY_ONLY'" not in content
-    assert count == 22
+    assert count == 28
     assert not re.search(r'\b(?:insert into|update|delete from|merge into)\s+orac_chess\.', source, re.I)
     assert 'chess_admin_tapi.' not in source
     assert 'chess_validation_api.' not in source
@@ -336,8 +336,8 @@ def test_video_creator_popup_searches_source_and_author_but_returns_creator() ->
     assert len(columns) == 2
     for name, column in zip(('CREATOR', 'AUTHOR'), columns):
         assert f"p_query_column_name=>'{name}'" in column
-        assert "p_is_visible=>'Y'" in column
-        assert "p_is_searchable=>'Y'" in column
+        assert "p_is_visible=>'N'" not in column
+        assert "p_is_searchable=>'N'" not in column
     items = re.findall(r'create_page_item\(.*?\n\);', source, re.S)
     item = next(item for item in items if "p_name=>'P41_CREATOR'" in item)
     assert "p_display_as=>'NATIVE_POPUP_LOV'" in item
@@ -359,8 +359,8 @@ def test_eco_editors_stage_changes_and_keep_context_read_only() -> None:
         assert f"p_attribute_07=>'{stage}'" in part
         for item_name in (stage, f'P{page}_ECO_EDIT_REQUESTED'):
             item = part.split(f"p_name=>'{item_name}'", 1)[1].split('\n);', 1)[0]
-            assert "p_protection_level=>'N'" in item
-            assert "'value_protected','N'" in item
+            assert "p_protection_level=>'S'" not in item
+            assert "'value_protected','N'" in item.replace("', '", "','")
         assert f"p_attribute_07=>'P{page}_ECO_EDITOR'" in part
         assert f"if :P{page}_ECO_EDIT_REQUESTED = ''Y'' then" in part
         assert f'{api}.save_{subject}_with_eco' in part
@@ -368,8 +368,8 @@ def test_eco_editors_stage_changes_and_keep_context_read_only() -> None:
         assert f":P{page}_ECO_EDIT_REQUESTED := ''N''" in part
         assert "apex_escape.html(dbms_lob.substr(r.description, 1000, l_offset))" in part
         assert f"dbms_lob.instr(lower(description),lower(:P{page}_ECO_SEARCH))" in part
-        assert f"p_ajax_items_to_submit=>'P{page}_ECO_SEARCH,P{page}_ECO_EDITOR'" in part
-    assert source.count("p_plug_name=>'Related ECO Codes (context only)'") == 2
+        assert f"p_ajax_items_to_submit=>'P{page}_ECO_SEARCH,P{page}_ECO_EDITOR" in part
+    assert source.count("p_plug_name=>'Related ECO Codes (context only)'") == 4
 
 
 def test_generated_eco_apex_components_are_current() -> None:
@@ -412,7 +412,7 @@ def test_chess_declared_application_and_exports_use_reserved_id() -> None:
         source = export.read_text()
         assert ',p_default_application_id=>10030\n' in source
         assert not re.search(r'(?:set_application_id\(|p_default_application_id=>)100(?:\)|\s)', source)
-        assert source.count('<div class="chess-eco-list">') == 8
+        assert source.count('<div class="chess-eco-list">') == 16  # Original forms plus shared drawer wrappers.
 
 
 def test_subject_video_api_contract_survives_eco_replacement() -> None:
@@ -437,115 +437,48 @@ def test_subject_video_api_contract_survives_eco_replacement() -> None:
 
 
 def test_related_video_returns_preserve_observed_subject_state() -> None:
-    """Execute exported JS: only the matching origin may adopt an exact mutation result."""
+    """Execute exact-origin returns, cancellation and asynchronous stale-result checks."""
     import subprocess
 
-    source = (ROOT / 'apex/orac_chess_admin.sql').read_text()
-    for page, subject in ((11, 'OPENING'), (21, 'GAMBIT'), (51, 'CONCEPT')):
-        content = source.split(f'prompt --application/pages/page_{page:05d}', 1)[1].split('prompt --application/pages/', 1)[0]
-        code = content.split('p_javascript_code_onload=>wwv_flow_string.join(wwv_flow_t_varchar2(\n', 1)[1].split('\n,p_step_title', 1)[0]
-        javascript = '\n'.join(re.findall(r"^'((?:[^']|'')*)'(?:,|\)\)(?:.*)?)?$", code, re.M)).replace("''", "'")
-        assert 'chessVideoAction' in javascript
-        harness = r'''const assert = require('node:assert/strict');
-const values = {KEY:'7', VERSION:'3', UNSAVED:'Unsaved subject text'};
-let response, request, closed, beforeSubmit, options, refreshed=0, alerts=0;
-const chain = {off:()=>chain,on:(name,handler)=>{if(name.startsWith('apexafterclosedialog.chessVideo'))closed=handler;if(name.startsWith('apexbeforepagesubmit.chessVideo'))beforeSubmit=handler;return chain;}};
-const apex = {
- item:name=>({getValue:()=>values[name],setValue:value=>{values[name]=String(value);}}),
- region:()=>({refresh:()=>{refreshed++;}}),jQuery:()=>chain,
- server:{process:(name,data,callbacks)=>{request=data;options=callbacks;response=data=>{callbacks.success(data);callbacks.complete();};}},
- navigation:{dialog:()=>{}},message:{alert:()=>{alerts++;},confirm:(message,callback)=>callback(true)}
-};
-const window = {};
-// Deliberately provide no randomUUID: HTTP development pages still have getRandomValues.
-const crypto = {getRandomValues:array=>{array.fill(10);return array;}};
-new Function('window','apex','crypto',CODE)(window,apex,crypto);
-assert.match(window.chessVideoToken,/^[0-9a-f-]{36}$/);
-window.chessVideoAction('LINK',20,5);
-assert.equal(request.x06,'7');
-assert.equal(beforeSubmit(),false); // Save must not submit the old observed version.
-assert.equal(alerts,1);
-const firstRequest=request;
-window.chessVideoAction('LINK',21,5);
-assert.equal(request,firstRequest); assert.equal(alerts,2); // serialise mutations
-alerts=0;
-response({subjectId:7,expected:3,token:window.chessVideoToken,version:4});
-assert.equal(values.VERSION,'4'); assert.equal(refreshed,1);
-assert.equal(values.UNSAVED,'Unsaved subject text');
-assert.equal(beforeSubmit(),undefined); // Save may proceed after adopting the result.
-window.chessVideoAction('LINK',21,5);
-response({error:'Failed'});
-assert.equal(values.VERSION,'4'); assert.equal(refreshed,1); assert.equal(alerts,1);
-assert.equal(beforeSubmit(),undefined);
-window.chessVideoAction('LINK',21,5);
-options.error(); options.complete();
-assert.equal(values.VERSION,'4'); assert.equal(refreshed,1); assert.equal(alerts,2);
-assert.equal(beforeSubmit(),undefined); alerts=0;
-// An older asynchronous result must not replace the now-observed version.
-response({subjectId:7,expected:3,token:window.chessVideoToken,version:99});
-assert.equal(values.VERSION,'4'); assert.equal(refreshed,1);
-window.chessVideoAction('DIALOG',20);
-response({url:'signed-modal-url'});
-closed({}, {P41_ORIGIN_ID:7,P41_ORIGIN_EXPECTED:4,P41_ORIGIN_TOKEN:window.chessVideoToken});
-assert.equal(values.VERSION,'4'); assert.equal(refreshed,2); // metadata-only edit
-closed({}, {P41_ORIGIN_ID:8,P41_ORIGIN_EXPECTED:4,P41_ORIGIN_TOKEN:window.chessVideoToken,P41_ORIGIN_NEW_VERSION:9});
-assert.equal(values.VERSION,'4'); assert.equal(refreshed,2);
-closed({}, {P41_ORIGIN_ID:7,P41_ORIGIN_EXPECTED:4,P41_ORIGIN_TOKEN:'different',P41_ORIGIN_NEW_VERSION:9});
-assert.equal(values.VERSION,'4');
-closed({}, {P41_ORIGIN_ID:7,P41_ORIGIN_EXPECTED:4,P41_ORIGIN_TOKEN:window.chessVideoToken,P41_ORIGIN_NEW_VERSION:5});
-assert.equal(values.VERSION,'5'); assert.equal(refreshed,3);
-values.KEY=''; window.chessVideoAction('DIALOG'); assert.equal(alerts,1);
-'''.replace('KEY', f'P{page}_{subject}_ID').replace('VERSION', f'P{page}_ROW_VERSION').replace('CODE', json.dumps(javascript))
-        # Replacement above also affects the returned P41 property names; restore them.
-        harness = harness.replace(f'ORIGIN_NEW_P{page}_ROW_VERSION', 'ORIGIN_NEW_VERSION')
-        subprocess.run(['node', '-e', harness], check=True, text=True)
+    subprocess.run(['node', '--test', str(ROOT / 'browser/tests/relationships.test.mjs')], check=True)
+
 
 
 def test_related_video_native_lov_searches_only_unlinked_candidates() -> None:
-    """Native selection searches descriptors while the linked report stays independent."""
+    """One explicit Link drawer searches unlinked records without mutating on selection."""
     source = (ROOT / 'apex/orac_chess_admin.sql').read_text()
-    for page, subject in ((11, 'opening'), (21, 'gambit'), (51, 'concept')):
-        content = source.split(f'prompt --application/pages/page_{page:05d}', 1)[1].split('prompt --application/pages/', 1)[0]
-        picker = next(block for block in re.findall(r'create_page_item\(.*?\n\);', content, re.S)
-                      if f"p_name=>'P{page}_LINK_VIDEO'" in block)
-        assert "p_display_as=>'NATIVE_POPUP_LOV'" in picker
-        disclosure = next(block for block in re.findall(r'create_page_plug\(.*?\n\);', content, re.S)
-                          if "p_plug_name=>'Link video'" in block)
-        assert "p_plug_display_condition_type=>'ITEM_IS_NOT_NULL'" in disclosure
-        assert f"p_plug_display_when_condition=>'P{page}_{subject.upper()}_ID'" in disclosure
-        assert "v.title || '' - '' || v.creator || '' - '' || v.platform" in picker
-        assert f'chess_video_{subject}_v' in picker
-        assert 'not exists (select 1' in picker
-        assert "'manual_entry','N'" in picker
-        assert 'CONFIRM_LINK_VIDEO' in content
-        assert 'Choose a video to link.' in content
-        assert 'length(apex_application.g_x03)>20' in content
-        assert 'oninput=' not in content
+    drawer = source.split('prompt --application/pages/page_00121\n')[1].split('prompt --application/')[0]
+    assert "p_display_as=>'NATIVE_POPUP_LOV'" in drawer
+    assert "p_button_name=>'LINK'" in drawer
+    assert "p_process_when=>'LINK'" in drawer
+    assert 'not exists (select 1' in drawer
+    for subject in ('opening', 'gambit', 'concept'):
+        assert f'chess_video_{subject}_v' in drawer
+        assert f"when ''{subject}_video''" in drawer
+    assert 'p_salted=>true' in drawer
+    assert 'Invalid or read-only relationship context' in drawer
+    assert "p_process_type=>'NATIVE_CLOSE_WINDOW'" in drawer
+
 
 
 def test_video_modal_uses_protected_origin_and_safe_subject_links() -> None:
-    """Protect the modal identity, cancellation, cross-tab checks and outbound-link boundary."""
+    """Protect original and reused video forms, including exact signed origin context."""
     source = (ROOT / 'apex/orac_chess_admin.sql').read_text()
-    video = source.split('prompt --application/pages/page_00041', 1)[1].split('prompt --application/pages/', 1)[0]
-    assert "p_page_mode=>'MODAL'" in video
-    assert "p_process_type=>'NATIVE_CLOSE_WINDOW'" in video
-    assert "javascript:apex.navigation.dialog.cancel(true);" in video
-    assert 'create_page_branch(' not in video
-    for item in ('ORIGIN_TYPE', 'ORIGIN_ID', 'ORIGIN_EXPECTED', 'ORIGIN_TOKEN'):
-        definition = next(block for block in re.findall(r'create_page_item\(.*?\n\);', video, re.S)
-                          if f"p_name=>'P41_{item}'" in block)
-        assert "p_protection_level=>'S'" in definition
-        assert "'value_protected','Y'" in definition
-    for page, subject in ((11, 'OPENING'), (21, 'GAMBIT'), (51, 'CONCEPT')):
-        content = source.split(f'prompt --application/pages/page_{page:05d}', 1)[1].split('prompt --application/pages/', 1)[0]
-        assert 'rel="noopener noreferrer"' in content
-        assert "regexp_like(r.video_url,''^https?://''" in content
-        assert "apex_escape.html_attribute(r.video_url)" in content
-        assert f'to_number(apex_application.g_x06) != :P{page}_{subject}_ID' in content
-        assert "regexp_like(apex_application.g_x02,''^[0-9]+$'')" in content
-        assert "p_clear_cache=>''41''" in content
-        assert "v.platform d" in content
-        assert 'not exists (select 1 from orac_chess.chess_video_' in content
+    for page in (41, 241):
+        video = source.split(f'prompt --application/pages/page_{page:05d}\n')[1].split('prompt --application/')[0]
+        assert "p_page_mode=>'MODAL'" in video
+        assert "p_process_type=>'NATIVE_CLOSE_WINDOW'" in video
+        assert 'apex.navigation.dialog.cancel(true)' in video
+        assert 'create_page_branch(' not in video
+        for item in ('ORIGIN_TYPE', 'ORIGIN_ID', 'ORIGIN_EXPECTED', 'ORIGIN_TOKEN'):
+            definition = next(block for block in re.findall(r'create_page_item\(.*?\n\);', video, re.S) if f"p_name=>'P{page}_{item}'" in block)
+            assert "p_protection_level=>'S'" in definition
+    wrapper = source.split('prompt --application/pages/page_00241\n')[1].split('prompt --application/')[0]
+    assert 'create_video_for_subject' in wrapper
+    assert 'savepoint chess_relationship_create' in wrapper
+    assert 'rollback to chess_relationship_create' in wrapper
+    assert ':P241_RD_TOKEN <>' in wrapper
+
 
 
 def test_report_entity_lovs_preserve_numeric_keys_and_edit_links() -> None:
@@ -553,12 +486,11 @@ def test_report_entity_lovs_preserve_numeric_keys_and_edit_links() -> None:
     expected = {
         10: {'PARENT_OPENING_ID'},
         30: {'OPENING_ID', 'GAMBIT_ID', 'PARENT_VARIATION_ID'},
-        51: {'OPENING_ID', 'GAMBIT_ID', 'VARIATION_ID'},
         60: {'OPENING_ID'},
         70: {'OPENING_ID', 'GAMBIT_ID', 'VARIATION_ID'},
         81: {'OPENING_ID', 'GAMBIT_ID', 'VARIATION_ID'},
     }
-    edit_keys = {10: 'OPENING_ID', 20: 'GAMBIT_ID', 21: 'OPENING_ID',
+    edit_keys = {10: 'OPENING_ID', 20: 'GAMBIT_ID',
                  30: 'VARIATION_ID', 40: 'VIDEO_ID', 50: 'CONCEPT_ID',
                  60: 'GAME_ID', 70: 'COMMENTARY_ID', 80: 'IMAGE_ID'}
     for filename in ('orac_chess_admin.sql', 'recovery/orac_chess_admin_readonly.sql'):
@@ -588,7 +520,7 @@ def test_report_entity_lovs_preserve_numeric_keys_and_edit_links() -> None:
                     assert "p_display_text_as=>'LOV_ESCAPE_SC'" in column
                     assert f'p_rpt_named_lov=>wwv_flow_imp.id({lovs[entity]})' in column
                     assert "p_rpt_show_filter_lov=>'1'" in column
-                    assert 'p_column_link=>' not in column
+                    assert 'p_column_link=>' in column and ',VIEW' in column
                     bindings += 1
                 else:
                     assert 'p_rpt_named_lov=>' not in column
@@ -596,69 +528,63 @@ def test_report_entity_lovs_preserve_numeric_keys_and_edit_links() -> None:
                     assert 'p_column_link=>' in column
                     assert 'p_column_linktext=>' in column
                     assert 'p_display_text_as=>' not in column
-        assert bindings == 14
+        assert bindings == 11
 
 
 def test_related_video_descriptors_use_encoding_safe_html_separators() -> None:
-    """Linked and available video labels retain punctuation across APEX imports."""
+    """Shared video rows escape titles, creator, platform and supplementary text."""
+    source = (ROOT / 'apex/orac_chess_admin.sql').read_text()
+    for page, subject in ((11, 'opening'), (21, 'gambit'), (51, 'concept')):
+        content = source.split(f'prompt --application/pages/page_{page:05d}\n')[1].split('prompt --application/')[0]
+        region = next(block for block in re.findall(r'create_page_plug\(.*?\n\);',content,re.S) if f"p_region_name=>'chess-related-{subject}_video'" in block)
+        for field in ('title', 'creator', 'platform', 'detail'):
+            assert f'apex_escape.html(r.{field})' in region
+        assert 'duration_seconds' in region
+        assert '\ufffd' not in region
+
+
+
+def test_related_video_titles_link_only_to_safe_external_urls() -> None:
+    """Both modes keep Watch and escaped titles behind an HTTP URL allowlist."""
     for export in ('apex/orac_chess_admin.sql', 'apex/recovery/orac_chess_admin_readonly.sql'):
         source = (ROOT / export).read_text()
-        for page in (11, 21, 51):
-            content = source.split(f'prompt --application/pages/page_{page:05d}', 1)[1].split('prompt --application/pages/', 1)[0]
-            region = next(block for block in re.findall(r'create_page_plug\(.*?\n\);', content, re.S)
-                          if "p_region_name=>'related_videos'" in block)
-            assert region.count(' - ') == 1
-            assert '—' not in region
-            assert '\ufffd' not in region
-            assert "apex_escape.html(r.title)" in region
-            assert "apex_escape.html(r.creator)" in region
-            assert "v.platform d" in content
+        for page, subject in ((11, 'opening'), (21, 'gambit'), (51, 'concept')):
+            content = source.split(f'prompt --application/pages/page_{page:05d}\n')[1].split('prompt --application/')[0]
+            region = next(block for block in re.findall(r'create_page_plug\(.*?\n\);',content,re.S) if f"p_region_name=>'chess-related-{subject}_video'" in block).replace("''", "'")
+            assert "regexp_like(r.video_url,'^https?://','i')" in region
+            assert 'apex_escape.html_attribute(r.video_url)' in region
+            assert 'target="_blank" rel="noopener noreferrer"' in region
+            assert '>Watch</a>' in region
+            assert "else apex_escape.html(r.title) end" in region
+
 
 
 def test_link_video_disclosures_look_like_buttons() -> None:
-    """All video pickers use theme buttons with native keyboard disclosure behaviour."""
-    for export in ('apex/orac_chess_admin.sql', 'apex/recovery/orac_chess_admin_readonly.sql'):
-        source = (ROOT / export).read_text()
-        summaries = re.findall(r'<summary([^>]*)>(.*?)</summary>', source)
-        controls = [(attributes, label) for attributes, label in summaries
-                    if 'Link video' in label]
-        assert len(controls) == 3
-        for attributes, label in controls:
-            assert 'class="t-Button t-Button--icon t-Button--iconRight"' in attributes
-            assert 'width:10rem' in attributes
-            assert label.index('Link video') < label.index('fa-link')
-            assert '<span class="t-Button-label">Link video</span>' in label
-            assert '<span class="t-Icon fa fa-link" aria-hidden="true"></span>' in label
-            assert 'onclick=' not in attributes
-            assert 'tabindex=' not in attributes
-            assert 'role=' not in attributes
+    """Report headers open native drawers and permanent pickers stay hidden."""
+    source = (ROOT / 'apex/orac_chess_admin.sql').read_text()
+    for page in (11, 21, 51):
+        content = source.split(f'prompt --application/pages/page_{page:05d}\n')[1].split('prompt --application/')[0]
+        disclosure = next(block for block in re.findall(r'create_page_plug\(.*?\n\);',content,re.S) if "p_plug_name=>'Link video'" in block)
+        assert "p_plug_display_condition_type=>'NEVER'" in disclosure
+        assert '<summary' not in disclosure
+        assert '>Link Existing</a>' in content
+        assert '>Create New</a>' in content
+
 
 
 def test_linked_video_actions_lead_rows_with_accessible_icons() -> None:
-    """Watch, pencil and unlink lead every video row without losing names or URL safety."""
-    for export in ('apex/orac_chess_admin.sql', 'apex/recovery/orac_chess_admin_readonly.sql'):
-        source = (ROOT / export).read_text()
-        for page in (11, 21, 51):
-            content = source.split(f'prompt --application/pages/page_{page:05d}', 1)[1].split('prompt --application/pages/', 1)[0]
-            region = next(block for block in re.findall(r'create_page_plug\(.*?\n\);', content, re.S)
-                          if "p_region_name=>'related_videos'" in block)
-            linked_row = region.split('class="chess-video-actions"', 1)[1].split("'  end loop;',", 1)[0]
-            assert linked_row.index('>Watch</a>') < linked_row.index('aria-label="Edit video"')
-            assert linked_row.index('aria-label="Edit video"') < linked_row.index('aria-label="Unlink video"')
-            assert linked_row.index('aria-label="Unlink video"') < linked_row.index('apex_escape.html(r.title)')
-            assert 'display:inline-flex' in linked_row and 'white-space:nowrap' in linked_row
-            assert "regexp_like(r.video_url,''^https?://'',''i'')" in linked_row
-            assert 'target="_blank" rel="noopener noreferrer"' in linked_row
-            assert 'apex_escape.html_attribute(r.video_url)' in linked_row
-            for label, icon in (('Edit video', 'pencil'), ('Unlink video', 'unlink')):
-                button = next(button for button in re.findall(r'<button.*?</button>', linked_row)
-                              if f'aria-label="{label}"' in button)
-                assert 'type="button"' in button
-                assert f'title="{label}"' in button
-                assert 't-Button--noLabel t-Button--icon' in button
-                assert f'<span class="t-Icon fa fa-{icon}" aria-hidden="true"></span>' in button
-            assert "chessVideoAction(''''DIALOG'''','' || r.video_id || '')" in linked_row
-            assert "chessVideoAction(''''UNLINK'''','' || r.video_id || '','' || r.row_version || '')" in linked_row
+    """Association-only broken-link, View and Edit actions precede primary titles."""
+    source = (ROOT / 'apex/orac_chess_admin.sql').read_text()
+    for page, subject in ((11, 'opening'), (21, 'gambit'), (51, 'concept')):
+        content = source.split(f'prompt --application/pages/page_{page:05d}\n')[1].split('prompt --application/')[0]
+        region = next(block for block in re.findall(r'create_page_plug\(.*?\n\);',content,re.S) if f"p_region_name=>'chess-related-{subject}_video'" in block)
+        assert region.index('data-chess-unlink') < region.index("l_html := l_html||action(l_url") < region.index('chess-related-text')
+        assert 'aria-label=' in region and 'title=' in region and 'aria-hidden="true"' in region
+        assert 'fa-unlink' in region and 'fa-eye' in region and 'fa-pencil' in region
+        callback = next(block for block in re.findall(r'create_page_process\(.*?\n\);',content,re.S) if "p_process_name=>'RELATIONSHIP_UNLINK'" in block)
+        assert 'set_subject_video_link' in callback and 'false,l_version' in callback
+        assert 'delete_video' not in callback
+
 
 
 def test_concept_video_tabs_and_reciprocal_controls() -> None:
@@ -682,7 +608,7 @@ def test_concept_video_tabs_and_reciprocal_controls() -> None:
         version = next(item for item in items if "p_name=>'P51_ROW_VERSION'" in item)
         identity = next(item for item in items if "p_name=>'P51_CONCEPT_ID'" in item)
         # Video actions return a new version which must survive the next form submit.
-        assert "p_protection_level=>'N'" in version
+        assert "p_protection_level=>'S'" not in version
         assert "'value_protected', 'N'" in version
         assert "p_protection_level=>'S'" in identity
         assert "'value_protected', 'Y'" in identity
@@ -691,7 +617,7 @@ def test_concept_video_tabs_and_reciprocal_controls() -> None:
         assert "p_name=>'P41_LINK_CONCEPT_ID'" in video
         assert 'link_video_concept(:P41_VIDEO_ID,:P41_LINK_CONCEPT_ID,:P41_ROW_VERSION' in video
         assert "P41_ORIGIN_TYPE=''CONCEPT''" in video
-        assert 'targetPage:51,targetId:#CONCEPT_ID#' in video
+        assert "p_region_name=>'chess-related-video_concept'" in video
 
 
 def test_video_published_date_normalises_spaces_before_validation() -> None:

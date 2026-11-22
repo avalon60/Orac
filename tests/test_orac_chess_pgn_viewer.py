@@ -222,7 +222,7 @@ def test_opening_variation_names_open_existing_protected_drawer() -> None:
             assert "p_display_text_as=>'HIDDEN_ESCAPE_SC'" in identity
             assert "p_display_text_as=>'ESCAPE_SC'" in name
             if page in (11, 21):
-                assert "p_column_link=>'f?p=&APP_ID.:31:&APP_SESSION.::&DEBUG.:RP:P31_VARIATION_ID:#VARIATION_ID#'" in name
+                assert "p_column_link=>'f?p=&APP_ID.:31:&APP_SESSION.::&DEBUG.:31:P31_VARIATION_ID,P31_VIEW_MODE:#VARIATION_ID#,VIEW'" in name
                 assert "p_column_linktext=>'#NAME#'" in name
         drawer = source.split('prompt --application/pages/page_00031\n', 1)[1].split('prompt --application/pages/', 1)[0]
         assert "p_page_mode=>'MODAL'" in drawer

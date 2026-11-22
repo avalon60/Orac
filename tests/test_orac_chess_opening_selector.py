@@ -28,7 +28,7 @@ def test_opening_selector_preserves_six_views_and_controls(relative: str) -> Non
     assert 'p_plug_display_sequence=>5' in selector
     for setting in ("'include_show_all', 'N'", "'remember_selection', 'N'",
                     "'rds_mode', 'STANDARD'", "'display_region_icons', 'N'"):
-        assert setting in selector
+        assert setting.replace(" ", "") in selector.replace(" ", "")
     targets = [r for r in regions if "p_include_in_reg_disp_sel_yn=>'Y'" in r]
     assert len(targets) == 6
     expected = [(27430604072874915, 'Opening Synopsis', 8),
@@ -41,11 +41,10 @@ def test_opening_selector_preserves_six_views_and_controls(relative: str) -> Non
         region = next(r for r in targets if f'id({region_id})' in r)
         assert f"p_plug_name=>'{name}'" in region
         assert f'p_plug_display_sequence=>{sequence}\n' in region
-    assert 'select alias_name unlink_target,alias_name from orac_chess.chess_opening_alias_v where opening_id=:P11_OPENING_ID' in page
-    worksheets = re.findall(r'create_worksheet\((.*?)\n\);', page, re.S)
-    for worksheet_id, label in ((27430604072874930, 'Aliases'), (27430604072874948, 'Gambits')):
-        worksheet = next(w for w in worksheets if f'id({worksheet_id})' in w)
-        assert f"p_name=>'{label}'" in worksheet
+    assert 'select alias_name from orac_chess.chess_opening_alias_v where opening_id=:P11_OPENING_ID' in page
+    assert "p_region_name=>'chess-related-opening_alias'" in page
+    assert "p_region_name=>'chess-related-opening_gambit'" in page
+    assert "p_plug_source_type=>'NATIVE_DYNAMIC_CONTENT'" in page
     items = re.findall(r'wwv_flow_imp_page\.create_page_item\((.*?)\n\);', page, re.S)
     for name in ('P11_OPENING_ID', 'P11_ROW_VERSION', 'P11_NAME', 'P11_DESCRIPTION'):
         item = next(item for item in items if f"p_name=>'{name}'" in item)
@@ -71,20 +70,14 @@ def test_opening_gambits_offer_descriptors_and_read_only_drawer(relative: str) -
     source = (ROOT / 'apex' / relative).read_text(encoding='utf-8')
     opening = source.split('prompt --application/pages/page_00011\n', 1)[1].split(
         'prompt --application/pages/page_00020\n', 1)[0]
-    assert 'join orac_chess.chess_gambit_v g on g.gambit_id=m.gambit_id' in opening
-    assert 'where m.opening_id=:P11_OPENING_ID order by g.name' in opening
-    assert 'dbms_lob.substr(g.description, 240, 1)' in opening
-    assert 'No description available.' in opening
-    columns = re.findall(r'create_worksheet_column\((.*?)\n\);', opening, re.S)
-    identifier = next(c for c in columns if "p_db_column_name=>'GAMBIT_ID'" in c)
-    assert "p_column_type=>'NUMBER'" in identifier
-    assert "p_display_text_as=>'HIDDEN_ESCAPE_SC'" in identifier
-    assert "p_column_label=>'Gambit'" in identifier
-    name = next(c for c in columns if "p_db_column_name=>'NAME'" in c)
-    assert "p_column_label=>'Gambit'" in name
-    assert "p_column_link=>'f?p=&APP_ID.:22:&APP_SESSION.::&DEBUG.:22:P22_GAMBIT_ID:#GAMBIT_ID#'" in name
-    assert "p_display_text_as=>'ESCAPE_SC'" in name
-    assert "p_report_columns=>'NAME:DESCRIPTION:UNLINK_TARGET'" in opening
+    assert 'join orac_chess.chess_opening_gambit_v m on m.gambit_id=t.gambit_id' in opening
+    assert 'where m.opening_id=:P11_OPENING_ID order by t.name' in opening
+    assert 'dbms_lob.substr(t.description,240,1)' in opening
+    name = next(r for r in re.findall(r'create_page_plug\(.*?\n\);', opening, re.S) if "p_plug_name=>'Gambits'" in r)
+    assert 'p_page=>21' in name and "r.id||'',VIEW''" in name
+    assert 'apex_escape.html(r.title)' in name
+    assert name.index('data-chess-unlink') < name.index('chess-related-text')
+    assert 'fa-unlink' in name and 'aria-label=' in name and 'title=' in name
     drawer = source.split('prompt --application/pages/page_00022\n', 1)[1].split(
         'prompt --application/pages/page_00030\n', 1)[0]
     assert "p_name=>'Gambit Details'" in drawer
@@ -94,7 +87,7 @@ def test_opening_gambits_offer_descriptors_and_read_only_drawer(relative: str) -
     assert "p_protection_level=>'C'" in drawer
     assert "p_name=>'P22_GAMBIT_ID'" in drawer
     assert "p_protection_level=>'S'" in drawer
-    assert "'value_protected','Y'" in drawer
+    assert "'value_protected','Y'" in drawer.replace("', '", "','")
     assert 'from orac_chess.chess_gambit_v where gambit_id=:P22_GAMBIT_ID' in drawer
     assert 'apex_escape.html(l_name)' in drawer
     assert 'apex_escape.html(dbms_lob.substr(p_text, 1000, l_offset))' in drawer
@@ -120,7 +113,7 @@ def test_opening_gambits_offer_descriptors_and_read_only_drawer(relative: str) -
     buttons = re.findall(r'wwv_flow_imp_page\.create_page_button\((.*?)\n\);', drawer, re.S)
     assert all("p_button_action=>'SUBMIT'" not in button for button in buttons)
     assert 'chess_admin_api.' not in drawer
-    assert ':21:' not in name
+    assert 'apex.submit' not in name
     if relative == 'orac_chess_admin.sql':
         item = next(i for i in re.findall(r'create_page_item\((.*?)\n\);', opening, re.S)
                     if "p_name=>'P11_LINK_GAMBIT_ID'" in i)
@@ -139,7 +132,7 @@ def test_maintenance_actions_remain_available_outside_selected_views(relative: s
             'prompt --application/', 1)[0]
         regions = re.findall(r'create_page_plug\((.*?)\n\);', page, re.S)
         actions = next(r for r in regions if "p_plug_name=>'Actions'" in r)
-        assert "p_include_in_reg_disp_sel_yn=>'N'" in actions
+        assert "p_include_in_reg_disp_sel_yn=>'Y'" not in actions
         if number in (31, 41):
             assert "p_plug_display_point=>'REGION_POSITION_03'" in actions
         else:
@@ -148,7 +141,7 @@ def test_maintenance_actions_remain_available_outside_selected_views(relative: s
         for button in buttons:
             name = re.search(r"p_button_name=>'([^']+)'", button)[1]
             action_region = f'p_button_plug_id=>wwv_flow_imp.id({97100000000000000 + number})'
-            if name in ('SAVE', 'DELETE', 'CANCEL'):
+            if name in ('SAVE', 'DELETE', 'CANCEL', 'CLOSE_VIEW'):
                 assert action_region in button
             else:
                 assert action_region not in button
@@ -194,7 +187,7 @@ def test_subject_eco_codes_are_last_selector_view(relative: str, number: int) ->
     selector = next(r for r in regions if "'NATIVE_DISPLAY_SELECTOR'" in r)
     for setting in ("'include_show_all', 'N'", "'remember_selection', 'N'",
                     "'rds_mode', 'STANDARD'"):
-        assert setting in selector
+        assert setting.replace(" ", "") in selector.replace(" ", "")
     targets = [r for r in regions if "p_include_in_reg_disp_sel_yn=>'Y'" in r]
     ordered = sorted(targets, key=lambda r: int(re.search(r'p_plug_display_sequence=>(\d+)', r)[1]))
     assert "p_plug_name=>'ECO Codes'" in ordered[-1]

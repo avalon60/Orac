@@ -1,0 +1,10 @@
+/* Author: Clive Bostock; Date: 21-Nov-2026
+ * Purpose: Compact responsive association rows using Universal Theme actions.
+ * Usage: Included by generated relationship report regions. */
+.chess-related-header { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:.5rem; margin-bottom:.5rem; }
+.chess-related-row { display:flex; align-items:flex-start; gap:.5rem; padding:.4rem 0; border-bottom:1px solid var(--ut-component-border-color,#ddd); min-width:0; }
+.chess-related-actions { display:flex; flex:0 0 auto; gap:.25rem; }
+.chess-related-actions .t-Button { min-width:2rem; min-height:2rem; }
+.chess-related-text { min-width:0; overflow-wrap:anywhere; }
+.chess-related-detail { display:block; color:var(--ut-component-text-muted-color,#666); font-size:.9em; }
+@media (max-width:480px) { .chess-related-row { gap:.35rem; } .chess-related-actions { flex-wrap:wrap; max-width:6.75rem; } }

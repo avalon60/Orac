@@ -19,6 +19,8 @@ and the optional governed reference query capability. Queries ship disabled pend
   order, authored updates and instructional video links.
 - [Verification](verification.md): recorded deployment evidence and outstanding
   checks.
+- [Entity navigation deployment scope](entity-navigation-deployment.md): ORAC-CHESS-5
+  scoped APEX import, approval boundary and outstanding authenticated acceptance.
 - [MLE deployment scope](mle-deployment-scope.md): production validator assets
   and deployment boundaries.
 - [MLE feasibility](mle-feasibility.md): earlier validator investigation and
