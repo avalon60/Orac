@@ -2765,3 +2765,314 @@ linked Variation rows; the report SQL still compiled and executed. The harness
 forces the EDIT flag only in its test source, deletes its temporary sessions and
 makes no domain writes. It does not establish authenticated role or browser
 behaviour. Authenticated browser acceptance remains outstanding.
+
+## ORAC-CHESS-11: direct video counts and read-only modal (22-Nov-2026)
+
+Packaged source now covers eleven Interactive Reports: pages10/20/30/50;
+Variations on11/21 and relationship drawers211/221; and the three supported
+subject reports on81. Page122 is a read-only native modal with protected,
+nonpersistent subject context and a non-submitting Close action. Existing
+mapping views remain the authoritative source of direct relationships.
+
+Focused source tests in `tests/test_orac_chess_video_reports.py` verify exact
+scope, numeric counts and zero handling, conditional escaped native links,
+preserved report binds/predicates, static four-subject listing, safe video-title
+links, authenticated/checksummed context, no mutation processes and stable
+unique component IDs. They also verify full-generator idempotence and both
+packaged exports. HTML-expression RAW syntax follows Oracle's documented
+[output escape filters](https://docs.oracle.com/en/database/oracle/apex/24.2/htmdb/controlling-output-escaping-in-substitution-strings.html).
+
+The existing `test_orac_chess_apex_maintenance.py` currently has eight failures
+which were reproduced unchanged against the HEAD exports under
+`/tmp/orac-chess-11/baseline`: former disclosure/unlink markup expectations,
+whitespace-sensitive HTML attributes and the previous hidden-item protection
+serialization. Those baseline failures were not changed by this ticket.
+
+The approved initial receipt-aware DEV import completed on 22-Nov-2026 at 11:49.
+A second approved correction completed at 21:06:59, replacing separate Watch
+controls with safe linked video titles and placing Videos immediately before
+ECO Codes in the default Opening, Gambit and Variation report layouts. Other
+defaults append Videos. Private saved report layouts are preserved. Both imports
+used fresh live backups and `DockerPluginApexAppInstaller`; the governed runner
+was paused and restored, finally as PID 1545803.
+
+Host verification confirmed FREEPDB1 / ORAC / app10030 ORAC_CHESS_ADMIN /
+ORAC_APX_PUB and an installed receipt whose marker matches the application.
+The correction's fresh before/after exports contain exactly three changed
+default report selections, one changed page 122 source and the host receipt
+refresh; component inventory is unchanged and 1,296 other definitions, including
+security and static assets, are byte-for-byte preserved. Original initial-import
+backups and evidence remain alongside unique `before-title-order` and
+`after-title-order` correction backups under `/tmp/orac-chess-11/`.
+
+Final source verification passed 67 tests across the video reports, entity
+navigation, relationship drawers, PGN viewer and administration suites, including
+seven focused video-report cases. Viewer, ECO and recovery generator checks and
+`git diff --check` passed. The recovery export retains withdrawn-runtime
+Variation/Game maintenance restrictions.
+
+The configured inspection connection exposes no Chess mapping views. With the
+user's explicit privileged DEV verification approval, the mapped provisioning
+connection used documented `APEX_SESSION` and `APEX_EXEC` APIs to execute the
+actual installed sources. The harness explicitly verified local-query
+CURRENT_USER=ORAC_APX_PUB, deleted its temporary sessions and made no domain
+writes. All eleven report queries executed successfully: 753 sampled rows
+matched direct mapping counts, comprising 729 plain zero values and 24 positive
+native links. The three Image reports executed with zero existing linked rows.
+
+The exact installed page 122 source executed for Opening 83 (two linked titles),
+Gambit 124 (three), Variation 61 (empty) and Concept 179 (three). The harness
+checked direct video membership, escaped title/channel text, safe linked title
+URLs and 14 malformed, unsupported, null or nonexistent contexts returning the
+empty message. No existing positive Variation association was available. Logs
+are `final-sql-acceptance.log` and `title-modal-acceptance.log`;
+`correction-postdeployment.json` records exact component preservation. These
+checks use public APEX APIs rather than an unmapped database connection or an
+internal parse-as-user API.
+
+Authenticated Chrome browser checks after the final correction confirmed the
+Opening, Gambit and Variation Primary report headers place Videos immediately
+before ECO Codes. Vienna's count 2 opened the correct two-title modal with
+channel/runtime details. With a Row text contains Vienna Game filter active,
+Close returned to the same one-row filtered report and restored focus to the
+count. Selecting Vienna Game Basics opened the correct YouTube video
+`8r6HdNDlBak` in a new tab; playback and runtime 23:33 were observed, then the
+temporary tab was closed. The modal remained readable and fitted the screen at
+768×1024 tablet size, with working title links and Close; desktop checks used
+1440px width and the normal viewport was restored.
+
+The Concepts Primary report's Pawn Storms count 3 opened the correct three
+linked titles with creators/runtimes; Close returned to its 51-row report.
+Earlier browser checks confirmed plain zero values, numeric ascending sorting
+starting at 0 and descending sorting starting 3, 3, 2. Private Sparse/Default saved
+report layouts remained available. These observations establish bounded desktop
+and tablet coverage, not positive navigation from all eleven report regions.
+No positive Variation mapping existed; Image and nested 211/221 positive browser
+routes, unsupported-URL rendering and live add/remove-link behaviour were not
+exercised. No fixture writes or performance benchmark were performed.
+
+ORAC-CHESS-11 was confirmed in Review on the Vikunja board (task 11, project 3,
+view 16, bucket 19). The remaining coverage limits above remain explicit review
+notes.
+
+
+## ORAC-CHESS-12 source correction — 22-Nov-2026
+
+The Video collection's explicit Edit column now supplies `P41_VIEW_MODE=EDIT`;
+title navigation still supplies VIEW. Relationship form wrappers 211, 221,
+231, 241 and 251 now use their own named and numeric render authorisation.
+Process sources are decoded before page-item remapping, so SQL literals split
+across export lines cannot leave `P41_ORIGIN_EXPECTED` in wrapper 241's Save
+video process. Existing API ownership, savepoints, optimistic-lock checks and
+recovery restrictions remain in place. No database object, grant, schema or
+migration changed.
+
+Relationship dialog URLs identify their originating `chess-related-*` region.
+The browser captures the exact drawer token during capture-phase click handling,
+before framework dialog handlers can consume the event. Matching successful
+returns update only the parent's row-version item, then refresh that report once;
+unsaved entity fields remain intact. Unrelated, forged-token and stale-version
+returns remain rejected. Framework interception is a source-supported explanation
+of the missing refresh, not an observed authenticated browser diagnosis.
+
+Validation: 56 focused Python cases passed across entity navigation, relationship
+drawers, administration and video reports. Thirteen PGN viewer cases also passed.
+The Node relationship suite passed, including intercepted Link/Create returns
+for Opening, Gambit and Concept, exact token/version rejection and unsaved-field
+preservation. Viewer and recovery generator checks passed after regeneration;
+`git diff --check` passed. The broader legacy APEX maintenance suite has eight
+failures (seven cases pass); running the same suite against HEAD exports in
+`/tmp/orac-chess-12-baseline` reproduced all eight. These cover superseded inline
+relationship controls and export formatting/property expectations, and were not
+changed as part of this correction.
+
+The initial source-only handoff left deployment pending approval; the approved
+import evidence below supersedes that status. The receipt-aware host route is
+`DockerPluginApexAppInstaller`, targeting DEV FREEPDB1, workspace ORAC,
+application 10030, alias ORAC_CHESS_ADMIN, parsing schema ORAC_APX_PUB. Begin
+with a fresh live export and receipts, merge only this correction into that
+export, retain the backup and scoped import log, and require the application
+marker/host receipt to report MATCH after import. Preserve the governed runner's
+command/environment and confirm runner health afterwards. Do not use a raw SQL
+import or whole-plugin installation. Source staging/check commands are:
+
+```sh
+python3 plugins/orac_chess/tools/generate_viewer_apex.py --check
+python3 plugins/orac_chess/tools/generate_mle_recovery.py --check
+```
+
+The scoped merge must cover the Video Edit worksheet column on page 40;
+relationship report sources on pages 11, 21, 41 and 51 (including Opening
+Aliases); wrapper definitions on pages 211, 221, 231, 241 and 251; and the new
+content-addressed browser asset graph plus its generated references. Existing
+ORAC-CHESS-11 report changes are separate pending workspace work and must be
+preserved, as must live saved reports and unrelated Builder edits. The generated
+repository exports include both tasks and are not themselves a fresh scoped
+live import artifact.
+
+Pending authenticated acceptance after import: create Video from edited Opening,
+Gambit and Concept; edit an existing Video through the Videos collection; link
+existing Videos and confirm immediate owning-report refresh; keep an unsaved
+parent field through each return and save successfully using the returned
+version; and verify a genuinely concurrent parent edit still raises the
+optimistic-lock error. At that source-only checkpoint, no live import, domain writes or rendered
+acceptance had been performed for this correction.
+
+The extended ORAC-CHESS-12 correction separates eleven foreign-key descriptor
+links from LOV display substitutions on collection pages 10, 30, 60, 70 and
+Image page 81. Each report projects an unformatted numeric `CHESS_NAV_<ID>`
+column, hidden from display with no LOV, and uses that key only in its VIEW URL.
+The visible columns retain their existing descriptor LOVs and link labels.
+Projections live inside the video-count base-query markers so repeated count
+regeneration preserves them. The expanded focused suite passes 70 Python cases;
+both generators remain deterministic. This addresses the source cause of
+navigation such as `P21_GAMBIT_ID=Elephant Gambit` reaching a numeric item.
+
+Approved deployment preparation is staged under `/tmp/orac-chess-12/` with a
+fresh live `before/f10030.sql`, `prepare_scoped.py`, `scoped.sql` and `scope.json`.
+The staged merge retains all historical assets and adds 39 immutable graph
+resources under unused IDs. It also adds eleven numeric navigation columns and
+patches live definitions rather than replacing whole pages. Before the pending
+Close investigation, scope evidence records 96 changed existing component
+definitions, 50 additions and 1,174 preserved definitions. Import was held
+pending that diagnosis; the following evidence records its later release and
+deployment.
+
+
+The Close-button report was checked in authenticated Chrome before deployment.
+The existing VIEW Close was visible, hit-testable and returned successfully for
+Gambit King's Gambit 181, Opening Vienna Game 83 and Concept Back-Rank Mate 150
+at 1280×800; the Concept route also passed at 768×800. The missing Close symptom
+was not reproduced, so no button or layout change was made.
+
+With the user's explicit import approval, the fresh-live-derived scoped export
+was imported on 22-Nov-2026 at 22:52:47 using `DockerPluginApexAppInstaller`.
+The preflight and post-import metadata both confirmed FREEPDB1 / ORAC /
+10030 / ORAC_CHESS_ADMIN / ORAC_APX_PUB and receipt marker MATCH. The import
+committed cleanly in 5.33 seconds. No raw SQL import or full plugin installation
+was used. The governed runner was restored with its original command, working
+directory and environment as PID 1821982. Host status confirmed it running and
+the TCP bridge listening on 127.0.0.1:8765; its initialisation and probe passes
+were observed in the restart log.
+
+Fresh post-import export comparison passed: 1,320 component definitions are
+installed, with exactly the staged component inventory. Of the existing
+components, 1,173 definitions are byte-for-byte preserved. The 96 intended
+existing-definition changes and 50 additions match the scoped artifact after
+normalising APEX's SQL literal wrapping; the only additional change is the
+host receipt setting. All 194 static-file byte hashes match the scoped artifact,
+including preserved historical graphs. Every wrapper process is free of its
+original page's item references. All eleven numeric navigation keys are present.
+These comparisons preserve ORAC-CHESS-11 report work, existing saved reports and
+unselected Builder definitions.
+
+Bounded installed-query acceptance used documented APEX_SESSION and APEX_EXEC
+APIs and verified CURRENT_USER=ORAC_APX_PUB. All seven affected report queries
+executed, and all eleven navigation aliases matched their original numeric
+foreign keys across 201 sampled rows. The temporary APEX session was deleted;
+no Chess domain data was changed. Evidence is retained in
+`/tmp/orac-chess-12/`: `before/f10030.sql`, `scoped.sql`, `scope.json`,
+`deployment-run.log`, `import.log`, `installed-metadata.log`,
+`after/f10030.sql`, `postdeployment.json`, `navigation-sql-acceptance.log` and
+`runner-restart.log`. Authenticated post-import browser acceptance remains a
+separate check; source/SQL verification does not establish live drawer-save or
+concurrent-edit behaviour.
+
+The initial scoped deployment introduced an Opening rendering error, reported
+with debug identifier 3200139. The repository generator was correct; the
+one-off staging transform inserted the Alias region's triggering-element
+argument into its first `p_values` call, which was `apex_util.get_hash`, instead
+of its `apex_page.get_url` call. This unsupported hash argument caused the
+runtime rendering failure. The initial component comparison proved parity with
+the staged artifact, but did not prove parity with the reviewed canonical source
+or execute the affected dynamic region. The staging transform now targets the
+URL call specifically. A regression assertion checks that Alias hashing has no
+triggering-element argument and that its dialog URL does.
+
+A fresh live backup was taken under `before-alias-repair/`. The corrective
+receipt-aware import completed at 22:58:37, changing only Aliases region
+27430604072874929 to the canonical repository source and refreshing the host
+receipt. Post-repair export confirms all 1,320 definitions remain installed;
+1,318 are byte-for-byte preserved, with only that region and the receipt setting
+changed. All 194 static-file byte hashes and eleven numeric navigation keys are
+preserved. Decoded Aliases source is identical across repository, corrective
+staging and installed export. The target and receipt marker MATCH were verified
+again. The runner restarted as PID 1838502; host status and the TCP listener were
+confirmed.
+
+Runtime region checks now execute the installed source, rather than relying on
+export matching. A disposable APEX session and public APEX_EXEC.EXECUTE_PLSQL
+compiled and executed all thirteen changed relationship dynamic regions under
+CURRENT_USER=ORAC_APX_PUB in both VIEW and explicitly authorised EDIT contexts:
+26 successful executions, including Opening Aliases, Gambits and Related videos.
+The temporary session was deleted and no Chess domain data was written. The
+corrected focused drawer suite passes eight cases. Corrective evidence is
+`alias-repair.sql`, `alias-repair-scope.json`, `alias-repair-import.log`,
+`alias-repair-installed-metadata.log`, `after-alias-repair/f10030.sql`,
+`alias-repair-postdeployment.json` and `dynamic-region-acceptance.log` under
+`/tmp/orac-chess-12/`. Post-repair authenticated browser checks remain separate
+from these source and SQL checks.
+
+Authenticated Chrome checks after the repair confirmed Vienna Game 83 VIEW
+renders without the reported error, exposes Close and returns to Openings.
+Opening the same record in EDIT and selecting Create New under Videos opened
+wrapper 241 with an enabled Title field, Save and Cancel, and no read-only error.
+Cancelling the drawer and then the parent returned to Openings without writes.
+The post-import checks also confirmed Videos collection Edit opens EDIT while
+title navigation retains VIEW; Variation descriptor navigation reaches Elephant
+Gambit using numeric ID 196; and Gambit 181 and Concept 150 Create Video drawers
+are editable and cancel successfully. Close returned from the checked views.
+
+These browser checks and the 26 installed dynamic-region executions establish
+bounded rendering/navigation/editor-access coverage. A committed Link/Create
+return, immediate report refresh, parent row-version adoption, subsequent parent
+save and a genuine concurrent-edit conflict were not exercised against live
+Chess data. Their client contracts are covered by Node regression tests; no
+live domain-write acceptance is claimed. The final focused Python suite passes
+71 tests; viewer/recovery generator checks and `git diff --check` pass.
+
+
+## Canonical export filename — 22-Nov-2026
+
+The canonical source for application 10030 is now
+`apex/orac_chess_explorer.sql`. The manifest, generators, tests and current
+installation documentation use that path. Historical entries above retain the
+former `orac_chess_admin.sql` filename as recorded at the time. This rename
+changes no export bytes, application identity, URL alias or database objects.
+
+The host package loader resolves both manifest export references to the renamed
+file. Viewer/recovery generator checks and whitespace checks pass. The wider
+filename-consumer suites produced 94 passes and ten content-assertion failures;
+all ten reproduce in an isolated copy with the former filename, confirming they
+are independent of this rename. No application import is needed for this
+repository filename change.
+
+## Top Close source preparation — 22-Nov-2026
+
+The packaged source now adds a normal-flow Close action above each VIEW detail
+record on pages 11, 21, 31, 41, 51, 61 and 71. Its dedicated Buttons Container
+region has sequence 1, a stable `chess-view-navigation` identifier and no region
+display-selector membership or parent tab. The button uses the native NEXT
+slot, the existing `oracEntityClose()` browsing-context return helper, no
+validation or submission, and no Edit authorisation. Both region and button use
+the same null-safe VIEW condition. The existing footer Close and EDIT Cancel
+remain. Relationship wrappers remove both new components before clone identity
+allocation, preserving their existing component IDs and avoiding dangling
+button references. No browser asset changed.
+
+This is a source-only addition. The user's later instruction was to commit the
+changes, so deployment preparation stopped before any top-action import or
+runner maintenance. A fresh backup is retained as
+`/tmp/orac-chess-12/before-top-close/f10030.sql`. `top-close.sql` and
+`top-close-scope.json` contain exactly seven new regions and seven new buttons;
+all 1,320 existing component definitions are byte-for-byte preserved and asset
+changes are zero. `prepare_top_close.py` and `run_top_close_maintenance.py` are
+prepared maintenance artifacts, not evidence of execution.
+
+The focused Python suite passes 73 cases, including all seven top-action
+contracts in the main and recovery exports, absence from wrappers and page
+component ID uniqueness. Viewer/recovery checks pass on a second generation,
+and `git diff --check` passes. The top action has not been rendered or checked
+on the reported device; no device-specific root cause or live fix is claimed.
+The currently installed DEV application remains at the successful Alias repair
+and numeric-navigation deployment recorded above.

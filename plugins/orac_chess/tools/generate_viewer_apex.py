@@ -19,9 +19,10 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from orac_chess.tools.entity_navigation import generate as generate_entity_navigation
 from orac_chess.tools.relationship_drawers import generate as generate_relationship_drawers
+from orac_chess.tools.video_reports import generate as generate_video_reports
 
 ROOT = Path(__file__).resolve().parents[1]
-EXPORT = ROOT / 'apex/orac_chess_admin.sql'
+EXPORT = ROOT / 'apex/orac_chess_explorer.sql'
 EXPLORER_PAGES = (11, 21, 22, 31)
 PAGES = (*EXPLORER_PAGES, 61)
 
@@ -335,7 +336,7 @@ def generate(source: str) -> str:
             source = source[:match.start()] + source[match.end():]
         else:
             static_seen.add(match[1])
-    return generate_relationship_drawers(generate_entity_navigation(source, asset_prefix()), asset_prefix())
+    return generate_video_reports(generate_relationship_drawers(generate_entity_navigation(source, asset_prefix()), asset_prefix()))
 
 
 def main() -> int:

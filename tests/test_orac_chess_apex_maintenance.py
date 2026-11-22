@@ -24,7 +24,7 @@ def page_source(source: str, page: int) -> str:
     )[0]
 
 
-@pytest.mark.parametrize("export", ["orac_chess_admin.sql", "recovery/orac_chess_admin_readonly.sql"])
+@pytest.mark.parametrize("export", ["orac_chess_explorer.sql", "recovery/orac_chess_admin_readonly.sql"])
 def test_maintenance_delete_requires_saved_identity(export: str) -> None:
     """Every Delete is unavailable before creation, independent of form validation."""
     source = (ROOT / export).read_text()
@@ -44,7 +44,7 @@ def test_maintenance_delete_requires_saved_identity(export: str) -> None:
         assert "p_button_action=>'SUBMIT'" not in cancel
 
 
-@pytest.mark.parametrize("export", ["orac_chess_admin.sql", "recovery/orac_chess_admin_readonly.sql"])
+@pytest.mark.parametrize("export", ["orac_chess_explorer.sql", "recovery/orac_chess_admin_readonly.sql"])
 def test_relationship_unlink_targets_are_independent_of_link_selection(export: str) -> None:
     """A row Unlink always supplies its own target and cannot consume the picker value."""
     source = (ROOT / export).read_text()
@@ -69,7 +69,7 @@ def test_relationship_unlink_targets_are_independent_of_link_selection(export: s
 
 def test_commentary_required_fields_validate_only_save() -> None:
     """Blank commentary yields three field-specific messages without blocking Cancel."""
-    content = page_source((ROOT / "orac_chess_admin.sql").read_text(), 71)
+    content = page_source((ROOT / "orac_chess_explorer.sql").read_text(), 71)
     validations = re.findall(r"create_page_validation\(.*?\n\);", content, re.S)
     for field in ("COMMENTARY_KIND", "TITLE", "CONTENT"):
         validation = next(block for block in validations if f"p_validation=>'P71_{field}'" in block)
@@ -79,7 +79,7 @@ def test_commentary_required_fields_validate_only_save() -> None:
         assert "p_associated_item=>wwv_flow_imp.id(" in validation
 
 
-@pytest.mark.parametrize("export", ["orac_chess_admin.sql", "recovery/orac_chess_admin_readonly.sql"])
+@pytest.mark.parametrize("export", ["orac_chess_explorer.sql", "recovery/orac_chess_admin_readonly.sql"])
 def test_save_first_status_renders_html(export: str) -> None:
     """Unsaved guidance is an accessible status paragraph, without literal HTML tags."""
     source = (ROOT / export).read_text()
@@ -95,7 +95,7 @@ def test_save_first_status_renders_html(export: str) -> None:
 @pytest.mark.parametrize("page,field", [(81, "ACCESSIBILITY_TEXT"), (111, "CREATOR")])
 def test_image_and_source_required_metadata_validate_only_save(page: int, field: str) -> None:
     """Required metadata gets an inline message without affecting relationship actions."""
-    content = page_source((ROOT / "orac_chess_admin.sql").read_text(), page)
+    content = page_source((ROOT / "orac_chess_explorer.sql").read_text(), page)
     validation = next(block for block in re.findall(r"create_page_validation\(.*?\n\);", content, re.S)
                       if f"p_validation=>'P{page}_{field}'" in block)
     assert "p_validation_type=>'ITEM_NOT_NULL'" in validation
@@ -103,7 +103,7 @@ def test_image_and_source_required_metadata_validate_only_save(page: int, field:
     assert "p_associated_item=>wwv_flow_imp.id(" in validation
 
 
-@pytest.mark.parametrize("export", ["orac_chess_admin.sql", "recovery/orac_chess_admin_readonly.sql"])
+@pytest.mark.parametrize("export", ["orac_chess_explorer.sql", "recovery/orac_chess_admin_readonly.sql"])
 def test_single_action_processes_match_the_complete_request(export: str) -> None:
     """LINK_1 must never execute UNLINK_1 through substring request matching."""
     source = (ROOT / export).read_text()
@@ -113,7 +113,7 @@ def test_single_action_processes_match_the_complete_request(export: str) -> None
             assert "p_process_when_type=>'REQUEST_EQUALS_CONDITION'" in process, request[1]
 
 
-@pytest.mark.parametrize("export", ["orac_chess_admin.sql", "recovery/orac_chess_admin_readonly.sql"])
+@pytest.mark.parametrize("export", ["orac_chess_explorer.sql", "recovery/orac_chess_admin_readonly.sql"])
 def test_closed_native_link_disclosures_hide_confirmation(export: str) -> None:
     """Template footer Link confirmation follows the native disclosure open state."""
     source = (ROOT / export).read_text()
@@ -123,7 +123,7 @@ def test_closed_native_link_disclosures_hide_confirmation(export: str) -> None:
         assert '<details class="chess-link-picker"><summary' in content
 
 
-@pytest.mark.parametrize("export", ["orac_chess_admin.sql", "recovery/orac_chess_admin_readonly.sql"])
+@pytest.mark.parametrize("export", ["orac_chess_explorer.sql", "recovery/orac_chess_admin_readonly.sql"])
 def test_derived_video_identity_is_client_mutable_and_record_id_stays_protected(export: str) -> None:
     """URL change may update the derived hidden field without disabling record protection."""
     source = (ROOT / export).read_text()

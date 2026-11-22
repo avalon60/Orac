@@ -65,7 +65,7 @@ def test_structural_migration_precedes_batches_and_ui_uses_additive_line_kind() 
     assert sql.index('add constraint chs_var_continuation_ck') < sql.index('drop constraint chs_var_branch_ck')
     assert "line_kind in ('ALTERNATIVE','CONTINUATION')" in sql
     assert 'runOnChange:' not in sql
-    for relative in ['orac_chess_admin.sql', 'recovery/orac_chess_admin_readonly.sql']:
+    for relative in ['orac_chess_explorer.sql', 'recovery/orac_chess_admin_readonly.sql']:
         export = (ROOT / 'apex' / relative).read_text()
         assert "STATIC:MAIN;MAIN,ALTERNATIVE;ALTERNATIVE,CONTINUATION;CONTINUATION" in export
         assert 'CONTINUATION extends the complete parent' in export

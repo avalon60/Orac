@@ -24,7 +24,7 @@ def test_capabilities_preserve_existing_relationship_model() -> None:
     assert len({r.key for r in drawers.RELATIONSHIPS}) == 12
     assert {r.page for r in drawers.RELATIONSHIPS} == {11, 21, 41, 51}
     assert all(r.target not in (61, 71) for r in drawers.RELATIONSHIPS)
-    source = (ROOT / 'apex/orac_chess_admin.sql').read_text()
+    source = (ROOT / 'apex/orac_chess_explorer.sql').read_text()
     for relation in drawers.RELATIONSHIPS:
         origin = page(source, relation.page)
         region = next(b for b in re.findall(r'create_page_plug\(.*?\n\);', origin, re.S)
@@ -43,7 +43,7 @@ def test_capabilities_preserve_existing_relationship_model() -> None:
 
 def test_variation_relationships_use_the_public_annotation_column() -> None:
     """Video and Concept reports consume the Variation view's actual contract."""
-    for export in ('orac_chess_admin.sql', 'recovery/orac_chess_admin_readonly.sql'):
+    for export in ('orac_chess_explorer.sql', 'recovery/orac_chess_admin_readonly.sql'):
         source = (ROOT / 'apex' / export).read_text()
         for number in (41, 51, 241, 251):
             region = next(block for block in re.findall(r'create_page_plug\(.*?\n\);', page(source, number), re.S)
@@ -56,7 +56,7 @@ def test_variation_relationships_use_the_public_annotation_column() -> None:
 
 def test_relationship_bootstraps_render_as_html_in_all_packaged_pages() -> None:
     """Execute relationship assets instead of displaying their markup as text."""
-    for export in ('orac_chess_admin.sql', 'recovery/orac_chess_admin_readonly.sql'):
+    for export in ('orac_chess_explorer.sql', 'recovery/orac_chess_admin_readonly.sql'):
         source = (ROOT / 'apex' / export).read_text()
         for number in (11, 21, 41, 51, 211, 221, 241, 251):
             regions = [block for block in re.findall(r'create_page_plug\(.*?\n\);', page(source, number), re.S)
@@ -74,7 +74,7 @@ def test_relationship_bootstraps_render_as_html_in_all_packaged_pages() -> None:
 
 def test_large_relationship_reports_keep_numeric_ids_out_of_clob_conversion() -> None:
     """All emitted unlink rows retain CLOB concatenation beyond 32 KB."""
-    for export in ('orac_chess_admin.sql', 'recovery/orac_chess_admin_readonly.sql'):
+    for export in ('orac_chess_explorer.sql', 'recovery/orac_chess_admin_readonly.sql'):
         source = (ROOT / 'apex' / export).read_text()
         reports = [drawers.decode(block, 'plug_source')
                    for block in re.findall(r'create_page_plug\(.*?\n\);', source, re.S)
@@ -87,7 +87,7 @@ def test_large_relationship_reports_keep_numeric_ids_out_of_clob_conversion() ->
 
 def test_wrappers_reuse_original_form_fields_and_rollback_failed_association() -> None:
     """Generated native forms retain validation and compose save/link in one savepoint."""
-    source = (ROOT / 'apex/orac_chess_admin.sql').read_text()
+    source = (ROOT / 'apex/orac_chess_explorer.sql').read_text()
     for number in (11, 21, 31, 41, 51):
         original = page(source, number)
         wrapper = page(source, number + 200)
@@ -114,7 +114,7 @@ def test_wrappers_reuse_original_form_fields_and_rollback_failed_association() -
 
 def test_alias_is_scalar_and_withdrawal_disables_variation_wrapper_save() -> None:
     """Aliases get no invented entity navigation; recovery exposes no new PGN writer."""
-    source = (ROOT / 'apex/orac_chess_admin.sql').read_text()
+    source = (ROOT / 'apex/orac_chess_explorer.sql').read_text()
     alias = next(b for b in re.findall(r'create_page_plug\(.*?\n\);', page(source, 11), re.S)
                  if "p_plug_name=>'Aliases'" in b)
     assert '>Create Alias</a>' in alias and 'data-chess-unlink="opening_alias"' in alias
@@ -123,3 +123,40 @@ def test_alias_is_scalar_and_withdrawal_disables_variation_wrapper_save() -> Non
     variation = page(recovery, 231)
     assert "p_button_name=>'SAVE'" not in variation
     assert 'PGN maintenance unavailable' in variation
+
+
+def test_drawer_sources_use_their_own_render_authorisation_and_items() -> None:
+    """Cloned forms cannot depend on a parent entity render or split item token."""
+    for export in ('orac_chess_explorer.sql', 'recovery/orac_chess_admin_readonly.sql'):
+        source = (ROOT / 'apex' / export).read_text()
+        for original in (11, 21, 31, 41, 51):
+            number = original + 200
+            section = page(source, number)
+            assert f"Edit entity {original}" not in section
+            for block in re.findall(r'create_page_process\(.*?\n\);', section, re.S):
+                if 'p_process_sql_clob=>' in block:
+                    raw = drawers.decode(block, 'process_sql_clob')
+                    assert not re.search(rf'\bP{original}_', raw)
+                    if 'Reject read-only mutation requests' in block:
+                        assert f"Edit relationship entity {number}" in raw
+            assert f'wwv_flow_imp.id({drawers.BASE + number})' in section
+        video = page(source, 241)
+        save = next(b for b in re.findall(r'create_page_process\(.*?\n\);', video, re.S)
+                    if "p_process_name=>'Save video'" in b)
+        assert ':P241_ORIGIN_EXPECTED' in drawers.decode(save, 'process_sql_clob')
+        for relation in drawers.RELATIONSHIPS:
+            assert f"p_triggering_element=>'#chess-related-{relation.key}'" in drawers.report_source(relation)
+        assert "p_triggering_element=>'#chess-related-opening_alias'" in drawers.alias_source()
+
+
+def test_alias_dialog_trigger_belongs_to_url_and_never_hash() -> None:
+    """APEX URL triggering context must not become an unsupported hash argument."""
+    for export in ('orac_chess_explorer.sql', 'recovery/orac_chess_admin_readonly.sql'):
+        source = (ROOT / 'apex' / export).read_text()
+        region = next(b for b in re.findall(r'create_page_plug\(.*?\n\);', page(source, 11), re.S)
+                      if "p_region_name=>'chess-related-opening_alias'" in b)
+        raw = drawers.decode(region, 'plug_source')
+        hash_call = re.search(r'apex_util[.]get_hash\(.*?;', raw, re.S)[0]
+        url_call = re.search(r'apex_page[.]get_url\(.*?;', raw, re.S)[0]
+        assert 'p_triggering_element' not in hash_call
+        assert "p_triggering_element=>'#chess-related-opening_alias'" in url_call

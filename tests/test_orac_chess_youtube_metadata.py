@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1] / "plugins/orac_chess"
 
 def test_exported_metadata_client_preserves_edits_and_ignores_stale_results() -> None:
     """Run the actual page JavaScript with controlled request completion order."""
-    source = (ROOT / "apex/orac_chess_admin.sql").read_text()
+    source = (ROOT / "apex/orac_chess_explorer.sql").read_text()
     page = source.split("prompt --application/pages/page_00041\n", 1)[1].split("prompt --application/pages/", 1)[0]
     joined = page.split("p_javascript_code_onload=>wwv_flow_string.join(wwv_flow_t_varchar2(\n", 1)[1].split("\n,p_step_title", 1)[0]
     code = "\n".join(re.findall(r"^'((?:[^']|'')*)'(?:,|\)\))?$", joined, re.M)).replace("''", "'")
@@ -186,7 +186,7 @@ def test_metadata_endpoint_is_authorised_and_reachable_through_plugin_controller
     assert "p_credential_static_id=>'YOUTUBE_API_KEY'" in sql
     assert "p_transfer_timeout=>15" in sql
     assert "sqlerrm" not in sql.lower()
-    source = (ROOT / "apex/orac_chess_admin.sql").read_text()
+    source = (ROOT / "apex/orac_chess_explorer.sql").read_text()
     process = source.split("p_process_name=>'YOUTUBE_VIDEO_METADATA'", 1)[1].split("\n);", 1)[0]
     assert "p_security_scheme=>wwv_flow_imp.id(21969436581161538)" in process
     assert "fetch_metadata(apex_application.g_x01)" in process
@@ -204,7 +204,7 @@ def test_metadata_endpoint_is_authorised_and_reachable_through_plugin_controller
 
 def test_native_credential_template_contains_only_nonsecret_configuration() -> None:
     """Ship one native definition without calling its API for existing keys."""
-    source = (ROOT / "apex/orac_chess_admin.sql").read_text()
+    source = (ROOT / "apex/orac_chess_explorer.sql").read_text()
     blocks = re.findall(r"wwv_imp_workspace\.create_credential\(\n.*?\n\);", source, re.S)
     assert len(blocks) == 1
     block = blocks[0]
@@ -230,7 +230,7 @@ def test_native_credential_template_contains_only_nonsecret_configuration() -> N
 
 def test_credential_import_never_calls_native_api_when_static_id_exists() -> None:
     """Require the sole credential operation to sit in the explicit absence branch."""
-    source = (ROOT / "apex/orac_chess_admin.sql").read_text()
+    source = (ROOT / "apex/orac_chess_explorer.sql").read_text()
     block = source.split("prompt --workspace/credentials/youtube_api_key\n", 1)[1].split("prompt --application/", 1)[0]
     match = re.fullmatch(
         r"declare\s+l_count pls_integer;\s+begin\s+"

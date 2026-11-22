@@ -111,6 +111,36 @@ end if;
 ,p_plug_display_when_cond2=>'VIEW'
 );
 """
+    # Keep a normal-flow Close above the record, independent of footer position.
+    result += f"""wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id({base + 9})
+,p_plug_name=>'View navigation actions'
+,p_region_name=>'chess-view-navigation'
+,p_plug_template=>2126429139436695430
+,p_region_template_options=>'#DEFAULT#'
+,p_plug_display_sequence=>1
+,p_plug_display_point=>'BODY'
+,p_include_in_reg_disp_sel_yn=>'N'
+,p_plug_display_condition_type=>'EXPRESSION'
+,p_plug_display_when_condition=>'nvl(:P{page}_VIEW_MODE,''VIEW'') <> ''EDIT'''
+,p_plug_display_when_cond2=>'PLSQL'
+);
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id({base + 10})
+,p_button_plug_id=>wwv_flow_imp.id({base + 9})
+,p_button_sequence=>1
+,p_button_name=>'CLOSE_VIEW_TOP'
+,p_button_action=>'REDIRECT_URL'
+,p_button_template_options=>'#DEFAULT#'
+,p_button_template_id=>{template}
+,p_button_image_alt=>'Close'
+,p_button_position=>'NEXT'
+,p_button_execute_validations=>'N'
+,p_button_redirect_url=>'javascript:window.oracEntityClose()'
+,p_button_condition=>'nvl(:P{page}_VIEW_MODE,''VIEW'') <> ''EDIT'''
+,p_button_condition_type=>'PLSQL_EXPRESSION'
+);
+"""
     # A non-submitting link works with keyboard, native dialogs, and direct loads.
     result += f"""wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id({base + 4})
@@ -188,7 +218,7 @@ def transform_page(section: str, page: int, prefix: str) -> str:
         mutation = ('create_page_process(' in text and (
             "p_process_point=>'AFTER_SUBMIT'" in text and "p_process_type=>'NATIVE_PLSQL'" in text
             or "p_process_name=>'SUBJECT_VIDEO'" in text))
-        button = 'create_page_button(' in text and "p_button_name=>'CLOSE_VIEW'" not in text
+        button = 'create_page_button(' in text and not any(f"p_button_name=>'{name}'" in text for name in ('CLOSE_VIEW', 'CLOSE_VIEW_TOP'))
         if (mutation or button) and "p_process_name=>'Reject read-only mutation requests'" not in text:
             if 'p_security_scheme=>' not in text:
                 text = text[:-3] + f'\n,p_security_scheme=>wwv_flow_imp.id({auth})\n);'
@@ -209,6 +239,64 @@ def transform_page(section: str, page: int, prefix: str) -> str:
     position = re.search(r"p_button_position=>'([^']+)'",cancel)[1]
     template = re.search(r'p_button_template_id=>([^\n]+)',cancel)[1]
     section = section[:close] + marker + components(page, prefix, actions, position, template) + '-- END ENTITY VIEW\n' + section[close:]
+    return section
+
+
+def navigation_keys(section: str, page: int) -> str:
+    """Keep numeric foreign keys separate from LOV-rendered report descriptors."""
+    fields = {10: ('PARENT_OPENING_ID',),
+              30: ('OPENING_ID', 'GAMBIT_ID', 'PARENT_VARIATION_ID'),
+              60: ('OPENING_ID',), 70: ('OPENING_ID', 'GAMBIT_ID', 'VARIATION_ID'),
+              81: ('OPENING_ID', 'GAMBIT_ID', 'VARIATION_ID')}.get(page, ())
+    if not fields:
+        return section
+    # Local import avoids the shared generator modules' import-time dependency.
+    from orac_chess.tools.relationship_drawers import component, decode, set_value, value
+
+    section = re.sub(r'\n*wwv_flow_imp_page.create_worksheet_column\(.*?\n\);\n*',
+                     lambda m: '\n' if (value(m[0], 'db_column_name') or '').startswith('CHESS_NAV_') else m[0],
+                     section, flags=re.S)
+    plugs = list(re.finditer(r'wwv_flow_imp_page.create_page_plug\(.*?\n\);', section, re.S))
+    for index, match in reversed(list(enumerate(plugs))):
+        if value(match[0], 'plug_source_type') != 'NATIVE_IR':
+            continue
+        end = plugs[index + 1].start() if index + 1 < len(plugs) else len(section)
+        chunk = section[match.start():end]
+        columns = re.findall(r'wwv_flow_imp_page.create_worksheet_column\(.*?\n\);', chunk, re.S)
+        names = [name for name in fields if any(value(c, 'db_column_name') == name for c in columns)]
+        if not names:
+            continue
+        query = decode(match[0], 'plug_source')
+        video = '/* VIDEO_REPORT_BASE */\n' in query
+        base = query.split('/* VIDEO_REPORT_BASE */\n', 1)[1].split('\n/* VIDEO_REPORT_END */', 1)[0] if video else query
+        if '/* CHESS_NAV_BASE */\n' in base:
+            base = base.split('/* CHESS_NAV_BASE */\n', 1)[1].split('\n/* CHESS_NAV_END */', 1)[0]
+        projection = ', '.join(f'chess_nav_source.{name} CHESS_NAV_{name}' for name in names)
+        projected = f'select chess_nav_source.*, {projection} from (\n/* CHESS_NAV_BASE */\n{base}\n/* CHESS_NAV_END */\n) chess_nav_source'
+        if video:
+            query = re.sub(r'(/\* VIDEO_REPORT_BASE \*/\n).*?(\n/\* VIDEO_REPORT_END \*/)',
+                           lambda m: m[1] + projected + m[2], query, flags=re.S)
+        else:
+            query = projected
+        plug = set_value(match[0], 'plug_source', expression(query))
+        chunk = plug + chunk[len(match[0]):]
+        identifiers = {value(c, 'column_identifier') for c in columns}
+        available = [chr(code) for code in range(65, 91) if chr(code) not in identifiers]
+        if len(available) < len(names):
+            raise ValueError(f'No free navigation column identifiers on page {page}')
+        extra = ''
+        for offset, name in enumerate(names):
+            extra += component('worksheet_column', 98451000000000000 + page * 1000 + index * 10 + offset,
+                               db_column_name=quote('CHESS_NAV_' + name), display_order=str(950 + offset),
+                               column_identifier=quote(available[offset]), column_label=quote('Navigation key'),
+                               column_type=quote('NUMBER'), display_text_as=quote('HIDDEN_ESCAPE_SC'),
+                               use_as_row_header=quote('N'))
+            chunk = chunk.replace(f'#{name}#,VIEW', f'#CHESS_NAV_{name}#,VIEW')
+        worksheet = re.search(r'wwv_flow_imp_page.create_worksheet\(.*?\n\);', chunk, re.S)
+        if worksheet is None:
+            raise ValueError(f'Missing worksheet on page {page}')
+        chunk = chunk[:worksheet.end()] + '\n' + extra + chunk[worksheet.end():]
+        section = section[:match.start()] + chunk + section[end:]
     return section
 
 
@@ -274,7 +362,7 @@ def generate(source: str, prefix: str) -> str:
     parts = re.split(r'(prompt --application/pages/page_\d+\n)', source)
     foreign = {'OPENING_ID':11,'PARENT_OPENING_ID':11,'GAMBIT_ID':21,
                'VARIATION_ID':31,'PARENT_VARIATION_ID':31,'CONCEPT_ID':51,
-               'GAME_ID':61,'COMMENTARY_ID':71}
+               'GAME_ID':61,'COMMENTARY_ID':71,'VIDEO_ID':41}
     for index in range(1,len(parts),2):
         page = int(re.search(r'page_(\d+)',parts[index])[1])
         def column(match: re.Match[str]) -> str:
@@ -302,6 +390,7 @@ def generate(source: str, prefix: str) -> str:
             linktext = 'Edit' if mode == 'EDIT' else label
             return text[:-3] + f"\n,p_column_link=>'{link}'\n,p_column_linktext=>'{linktext}'" + attrs + '\n);'
         parts[index+1] = re.sub(r'wwv_flow_imp_page.create_worksheet_column\(.*?\n\);',column,parts[index+1],flags=re.S)
+        parts[index+1] = navigation_keys(parts[index+1], page)
     source = ''.join(parts)
     def legacy(match: re.Match[str]) -> str:
         target, cache, items, values = match.groups()

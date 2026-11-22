@@ -210,7 +210,7 @@ def test_opening_variation_names_open_existing_protected_drawer() -> None:
     """Link escaped names to the existing native Variation drawer on Opening only."""
     import re
 
-    for relative in ('orac_chess_admin.sql', 'recovery/orac_chess_admin_readonly.sql'):
+    for relative in ('orac_chess_explorer.sql', 'recovery/orac_chess_admin_readonly.sql'):
         source = (PLUGIN / 'apex' / relative).read_text()
         for page in (11, 21):
             section = source.split(f'prompt --application/pages/page_{page:05d}\n', 1)[1].split('prompt --application/pages/', 1)[0]
@@ -236,7 +236,7 @@ def test_opening_variation_names_open_existing_protected_drawer() -> None:
 
 def test_game_editor_layout_and_preview_boundary() -> None:
     """Game preview reads current text while protected maintenance actions stay visible."""
-    for filename in ('orac_chess_admin.sql', 'recovery/orac_chess_admin_readonly.sql'):
+    for filename in ('orac_chess_explorer.sql', 'recovery/orac_chess_admin_readonly.sql'):
         path = PLUGIN / 'apex' / filename
         if not path.exists():
             continue

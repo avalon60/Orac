@@ -13,7 +13,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1] / 'plugins/orac_chess'
 
 
-@pytest.mark.parametrize('relative', ['orac_chess_admin.sql',
+@pytest.mark.parametrize('relative', ['orac_chess_explorer.sql',
                                      'recovery/orac_chess_admin_readonly.sql'])
 def test_opening_selector_preserves_six_views_and_controls(relative: str) -> None:
     """Select Synopsis first while preserving the existing regions and actions."""
@@ -51,7 +51,7 @@ def test_opening_selector_preserves_six_views_and_controls(relative: str) -> Non
         assert 'p_item_plug_id=>wwv_flow_imp.id(27430604072874915)' in item
     assert 'orac_chess.chess_opening_eco_v' in page
     assert 'orac_chess.chess_opening_gambit_v' in page
-    if relative == 'orac_chess_admin.sql':
+    if relative == 'orac_chess_explorer.sql':
         buttons = re.findall(r'wwv_flow_imp_page\.create_page_button\((.*?)\n\);', page, re.S)
         for name, region_id in [('SAVE', 97100000000000011),
                                 ('DELETE', 97100000000000011),
@@ -63,7 +63,7 @@ def test_opening_selector_preserves_six_views_and_controls(relative: str) -> Non
         assert 'chess_admin_api.save_opening' in page
 
 
-@pytest.mark.parametrize('relative', ['orac_chess_admin.sql',
+@pytest.mark.parametrize('relative', ['orac_chess_explorer.sql',
                                      'recovery/orac_chess_admin_readonly.sql'])
 def test_opening_gambits_offer_descriptors_and_read_only_drawer(relative: str) -> None:
     """Names open protected details without submitting or changing the opening."""
@@ -114,7 +114,7 @@ def test_opening_gambits_offer_descriptors_and_read_only_drawer(relative: str) -
     assert all("p_button_action=>'SUBMIT'" not in button for button in buttons)
     assert 'chess_admin_api.' not in drawer
     assert 'apex.submit' not in name
-    if relative == 'orac_chess_admin.sql':
+    if relative == 'orac_chess_explorer.sql':
         item = next(i for i in re.findall(r'create_page_item\((.*?)\n\);', opening, re.S)
                     if "p_name=>'P11_LINK_GAMBIT_ID'" in i)
         assert "p_prompt=>'Gambit'" in item
@@ -122,7 +122,7 @@ def test_opening_gambits_offer_descriptors_and_read_only_drawer(relative: str) -
         assert 'chess_admin_api.link_opening_gambit' in opening
 
 
-@pytest.mark.parametrize('relative', ['orac_chess_admin.sql',
+@pytest.mark.parametrize('relative', ['orac_chess_explorer.sql',
                                      'recovery/orac_chess_admin_readonly.sql'])
 def test_maintenance_actions_remain_available_outside_selected_views(relative: str) -> None:
     """Global actions stay outside selector targets and local actions stay local."""
@@ -145,12 +145,12 @@ def test_maintenance_actions_remain_available_outside_selected_views(relative: s
                 assert action_region in button
             else:
                 assert action_region not in button
-        if relative == 'orac_chess_admin.sql' or number != 31:
+        if relative == 'orac_chess_explorer.sql' or number != 31:
             for name in ('SAVE', 'DELETE', 'CANCEL'):
                 assert any(f"p_button_name=>'{name}'" in b for b in buttons)
 
 
-@pytest.mark.parametrize('relative', ['orac_chess_admin.sql',
+@pytest.mark.parametrize('relative', ['orac_chess_explorer.sql',
                                      'recovery/orac_chess_admin_readonly.sql'])
 def test_video_selector_starts_with_details_and_preserves_field_contracts(relative: str) -> None:
     """Video exposes five views with full-width content and paired metadata."""
@@ -175,7 +175,7 @@ def test_video_selector_starts_with_details_and_preserves_field_contracts(relati
     assert 'FXDD-Mon-YYYY' in page
 
 
-@pytest.mark.parametrize('relative', ['orac_chess_admin.sql',
+@pytest.mark.parametrize('relative', ['orac_chess_explorer.sql',
                                      'recovery/orac_chess_admin_readonly.sql'])
 @pytest.mark.parametrize('number', [11, 21])
 def test_subject_eco_codes_are_last_selector_view(relative: str, number: int) -> None:

@@ -49,7 +49,7 @@ def test_gated_pgn_sources_are_outside_active_migration_chain() -> None:
 
 def test_apex_export_applies_auth_and_uses_controlled_api_processes() -> None:
     """Every business page shares plugin/role checks and has no base-table DML."""
-    source = (ROOT / 'apex/orac_chess_admin.sql').read_text()
+    source = (ROOT / 'apex/orac_chess_explorer.sql').read_text()
     assert "'orac_chess'" in source.replace("''", "'")
     assert "has_required_role('ORAC_ADMIN')" in source.replace("''", "'")
     assert "p_caching=>'NOCACHE'" in source
@@ -72,7 +72,7 @@ def test_apex_export_applies_auth_and_uses_controlled_api_processes() -> None:
             assert 'p_button_confirmation=>' not in content
             assert 'p_button_css_classes=>' not in content
             assert "p_display_as=>'NATIVE_DISPLAY_ONLY'" not in content
-    assert count == 28
+    assert count == 29
     assert not re.search(r'\b(?:insert into|update|delete from|merge into)\s+orac_chess\.', source, re.I)
     assert 'chess_admin_tapi.' not in source
     assert 'chess_validation_api.' not in source
@@ -83,7 +83,7 @@ def test_apex_export_applies_auth_and_uses_controlled_api_processes() -> None:
 
 def test_opening_eco_editor_uses_one_complete_set_save() -> None:
     """Opening page loads selected codes and sends the entire set on Save."""
-    source = (ROOT / 'apex/orac_chess_admin.sql').read_text()
+    source = (ROOT / 'apex/orac_chess_explorer.sql').read_text()
     page = source.split('prompt --application/pages/page_00011', 1)[1].split(
         'prompt --application/pages/page_00020', 1
     )[0]
@@ -133,7 +133,7 @@ def test_mle_runtime_is_reproducible_and_ordered_before_writers() -> None:
 
 def test_variation_dialog_closes_and_refreshes_and_headers_are_explicit() -> None:
     """Successful variation actions use modal close and header extraction is opt-in."""
-    source = (ROOT / 'apex/orac_chess_admin.sql').read_text()
+    source = (ROOT / 'apex/orac_chess_explorer.sql').read_text()
     pages = dict(zip(*[iter(re.split(r'prompt --application/pages/page_(\d+)\n', source)[1:])]*2))
     assert "p_process_type=>'NATIVE_CLOSE_WINDOW'" in pages['00031']
     assert "p_branch_type=>'REDIRECT_URL'" not in pages['00031']
@@ -159,7 +159,7 @@ def test_canonical_runtime_is_reapplied_after_withdrawal() -> None:
 def test_welcome_matches_runtime_and_renders_static_html() -> None:
     """Forward and withdrawal home pages accurately describe writer availability."""
     for relative, expected in (
-        ('apex/orac_chess_admin.sql', 'PGN is validated before saving.'),
+        ('apex/orac_chess_explorer.sql', 'PGN is validated before saving.'),
         ('apex/recovery/orac_chess_admin_readonly.sql', 'PGN validator runtime is withdrawn.'),
     ):
         source = (ROOT / relative).read_text()
@@ -171,7 +171,7 @@ def test_welcome_matches_runtime_and_renders_static_html() -> None:
 
 def test_game_date_conversion_only_applies_to_save_input() -> None:
     """Date formatting cannot replace a SELECT INTO target with a function call."""
-    source = (ROOT / 'apex/orac_chess_admin.sql').read_text()
+    source = (ROOT / 'apex/orac_chess_explorer.sql').read_text()
     load = next(part for part in re.findall(r'wwv_flow_imp_page.create_page_process\(.*?\n\);', source, re.S) if ",p_process_name=>'Load game'" in part)
     assert 'to_char(game_date,' in load
     assert 'to_date(' not in load
@@ -181,7 +181,7 @@ def test_game_date_conversion_only_applies_to_save_input() -> None:
 
 def test_dynamic_hierarchies_declare_plsql_language() -> None:
     """Native dynamic content must supply its code language for region execution."""
-    source = (ROOT / 'apex/orac_chess_admin.sql').read_text()
+    source = (ROOT / 'apex/orac_chess_explorer.sql').read_text()
     regions = [part for part in re.findall(r'wwv_flow_imp_page.create_page_plug\(.*?\n\);', source, re.S) if "p_plug_source_type=>'NATIVE_DYNAMIC_CONTENT'" in part]
     assert len(regions) >= 2
     assert all("p_function_body_language=>'PLSQL'" in part for part in regions)
@@ -192,7 +192,7 @@ def test_video_url_defaults_only_recognised_youtube_ids() -> None:
     import json
     import subprocess
 
-    source = (ROOT / 'apex/orac_chess_admin.sql').read_text()
+    source = (ROOT / 'apex/orac_chess_explorer.sql').read_text()
     page = source.split(" p_id=>41\n", 1)[1].split('prompt --application/pages/', 1)[0]
     assert "p_lov=>'STATIC:YouTube;YouTube,TikTok;TikTok,Instagram;Instagram,Twitch;Twitch,Vimeo;Vimeo,Facebook;Facebook'" in page
     assert "p_item_default=>'YouTube'" in page
@@ -247,7 +247,7 @@ for (const [platform, url, expected] of CASES) {
 
 def test_video_url_is_visible_and_derived_external_id_is_hidden() -> None:
     """URL remains editable while its derived external ID is hidden."""
-    source = (ROOT / 'apex/orac_chess_admin.sql').read_text()
+    source = (ROOT / 'apex/orac_chess_explorer.sql').read_text()
     for item, sequence in (('P41_VIDEO_URL', 10), ('P41_EXTERNAL_VIDEO_ID', 30)):
         definition = source.split(f"p_name=>'{item}'", 1)[1].split('\n);', 1)[0]
         assert f'p_item_sequence=>{sequence}\n' in definition
@@ -256,7 +256,7 @@ def test_video_url_is_visible_and_derived_external_id_is_hidden() -> None:
 
 def test_video_report_urls_open_in_a_safe_new_tab() -> None:
     """Video references remain native report links with an isolated new tab."""
-    source = (ROOT / 'apex/orac_chess_admin.sql').read_text()
+    source = (ROOT / 'apex/orac_chess_explorer.sql').read_text()
     page = source.split(" p_id=>40\n", 1)[1].split('prompt --application/pages/', 1)[0]
     column = page.split("p_db_column_name=>'VIDEO_URL'", 1)[1].split('\n);', 1)[0]
     assert "p_column_link=>'#VIDEO_URL#'" in column
@@ -266,7 +266,7 @@ def test_video_report_urls_open_in_a_safe_new_tab() -> None:
 
 def test_duration_input_is_server_converted_and_report_remains_numeric() -> None:
     """Friendly duration input preserves the numeric API and report operations."""
-    source = (ROOT / 'apex/orac_chess_admin.sql').read_text()
+    source = (ROOT / 'apex/orac_chess_explorer.sql').read_text()
     item = source.split("p_name=>'P41_DURATION_SECONDS'", 1)[1].split('\n);', 1)[0]
     assert "p_display_as=>'NATIVE_TEXT_FIELD'" in item
     assert "p_prompt=>'Duration (MM:SS or HH:MM:SS)'" in item
@@ -285,7 +285,7 @@ def test_duration_input_is_server_converted_and_report_remains_numeric() -> None
 
 def test_all_chess_product_date_surfaces_use_english_day_month_year() -> None:
     """Reports, pickers and save/load conversions share the user's date format."""
-    for path in ('apex/orac_chess_admin.sql', 'apex/recovery/orac_chess_admin_readonly.sql'):
+    for path in ('apex/orac_chess_explorer.sql', 'apex/recovery/orac_chess_admin_readonly.sql'):
         source = (ROOT / path).read_text()
         assert "p_flow_language=>'en'" in source
         assert "p_date_format=>'DD-Mon-YYYY'" in source
@@ -307,7 +307,7 @@ def test_all_chess_product_date_surfaces_use_english_day_month_year() -> None:
 
 def test_content_source_maintenance_uses_protected_identity_and_version() -> None:
     """Source rename and delete target the original key with optimistic locking."""
-    source = (ROOT / 'apex/orac_chess_admin.sql').read_text()
+    source = (ROOT / 'apex/orac_chess_explorer.sql').read_text()
     pages = dict(zip(*[iter(re.split(r'prompt --application/pages/page_(\d+)\n', source)[1:])]*2))
     assert 'orac_chess.chess_content_source_v' in pages['00110']
     form = pages['00111']
@@ -327,7 +327,7 @@ def test_content_source_maintenance_uses_protected_identity_and_version() -> Non
 
 def test_video_creator_popup_searches_source_and_author_but_returns_creator() -> None:
     """Video selection uses source identity while author remains a searchable column."""
-    source = (ROOT / 'apex/orac_chess_admin.sql').read_text()
+    source = (ROOT / 'apex/orac_chess_explorer.sql').read_text()
     lov = source.split('prompt --application/shared_components/user_interface/lovs/chess_content_sources\n')[1].split('prompt --application/', 1)[0]
     assert 'select creator, author from orac_chess.chess_content_source_v' in lov
     assert "p_return_column_name=>'CREATOR'" in lov
@@ -349,7 +349,7 @@ def test_video_creator_popup_searches_source_and_author_but_returns_creator() ->
 
 def test_eco_editors_stage_changes_and_keep_context_read_only() -> None:
     """Every form gates its atomic writer behind an explicit dialog save."""
-    source = (ROOT / 'apex/orac_chess_admin.sql').read_text()
+    source = (ROOT / 'apex/orac_chess_explorer.sql').read_text()
     for page, subject, api in ((11, 'opening', 'chess_admin_api'), (21, 'gambit', 'chess_admin_api'), (31, 'variation', 'chess_variation_api')):
         part = source.split(f'prompt --application/pages/page_{page:05}', 1)[1].split('prompt --application/pages/', 1)[0]
         stage = 'P11_LINK_ECO_CODE' if page == 11 else f'P{page}_ECO_CODES'
@@ -396,7 +396,7 @@ def test_eco_disclosure_layout_is_shared_and_responsive() -> None:
         assert '<div class="chess-eco-description">' in source
         assert '<details><summary>' in source
         assert 'apex_escape.html(dbms_lob.substr(r.description, 1000, l_offset))' in source
-    source = (ROOT / 'apex/orac_chess_admin.sql').read_text()
+    source = (ROOT / 'apex/orac_chess_explorer.sql').read_text()
     for page in (11, 21, 31):
         part = source.split(f'prompt --application/pages/page_{page:05}', 1)[1].split('prompt --application/pages/', 1)[0]
         assert 'p_inline_css=>' in part and '.chess-eco-list > details[open]' in part
@@ -408,7 +408,7 @@ def test_chess_declared_application_and_exports_use_reserved_id() -> None:
     app, = manifest['apex_apps']
     assert (app['application_id'], app['app_alias'], app['workspace'], app['parsing_schema']) == (
         10030, 'ORAC_CHESS_ADMIN', 'ORAC', 'ORAC_APX_PUB')
-    for export in (ROOT / 'apex/orac_chess_admin.sql', ROOT / 'apex/recovery/orac_chess_admin_readonly.sql'):
+    for export in (ROOT / 'apex/orac_chess_explorer.sql', ROOT / 'apex/recovery/orac_chess_admin_readonly.sql'):
         source = export.read_text()
         assert ',p_default_application_id=>10030\n' in source
         assert not re.search(r'(?:set_application_id\(|p_default_application_id=>)100(?:\)|\s)', source)
@@ -446,7 +446,7 @@ def test_related_video_returns_preserve_observed_subject_state() -> None:
 
 def test_related_video_native_lov_searches_only_unlinked_candidates() -> None:
     """One explicit Link drawer searches unlinked records without mutating on selection."""
-    source = (ROOT / 'apex/orac_chess_admin.sql').read_text()
+    source = (ROOT / 'apex/orac_chess_explorer.sql').read_text()
     drawer = source.split('prompt --application/pages/page_00121\n')[1].split('prompt --application/')[0]
     assert "p_display_as=>'NATIVE_POPUP_LOV'" in drawer
     assert "p_button_name=>'LINK'" in drawer
@@ -463,7 +463,7 @@ def test_related_video_native_lov_searches_only_unlinked_candidates() -> None:
 
 def test_video_modal_uses_protected_origin_and_safe_subject_links() -> None:
     """Protect original and reused video forms, including exact signed origin context."""
-    source = (ROOT / 'apex/orac_chess_admin.sql').read_text()
+    source = (ROOT / 'apex/orac_chess_explorer.sql').read_text()
     for page in (41, 241):
         video = source.split(f'prompt --application/pages/page_{page:05d}\n')[1].split('prompt --application/')[0]
         assert "p_page_mode=>'MODAL'" in video
@@ -493,7 +493,7 @@ def test_report_entity_lovs_preserve_numeric_keys_and_edit_links() -> None:
     edit_keys = {10: 'OPENING_ID', 20: 'GAMBIT_ID',
                  30: 'VARIATION_ID', 40: 'VIDEO_ID', 50: 'CONCEPT_ID',
                  60: 'GAME_ID', 70: 'COMMENTARY_ID', 80: 'IMAGE_ID'}
-    for filename in ('orac_chess_admin.sql', 'recovery/orac_chess_admin_readonly.sql'):
+    for filename in ('orac_chess_explorer.sql', 'recovery/orac_chess_admin_readonly.sql'):
         source = (ROOT / 'apex' / filename).read_text()
         lovs = {}
         for entity in ('opening', 'gambit', 'variation'):
@@ -533,7 +533,7 @@ def test_report_entity_lovs_preserve_numeric_keys_and_edit_links() -> None:
 
 def test_related_video_descriptors_use_encoding_safe_html_separators() -> None:
     """Shared video rows escape titles, creator, platform and supplementary text."""
-    source = (ROOT / 'apex/orac_chess_admin.sql').read_text()
+    source = (ROOT / 'apex/orac_chess_explorer.sql').read_text()
     for page, subject in ((11, 'opening'), (21, 'gambit'), (51, 'concept')):
         content = source.split(f'prompt --application/pages/page_{page:05d}\n')[1].split('prompt --application/')[0]
         region = next(block for block in re.findall(r'create_page_plug\(.*?\n\);',content,re.S) if f"p_region_name=>'chess-related-{subject}_video'" in block)
@@ -546,7 +546,7 @@ def test_related_video_descriptors_use_encoding_safe_html_separators() -> None:
 
 def test_related_video_titles_link_only_to_safe_external_urls() -> None:
     """Both modes keep Watch and escaped titles behind an HTTP URL allowlist."""
-    for export in ('apex/orac_chess_admin.sql', 'apex/recovery/orac_chess_admin_readonly.sql'):
+    for export in ('apex/orac_chess_explorer.sql', 'apex/recovery/orac_chess_admin_readonly.sql'):
         source = (ROOT / export).read_text()
         for page, subject in ((11, 'opening'), (21, 'gambit'), (51, 'concept')):
             content = source.split(f'prompt --application/pages/page_{page:05d}\n')[1].split('prompt --application/')[0]
@@ -561,7 +561,7 @@ def test_related_video_titles_link_only_to_safe_external_urls() -> None:
 
 def test_link_video_disclosures_look_like_buttons() -> None:
     """Report headers open native drawers and permanent pickers stay hidden."""
-    source = (ROOT / 'apex/orac_chess_admin.sql').read_text()
+    source = (ROOT / 'apex/orac_chess_explorer.sql').read_text()
     for page in (11, 21, 51):
         content = source.split(f'prompt --application/pages/page_{page:05d}\n')[1].split('prompt --application/')[0]
         disclosure = next(block for block in re.findall(r'create_page_plug\(.*?\n\);',content,re.S) if "p_plug_name=>'Link video'" in block)
@@ -574,7 +574,7 @@ def test_link_video_disclosures_look_like_buttons() -> None:
 
 def test_linked_video_actions_lead_rows_with_accessible_icons() -> None:
     """Association-only broken-link, View and Edit actions precede primary titles."""
-    source = (ROOT / 'apex/orac_chess_admin.sql').read_text()
+    source = (ROOT / 'apex/orac_chess_explorer.sql').read_text()
     for page, subject in ((11, 'opening'), (21, 'gambit'), (51, 'concept')):
         content = source.split(f'prompt --application/pages/page_{page:05d}\n')[1].split('prompt --application/')[0]
         region = next(block for block in re.findall(r'create_page_plug\(.*?\n\);',content,re.S) if f"p_region_name=>'chess-related-{subject}_video'" in block)
@@ -589,7 +589,7 @@ def test_linked_video_actions_lead_rows_with_accessible_icons() -> None:
 
 def test_concept_video_tabs_and_reciprocal_controls() -> None:
     """Keep synopsis first in native tabs and preserve reciprocal version checks."""
-    for filename in ('orac_chess_admin.sql', 'recovery/orac_chess_admin_readonly.sql'):
+    for filename in ('orac_chess_explorer.sql', 'recovery/orac_chess_admin_readonly.sql'):
         source = (ROOT / 'apex' / filename).read_text()
         concept = source.split('prompt --application/pages/page_00051', 1)[1].split('prompt --application/pages/', 1)[0]
         regions = re.findall(r'create_page_plug\(.*?\n\);', concept, re.S)
@@ -634,7 +634,7 @@ def test_video_published_date_normalises_spaces_before_validation() -> None:
         ('07/Nov/2026', '07/Nov/2026'),
         ('07\tNov\t2026', '07\tNov\t2026'),
     ]
-    for path in ('apex/orac_chess_admin.sql', 'apex/recovery/orac_chess_admin_readonly.sql'):
+    for path in ('apex/orac_chess_explorer.sql', 'apex/recovery/orac_chess_admin_readonly.sql'):
         source = (ROOT / path).read_text()
         page = source.split('prompt --application/pages/page_00041', 1)[1].split(
             'prompt --application/pages/', 1
@@ -697,7 +697,7 @@ def test_video_date_popup_cleanup_follows_dialog_close_and_cancel() -> None:
     """Closing Video releases its popup while other dialogs remain untouched."""
     import subprocess
 
-    for path in ('apex/orac_chess_admin.sql', 'apex/recovery/orac_chess_admin_readonly.sql'):
+    for path in ('apex/orac_chess_explorer.sql', 'apex/recovery/orac_chess_admin_readonly.sql'):
         source = (ROOT / path).read_text()
         page = source.split('prompt --application/pages/page_00000\n', 1)[1].split(
             'prompt --application/pages/', 1)[0]

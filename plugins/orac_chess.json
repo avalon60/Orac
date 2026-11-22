@@ -50,7 +50,7 @@
       "app_alias": "ORAC_CHESS_ADMIN",
       "label": "Orac Chess Explorer",
       "description": "Maintain chess reference and instructional data.",
-      "app_export": "apex/orac_chess_admin.sql",
+      "app_export": "apex/orac_chess_explorer.sql",
       "workspace": "ORAC",
       "parsing_schema": "ORAC_APX_PUB",
       "application_id": 10030,
@@ -79,7 +79,7 @@
         "enabled": true,
         "apex": {
           "app_alias": "ORAC_CHESS_ADMIN",
-          "app_export": "apex/orac_chess_admin.sql",
+          "app_export": "apex/orac_chess_explorer.sql",
           "entry_page_id": 1,
           "install_required": true
         }

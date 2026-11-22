@@ -32,7 +32,7 @@ def generate(root: Path) -> dict[Path, str]:
         source = source_path.read_text()
         source = re.sub(r'    chess_admin_tapi\.(?:save|delete)_\w+\([^\n]+\);', unavailable.strip().removesuffix('end;').rstrip(), source)
         assets[target / f'chess_{entity}_api.sql'] = source
-    source = (root / 'apex/orac_chess_admin.sql').read_text()
+    source = (root / 'apex/orac_chess_explorer.sql').read_text()
     # Withdrawal must describe the actual read-only writer state on the home page.
     source = source.replace(
         'Maintain openings, gambits, games, variations and their instructional material. PGN is validated before saving.',

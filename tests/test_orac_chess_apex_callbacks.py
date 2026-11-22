@@ -13,7 +13,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 
 
-@pytest.mark.parametrize('relative', ['orac_chess_admin.sql',
+@pytest.mark.parametrize('relative', ['orac_chess_explorer.sql',
                                      'recovery/orac_chess_admin_readonly.sql'])
 def test_query_callbacks_use_importable_on_demand_point(relative: str) -> None:
     """The two JavaScript-invoked query processes import as on-demand callbacks."""
@@ -30,7 +30,7 @@ def test_query_callbacks_use_importable_on_demand_point(relative: str) -> None:
     assert "p_process_point=>'AJAX_CALLBACK'" not in export
 
 
-@pytest.mark.parametrize('relative', ['orac_chess_admin.sql',
+@pytest.mark.parametrize('relative', ['orac_chess_explorer.sql',
                                      'recovery/orac_chess_admin_readonly.sql'])
 def test_query_region_renders_interactive_html(relative: str) -> None:
     """The static region must render the accessible query controls as HTML."""
@@ -50,7 +50,7 @@ def test_query_region_renders_interactive_html(relative: str) -> None:
     assert '<textarea' not in page
 
 
-@pytest.mark.parametrize('relative', ['orac_chess_admin.sql',
+@pytest.mark.parametrize('relative', ['orac_chess_explorer.sql',
                                      'recovery/orac_chess_admin_readonly.sql'])
 def test_query_page_submit_poll_render_and_recovery(relative: str) -> None:
     """Execute exported JavaScript to verify query outcomes and safe text rendering."""

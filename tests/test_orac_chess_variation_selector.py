@@ -11,7 +11,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1] / 'plugins/orac_chess'
 
 
-@pytest.mark.parametrize('relative', ['orac_chess_admin.sql',
+@pytest.mark.parametrize('relative', ['orac_chess_explorer.sql',
                                      'recovery/orac_chess_admin_readonly.sql'])
 def test_variation_selector_has_only_two_ordered_views(relative: str) -> None:
     """Both exports offer only the existing report and variation tree as targets."""
@@ -38,6 +38,6 @@ def test_variation_selector_has_only_two_ordered_views(relative: str) -> None:
     assert "p_name=>'Variations'" in page  # Page and worksheet names remain unchanged.
     assert "p_action=>'NATIVE_REFRESH'" in page
     assert 'p_affected_region_id=>wwv_flow_imp.id(27430604072874975)' in page
-    if relative == 'orac_chess_admin.sql':
+    if relative == 'orac_chess_explorer.sql':
         assert "p_button_name=>'CREATE'" in page
         assert 'p_button_plug_id=>wwv_flow_imp.id(27430604072874975)' in page

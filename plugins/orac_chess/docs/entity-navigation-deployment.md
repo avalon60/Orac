@@ -9,7 +9,7 @@ records the approved scope and must be repeated against a fresh backup for any
 future deployment.
 
 Target: FREEPDB1 / workspace ORAC / application 10030 / alias ORAC_CHESS_ADMIN /
-parsing schema ORAC_APX_PUB. Source: plugins/orac_chess/apex/orac_chess_admin.sql.
+parsing schema ORAC_APX_PUB. Source: plugins/orac_chess/apex/orac_chess_explorer.sql.
 
 Use the existing receipt-aware `DockerPluginApexAppInstaller` route defined in
 [`plugin_apex_installation.py`](../../../src/model/plugin_apex_installation.py),

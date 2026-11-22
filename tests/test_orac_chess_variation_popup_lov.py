@@ -21,7 +21,7 @@ def items(relative: str) -> dict[str, str]:
 @pytest.mark.parametrize('name', ['P31_OPENING_ID', 'P31_GAMBIT_ID', 'P31_PARENT_VARIATION_ID'])
 def test_variation_lovs_use_native_search_and_first_rowset(name: str) -> None:
     """Large catalogues use native server-fetched popup choices instead of full selects."""
-    block = items('orac_chess_admin.sql')[name]
+    block = items('orac_chess_explorer.sql')[name]
     assert "p_display_as=>'NATIVE_POPUP_LOV'" in block
     for attribute in ["'initial_fetch','FIRST_ROWSET'", "'manual_entry','N'",
                       "'match_type','CONTAINS'", "'min_chars','0'"]:
@@ -35,7 +35,7 @@ def test_variation_lovs_use_native_search_and_first_rowset(name: str) -> None:
 
 def test_parent_choices_are_owner_scoped_self_excluding_and_cascading() -> None:
     """The parent lookup submits current owners and never returns the edited row."""
-    block = items('orac_chess_admin.sql')['P31_PARENT_VARIATION_ID']
+    block = items('orac_chess_explorer.sql')['P31_PARENT_VARIATION_ID']
     assert "p_lov_cascade_parent_items=>'P31_OPENING_ID,P31_GAMBIT_ID'" in block
     assert "p_ajax_items_to_submit=>'P31_OPENING_ID,P31_GAMBIT_ID,P31_VARIATION_ID'" in block
     assert ':P31_OPENING_ID is not null and :P31_GAMBIT_ID is null and v.opening_id = :P31_OPENING_ID' in block
@@ -49,7 +49,7 @@ def test_exported_parent_query_executes_only_for_the_selected_owner() -> None:
     """Execute the exported relational predicate against opening and gambit fixtures."""
     import sqlite3
 
-    block = items('orac_chess_admin.sql')['P31_PARENT_VARIATION_ID']
+    block = items('orac_chess_explorer.sql')['P31_PARENT_VARIATION_ID']
     encoded = block.split('p_lov=>wwv_flow_string.join(wwv_flow_t_varchar2(\n', 1)[1].split('\n,p_lov_cascade_parent_items', 1)[0].removesuffix('))')
     lines = re.findall(r"^'((?:[^']|'')*)'[,]?$", encoded, re.M)
     sql = '\n'.join(line.replace("''", "'") for line in lines)

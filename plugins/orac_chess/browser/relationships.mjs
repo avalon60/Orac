@@ -13,9 +13,14 @@ export function installRelationships({page, entity}, root = document) {
     const pending = new Map();
     const report = relationship => apex.region(`chess-related-${relationship}`);
     const allowed = new Set(Array.from(root.querySelectorAll('[id^="chess-related-"]'), node => node.id.slice('chess-related-'.length)));
+    // APEX can consume a dialog link before a bubbling document listener runs.
     root.addEventListener('click', event => {
         const link = event.target.closest('[data-chess-drawer]');
-        if (link) pending.set(link.dataset.chessDrawer, link.dataset.token);
+        if (link && root.contains(link) && allowed.has(link.dataset.chessDrawer)) {
+            pending.set(link.dataset.chessDrawer, link.dataset.token);
+        }
+    }, true);
+    root.addEventListener('click', event => {
         const button = event.target.closest('[data-chess-unlink]');
         if (!button || !root.contains(button)) return;
         const relationship = button.dataset.chessUnlink;

@@ -44,7 +44,10 @@ the saved record identifier. Game descriptors use the existing player metadata;
 no separate title field is required. Plain text without a related record stays
 plain text.
 
-Use **Close** to return through the browsing context. Variation details retain
+Use **Close** to return through the browsing context. The packaged detail-page
+source also supplies a VIEW-only Close action above the record, outside the
+region tabs, while retaining the existing footer action. This top action is
+prepared in the repository and has not been imported into DEV. Variation details retain
 their native dialog. Read-only details keep PGN playback, video watching and
 expandable ECO information available, while modification actions are unavailable.
 Use the collection's explicitly labelled **Edit** or **Create** action for
@@ -582,7 +585,7 @@ checksums, rewrite baseline scripts, or remove/recreate the schema for upgrades.
 The manifest preserves the existing disabled default. The host owns live
 registration enablement and receipt reconciliation.
 
-The canonical application asset is `apex/orac_chess_admin.sql`. After an
+The canonical application asset is `apex/orac_chess_explorer.sql`. After an
 intentional Builder change, export the verified installed app through SQLcl,
 replace this asset, and preserve the alias, parsing schema, required receipt
 setting, plugin/role checks and host return navigation. Reset the exported
@@ -810,3 +813,45 @@ knowledge-model change is involved.
 Commentary requires Kind, Title, Content and exactly one subject. Save validates
 required fields with specific messages. Cancel skips validation and does not
 write a record.
+
+### Direct video access from reports (ORAC-CHESS-11)
+
+The packaged application adds a **Videos** column to the Opening, Gambit,
+Variation and Concept reports; the Variations reports within Opening and Gambit
+(including their relationship drawers); and the Opening, Gambit and Variation
+reports on Image. Counts use only the existing direct video mappings. Videos
+linked solely to a parent or related entity do not contribute. Unsupported
+entities, including Game, Commentary, ECO and Image itself, gain no count.
+
+Zero appears as ordinary text. A positive count opens the **Linked videos**
+read-only modal (page122), showing title, channel (`creator`) and runtime where
+available. Each video title uses the existing HTTP(S) external-link behaviour,
+opening another tab. **Close** cancels the modal and returns to its origin without
+submitting a maintenance page. No link, unlink, create, edit, save or delete
+controls are provided. See the ORAC-CHESS-11 entry in `verification.md` for
+installed checks and remaining browser coverage.
+
+The report column remains numeric for sorting, filtering and downloads. Existing
+report filters, predicates, binds, pagination and default columns are preserved;
+Videos appears immediately before ECO Codes in the default column selection
+wherever ECO Codes is present; other defaults append Videos. Private saved
+layouts remain unchanged. Existing private saved reports may require selecting
+Videos through Actions → Columns. Counts refresh
+when the report is queried again after a link changes.
+
+`tools/video_reports.py` owns the four-subject allowlist and runs after
+relationship-drawer cloning in `tools/generate_viewer_apex.py`. It groups each
+existing `chess_video_{opening,gambit,variation,concept}_v` mapping once per
+report query and left joins by the entity key, returning numeric zero with
+`NVL`. A hidden presentation helper emits only a static anchor, escaped native
+APEX URL and numeric count; the visible numeric column uses an explicit RAW
+HTML-expression substitution for that already escaped helper. Page122 uses
+four static query branches against approved mapping/video views, protected
+nonpersistent context items, authenticated page access and checksum-protected
+links. Invalid or missing context returns an empty listing.
+
+Regenerate with `python3 plugins/orac_chess/tools/generate_viewer_apex.py`, then
+`python3 plugins/orac_chess/tools/generate_mle_recovery.py`. The recovery export
+retains the same read-only video access while preserving withdrawn-runtime
+Variation/Game maintenance restrictions. This change creates no database
+objects and requires no schema migration.

@@ -221,6 +221,7 @@ def report_source(r: Relationship) -> str:
  begin
  return apex_page.get_url(p_page=>p_page,p_clear_cache=>to_char(p_page),
  p_items=>'P'||p_page||'_RD_REL,P'||p_page||'_RD_ID,P'||p_page||'_RD_EXPECTED,P'||p_page||'_RD_NONCE,P'||p_page||'_RD_TOKEN'||case when p_page<>121 then ',P'||p_page||'_{r.entity.upper()}_ID,P'||p_page||'_VIEW_MODE' end,
+ p_triggering_element=>'#chess-related-{r.key}',
  p_values=>'{r.key},'||{origin}||','||{version}||','||l_nonce||','||l_token||case when p_page<>121 then ','||p_target||',EDIT' end);
  end;
  function action(p_url varchar2,p_label varchar2,p_icon varchar2,p_drawer boolean default false) return varchar2 is
@@ -452,10 +453,33 @@ def wrapper(section: str, page: int) -> str:
     """Reuse the complete entity form definition in a native drawer wrapper."""
     new = page + 200
     entity = ENTITIES[page]
+    # Decode process text before remapping: exports may split page item names
+    # across concatenated SQL literals, which a textual replacement cannot see.
+    def remap_process(match: re.Match[str]) -> str:
+        block = match[0]
+        if "p_process_sql_clob=>" in block:
+            raw = decode(block, "process_sql_clob")
+            raw = re.sub(rf"\bP{page}_", f"P{new}_", raw)
+            block = set_value(block, "process_sql_clob", expression(raw))
+        return block
+
+    section = re.sub(r"wwv_flow_imp_page.create_page_process\(.*?\n\);", remap_process, section, flags=re.S)
+    section = section.replace(f"Edit entity {page}", f"Edit relationship entity {new}")
     section = section.replace(f"page_{page:05d}", f"page_{new:05d}")
     section = re.sub(rf"\bP{page}_", f"P{new}_", section)
     section = section.replace(f"''{page}''", f"''{new}''")
     section = section.replace(f"pageId:{page},", f"pageId:{new},")
+    # Remove view-only additions before assigning clone identities, so existing
+    # wrapper components retain their deterministic IDs.
+    section = re.sub(
+        BLOCK,
+        lambda m: "" if (
+            m[1] == "page_plug" and value(m[0], "region_name") == "chess-view-navigation"
+            or m[1] == "page_button" and value(m[0], "button_name") == "CLOSE_VIEW_TOP"
+        ) else m[0],
+        section,
+        flags=re.S,
+    )
     definitions = re.findall(r"create_\w+\(\n p_id=>wwv_flow_imp.id\((\d+)\)", section)
     mapping = {
         old: str(BASE + new * 10000 + index) for index, old in enumerate(definitions)
@@ -483,6 +507,8 @@ def wrapper(section: str, page: int) -> str:
                 "dialog_chained": quote("N"),
             }.items():
                 block = set_value(block, name, encoded)
+        if kind == "page_plug" and value(block, "region_name") == "chess-view-navigation":
+            return ""
         if kind == "page_plug" and (
             value(block, "plug_name") == "Relationship controls"
             or (value(block, "region_name") or "").startswith("chess-related-")
@@ -492,7 +518,7 @@ def wrapper(section: str, page: int) -> str:
             return ""
         if kind == "page_button":
             name = value(block, "button_name")
-            if name in ("DELETE", "CLOSE_VIEW"):
+            if name in ("DELETE", "CLOSE_VIEW", "CLOSE_VIEW_TOP"):
                 return ""
             if name == "CANCEL":
                 block = set_value(block, "button_action", quote("REDIRECT_URL"))
@@ -732,7 +758,7 @@ def alias_source() -> str:
  if :P11_OPENING_ID is null then return '<p>Save this opening before adding aliases.</p>'; end if;
  if l_edit then
  l_token:=apex_util.get_hash(p_values=>apex_t_varchar2(:APP_ID,:APP_SESSION,'opening_alias',:P11_OPENING_ID,:P11_ROW_VERSION,l_nonce),p_salted=>true);
- l_url:=apex_page.get_url(p_page=>121,p_clear_cache=>'121',p_items=>'P121_RD_REL,P121_RD_ID,P121_RD_EXPECTED,P121_RD_NONCE,P121_RD_TOKEN',p_values=>'opening_alias,'||:P11_OPENING_ID||','||:P11_ROW_VERSION||','||l_nonce||','||l_token);
+ l_url:=apex_page.get_url(p_page=>121,p_clear_cache=>'121',p_items=>'P121_RD_REL,P121_RD_ID,P121_RD_EXPECTED,P121_RD_NONCE,P121_RD_TOKEN',p_triggering_element=>'#chess-related-opening_alias',p_values=>'opening_alias,'||:P11_OPENING_ID||','||:P11_ROW_VERSION||','||l_nonce||','||l_token);
  l_html:=l_html||'<div class="chess-related-header"><a class="t-Button" data-chess-drawer="opening_alias" data-token="'||apex_escape.html_attribute(l_token)||'" href="'||apex_escape.html_attribute(l_url)||'">Create Alias</a></div>';
  end if;
  for r in (select alias_name from orac_chess.chess_opening_alias_v where opening_id=:P11_OPENING_ID order by alias_name) loop

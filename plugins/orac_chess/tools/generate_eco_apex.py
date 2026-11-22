@@ -15,7 +15,7 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATES = ROOT / "tools/apex_eco"
-EXPORT = ROOT / "apex/orac_chess_admin.sql"
+EXPORT = ROOT / "apex/orac_chess_explorer.sql"
 
 
 def render_component(component: dict[str, object]) -> str:

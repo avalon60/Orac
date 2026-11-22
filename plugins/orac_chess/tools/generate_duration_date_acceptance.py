@@ -201,7 +201,7 @@ def main() -> None:
     parser.add_argument(
         "--source",
         type=Path,
-        default=Path(__file__).resolve().parents[1] / "apex/orac_chess_admin.sql",
+        default=Path(__file__).resolve().parents[1] / "apex/orac_chess_explorer.sql",
     )
     parser.add_argument("--output", type=Path, required=True)
     arguments = parser.parse_args()
