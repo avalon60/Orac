@@ -316,7 +316,15 @@ def generate(source: str) -> str:
         section = source[start:next_page]
         # Add components immediately before the existing page block closes.
         close = section.rfind('end;\n/\n')
-        section = replace_section(section, f'PAGE_{page}', components(page), section[close:])
+        rendered = components(page)
+        if page in (11, 21):
+            # The native Variations worksheet settings are owned by the APEX export.
+            worksheet_id = 98900000000000002 + page * 100
+            worksheet = rf"wwv_flow_imp_page.create_worksheet\(\n p_id=>wwv_flow_imp.id\({worksheet_id}\).*?\n\);"
+            existing = re.search(worksheet, section, re.S)
+            if existing:
+                rendered = re.sub(worksheet, lambda _: existing[0], rendered, count=1, flags=re.S)
+        section = replace_section(section, f'PAGE_{page}', rendered, section[close:])
         source = source[:start] + section + source[next_page:]
     # A fresh Builder export can contain the same generated components outside
     # their comment markers. Keep one definition per stable component identity.
@@ -336,7 +344,9 @@ def generate(source: str) -> str:
             source = source[:match.start()] + source[match.end():]
         else:
             static_seen.add(match[1])
-    return generate_video_reports(generate_relationship_drawers(generate_entity_navigation(source, asset_prefix()), asset_prefix()))
+    source = generate_entity_navigation(source, asset_prefix())
+    source = generate_relationship_drawers(source, asset_prefix())
+    return generate_video_reports(source)
 
 
 def main() -> int:

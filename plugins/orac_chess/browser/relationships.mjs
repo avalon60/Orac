@@ -1,7 +1,9 @@
 /** Shared relationship drawer return and association-only unlink handling.
  * Author: Clive Bostock
- * Date: 21-Nov-2026
- * Purpose: Refresh the originating report without submitting unsaved form fields.
+ * Date: 28-Nov-2026
+ * Description: Maintain signed relationship controls without submitting unsaved form fields.
+ * Codex-assisted generated/modified.
+ * Codex SDK reviewability guardrails followed.
  * Usage: installRelationships({page, entity}) from generated APEX regions.
  */
 export function installRelationships({page, entity}, root = document) {
@@ -11,8 +13,16 @@ export function installRelationships({page, entity}, root = document) {
     const item = name => apex.item(prefix + name);
     let busy = false;
     const pending = new Map();
-    const report = relationship => apex.region(`chess-related-${relationship}`);
     const allowed = new Set(Array.from(root.querySelectorAll('[id^="chess-related-"]'), node => node.id.slice('chess-related-'.length)));
+    const refreshAfterChange = (relationship, version) => {
+        const nextVersion = String(version);
+        const versionChanged = nextVersion !== String(item('ROW_VERSION').getValue());
+        item('ROW_VERSION').setValue(nextVersion, null, true);
+        // Every relationship on this form signs its controls with the same origin version.
+        for (const name of versionChanged ? allowed : [relationship]) {
+            apex.region(`chess-related-${name}`).refresh();
+        }
+    };
     // APEX can consume a dialog link before a bubbling document listener runs.
     root.addEventListener('click', event => {
         const link = event.target.closest('[data-chess-drawer]');
@@ -39,8 +49,7 @@ export function installRelationships({page, entity}, root = document) {
                 success(data) {
                     if (String(item(`${entity.toUpperCase()}_ID`).getValue()) !== observedId || String(item('ROW_VERSION').getValue()) !== observedVersion) return;
                     if (data.relationship !== relationship || !Number.isSafeInteger(data.version)) return;
-                    item('ROW_VERSION').setValue(String(data.version), null, true);
-                    report(relationship).refresh();
+                    refreshAfterChange(relationship, data.version);
                 },
                 error(_xhr, _status, error) { apex.message.showErrors([{type: 'error', location: 'page', message: String(error || 'Unable to unlink. Reopen Edit and try again.'), unsafe: false}]); },
                 complete() { busy = false; button.disabled = false; }
@@ -59,9 +68,8 @@ export function installRelationships({page, entity}, root = document) {
         if (String(data[drawer + 'EXPECTED']) !== String(item('ROW_VERSION').getValue())) return;
         const version = Number(data[drawer + 'NEW_VERSION']);
         if (!Number.isSafeInteger(version) || version < 1) return;
-        item('ROW_VERSION').setValue(String(version), null, true);
         pending.delete(relationship);
-        report(relationship).refresh();
+        refreshAfterChange(relationship, version);
     });
     $(root).on('apexbeforepagesubmit.chessRelationships', () => {
         if (busy) { apex.message.alert('Wait for the relationship change to finish before saving.'); return false; }

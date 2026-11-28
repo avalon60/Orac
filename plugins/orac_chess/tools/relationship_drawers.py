@@ -480,10 +480,19 @@ def wrapper(section: str, page: int) -> str:
         section,
         flags=re.S,
     )
-    definitions = re.findall(r"create_\w+\(\n p_id=>wwv_flow_imp.id\((\d+)\)", section)
+    definition = r"create_\w+\(\n p_id=>wwv_flow_imp.id\((\d+)\)"
+    refresh = re.search(
+        r"-- BEGIN VARIATION EDIT REFRESH\n.*?-- END VARIATION EDIT REFRESH\n",
+        section,
+        re.S,
+    )
+    # Clone the native refresh action without renumbering existing drawer components.
+    refresh_ids = re.findall(definition, refresh[0]) if refresh else []
+    definitions = [identity for identity in re.findall(definition, section) if identity not in refresh_ids]
     mapping = {
         old: str(BASE + new * 10000 + index) for index, old in enumerate(definitions)
     }
+    mapping.update({identity: str(int(identity) + (new - page) * 10) for identity in refresh_ids})
     section = re.sub(
         r"wwv_flow_imp.id\((\d+)\)",
         lambda m: f"wwv_flow_imp.id({mapping.get(m[1], m[1])})",

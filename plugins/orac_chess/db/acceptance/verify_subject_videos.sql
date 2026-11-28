@@ -111,6 +111,80 @@ begin
     end if;
     check_true(l_actual=l_new_subject and l_video_version=5,'Metadata edits leave subject version unchanged');
   end loop;
+  declare
+    l_opening number;
+    l_gambit number;
+    l_variation number;
+    l_shared_video number;
+    l_version number;
+    l_shared_version number;
+
+    procedure check_memberships(p_opening number,p_gambit number,p_variation number) is
+      l_openings number;
+      l_gambits number;
+      l_variations number;
+      l_unexpected number;
+    begin
+      select count(case when subject_type='OPENING' and subject_id=l_opening then 1 end),
+             count(case when subject_type='GAMBIT' and subject_id=l_gambit then 1 end),
+             count(case when subject_type='VARIATION' and subject_id=l_variation then 1 end),
+             count(case when not (subject_type='OPENING' and subject_id=l_opening
+                               or subject_type='GAMBIT' and subject_id=l_gambit
+                               or subject_type='VARIATION' and subject_id=l_variation) then 1 end)
+        into l_openings,l_gambits,l_variations,l_unexpected
+        from (
+          select 'OPENING' subject_type,opening_id subject_id
+            from orac_chess.chess_video_opening_v where video_id=l_shared_video
+          union all
+          select 'GAMBIT',gambit_id
+            from orac_chess.chess_video_gambit_v where video_id=l_shared_video
+          union all
+          select 'VARIATION',variation_id
+            from orac_chess.chess_video_variation_v where video_id=l_shared_video
+        );
+      check_true(l_openings=p_opening and l_gambits=p_gambit
+                 and l_variations=p_variation and l_unexpected=0,
+                 'Shared video has incorrect subject/video pairs');
+    end check_memberships;
+  begin
+    orac_chess.chess_admin_api.save_opening(l_opening,null,l_prefix||'_shared_opening',
+      'OPENING',null,null,l_version);
+    orac_chess.chess_admin_api.save_gambit(l_gambit,null,l_prefix||'_shared_gambit',
+      null,l_version);
+    orac_chess.chess_variation_api.save_variation(l_variation,null,null,l_gambit,
+      null,null,l_prefix||'_shared_variation','MAIN',to_clob('1.e4 e5 *'),
+      null,null,l_version);
+    orac_chess.chess_admin_api.save_video(l_shared_video,null,'Other',l_prefix||'_shared',
+      'https://example.com/'||l_prefix||'_shared',l_prefix||'_shared',null,null,null,null,
+      l_shared_version);
+    check_memberships(0,0,0);
+
+    -- Exercise the same reciprocal operations as the three Video page regions.
+    orac_chess.chess_admin_api.link_video_opening(l_shared_video,l_opening,l_shared_version,true,l_new_video);
+    check_memberships(1,0,0);
+    orac_chess.chess_admin_api.link_video_gambit(l_shared_video,l_gambit,l_new_video,true,l_shared_version);
+    check_memberships(1,1,0);
+    orac_chess.chess_admin_api.link_video_variation(l_shared_video,l_variation,l_shared_version,true,l_new_video);
+    check_memberships(1,1,1);
+    begin
+      orac_chess.chess_admin_api.link_video_opening(l_shared_video,l_opening,l_new_video,true,l_shared_version);
+      raise_application_error(-20999,'Duplicate shared video link accepted');
+    exception when others then expect_error(sqlcode,-20009); end;
+    check_memberships(1,1,1);
+    begin
+      orac_chess.chess_admin_api.link_video_variation(l_shared_video,l_variation,l_new_video-1,false,l_shared_version);
+      raise_application_error(-20999,'Stale shared video unlink accepted');
+    exception when others then expect_error(sqlcode,-20001); end;
+    check_memberships(1,1,1);
+    orac_chess.chess_admin_api.link_video_opening(l_shared_video,l_opening,l_new_video,false,l_shared_version);
+    check_memberships(0,1,1);
+    orac_chess.chess_admin_api.link_video_gambit(l_shared_video,l_gambit,l_shared_version,false,l_new_video);
+    check_memberships(0,0,1);
+    orac_chess.chess_admin_api.link_video_variation(l_shared_video,l_variation,l_new_video,false,l_shared_version);
+    check_memberships(0,0,0);
+    select count(*) into l_count from orac_chess.chess_video_v where video_id=l_shared_video;
+    check_true(l_count=1,'Removing all three links retains the shared video');
+  end;
   -- A full 2-by-2 graph proves both relationship directions are many-to-many.
   declare
     type t_numbers is table of number index by pls_integer;

@@ -5,21 +5,25 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {installRelationships} from '../relationships.mjs';
 
-function fixture() {
-    const values = {P11_OPENING_ID:'7',P11_ROW_VERSION:'3',P11_NAME:'Unsaved title'};
+function fixture(page = 11, entity = 'opening', relationships = ['opening_gambit']) {
+    const values = {
+        [`P${page}_${entity.toUpperCase()}_ID`]:'7',
+        [`P${page}_ROW_VERSION`]:'3',
+        P11_NAME:'Unsaved title'
+    };
     const handlers = {};
     const refreshes = [];
     const requests = [];
     let confirm = true;
-    const root = {querySelectorAll:()=>[{id:'chess-related-opening_gambit'}],contains:()=>true,addEventListener:(name,fn,capture)=>{handlers[capture ? name+'Capture' : name]=fn;}};
+    const root = {querySelectorAll:()=>relationships.map(name=>({id:`chess-related-${name}`})),contains:()=>true,addEventListener:(name,fn,capture)=>{handlers[capture ? name+'Capture' : name]=fn;}};
     globalThis.window = {apex:{
         item:name=>({getValue:()=>values[name],setValue:value=>{values[name]=value;}}),
-        region:name=>({refresh:()=>refreshes.push(name)}),
+        region:name=>({refresh:()=>refreshes.push({name,version:values[`P${page}_ROW_VERSION`]})}),
         jQuery:()=>({on:(name,fn)=>{handlers[name]=fn;}}),
         message:{confirm:(_text,fn)=>fn(confirm),alert:()=>{},showErrors:()=>{}},
         server:{process:(name,args,callbacks)=>requests.push({name,args,callbacks})}
     }};
-    installRelationships({page:11,entity:'opening'},root);
+    installRelationships({page,entity},root);
     const click = (selector,dataset,intercept=false) => {
         const event={target:{closest:name=>name===selector?{dataset}:null}};
         handlers.clickCapture(event);
@@ -39,9 +43,54 @@ test('only matching open drawer adopts exact returned origin version',()=>{
     }
     f.close(f.result);
     assert.equal(f.values.P11_ROW_VERSION,'4');assert.equal(f.values.P11_NAME,'Unsaved title');
-    assert.deepEqual(f.refreshes,['chess-related-opening_gambit']);
+    assert.deepEqual(f.refreshes,[{name:'chess-related-opening_gambit',version:'4'}]);
     f.close({...f.result,P221_RD_EXPECTED:'4',P221_RD_NEW_VERSION:99});
     assert.equal(f.values.P11_ROW_VERSION,'4'); // consumed once
+});
+
+test('Video mutations target the selected relationship and renew all signed controls',()=>{
+    const relationships = ['video_opening','video_gambit','video_variation'];
+    const f = fixture(41,'video',relationships);
+    const refreshesAt = version => relationships.map(relationship=>({
+        name:`chess-related-${relationship}`,version:String(version)
+    }));
+    for (const relationship of relationships) {
+        const version = Number(f.values.P41_ROW_VERSION);
+        const token = `token-${relationship}`;
+        const refreshStart = f.refreshes.length;
+        f.click('[data-chess-drawer]',{chessDrawer:relationship,token},true);
+        const result = {
+            P121_RD_REL:relationship,
+            P121_RD_ID:'7',
+            P121_RD_EXPECTED:String(version),
+            P121_RD_TOKEN:token,
+            P121_RD_NEW_VERSION:version+1
+        };
+        for (const other of relationships.filter(name=>name!==relationship)) {
+            f.close({...result,P121_RD_REL:other});
+        }
+        assert.equal(f.refreshes.length,refreshStart);
+        f.close(result);
+        assert.deepEqual(f.refreshes.slice(refreshStart),refreshesAt(version+1));
+
+        f.click('[data-chess-unlink]',{chessUnlink:relationship,target:'29',label:'Subject'});
+        const request = f.requests.at(-1);
+        assert.equal(request.args.x01,relationship);
+        assert.equal(request.args.x02,'29');
+        request.callbacks.success({relationship,version:version+2});
+        request.callbacks.complete();
+        assert.equal(f.values.P41_ROW_VERSION,String(version+2));
+        assert.deepEqual(f.refreshes.slice(refreshStart),[
+            ...refreshesAt(version+1),...refreshesAt(version+2)
+        ]);
+    }
+});
+
+test('editing a related record without changing the origin version refreshes its report only',()=>{
+    const f=fixture(11,'opening',['opening_gambit','opening_video','opening_alias']);
+    f.click('[data-chess-drawer]',{chessDrawer:'opening_gambit',token:'signed-token'});
+    f.close({...f.result,P221_RD_NEW_VERSION:3});
+    assert.deepEqual(f.refreshes,[{name:'chess-related-opening_gambit',version:'3'}]);
 });
 
 test('cancel performs no writes, explicit unlink uses row identity and serialises writes',()=>{
@@ -54,7 +103,7 @@ test('cancel performs no writes, explicit unlink uses row identity and serialise
     f.click('[data-chess-unlink]',{...row,target:'30'});assert.equal(f.requests.length,1);
     request.callbacks.success({relationship:'opening_gambit',version:4});request.callbacks.complete();
     assert.equal(f.values.P11_ROW_VERSION,'4');assert.equal(f.values.P11_NAME,'Unsaved title');
-    assert.deepEqual(f.refreshes,['chess-related-opening_gambit']);
+    assert.deepEqual(f.refreshes,[{name:'chess-related-opening_gambit',version:'4'}]);
     assert.equal(f.handlers['apexbeforepagesubmit.chessRelationships'](),undefined);
 });
 

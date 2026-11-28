@@ -170,3 +170,81 @@ def test_default_videos_precede_eco_codes_and_private_layouts_are_preserved() ->
                         assert columns.index("VIDEO_COUNT") + 1 == columns.index("ECO_CODES")
     private = "wwv_flow_imp_page.create_worksheet_rpt(\n p_id=>wwv_flow_imp.id(1)\n,p_application_user=>'SAVED_USER'\n,p_report_columns=>'ECO_CODES:NAME'\n);"
     assert videos.order_default_report(private) == private
+
+
+@pytest.mark.parametrize("number", (11, 21, 211, 221))
+def test_parent_report_opens_selected_variation_in_authorised_native_editor(
+    number: int,
+) -> None:
+    """The edit action uses the row key and preserves the existing View route."""
+    source = (ROOT / "apex/orac_chess_explorer.sql").read_text()
+    recovery = (ROOT / "apex/recovery/orac_chess_admin_readonly.sql").read_text()
+    section = page(source, number)
+    plug = next(
+        block for block in re.finditer(r"create_page_plug\(.*?\n\);", section, re.S)
+        if value(block[0], "region_name") == "subject_variations"
+    )
+    report = section[plug.end():].split("wwv_flow_imp_page.create_page_plug(", 1)[0]
+    worksheet = re.search(r"create_worksheet\(.*?\n\);", report, re.S)[0]
+    assert value(worksheet, "detail_link_text") == "Edit"
+    assert value(worksheet, "show_detail_link") == "C"
+    assert value(worksheet, "detail_link") == (
+        r"f?p=&APP_ID.:31:&APP_SESSION.::&DEBUG.:31:P31_VARIATION_ID,P31_VIEW_MODE:"
+        r"\#VARIATION_ID#\,EDIT"
+    )
+    assert "p_detail_link_auth_scheme=>wwv_flow_imp.id(21969436581161538)" in worksheet
+    assert "P31_VARIATION_ID,P31_VIEW_MODE:#VARIATION_ID#,VIEW" in report
+    if number in (11, 211):
+        assert (
+            f"v.gambit_id in (select gambit_id from orac_chess.chess_opening_gambit_v "
+            f"where opening_id=:P{number}_OPENING_ID)" in decode(plug[0], "plug_source")
+        )
+    assert "p_detail_link" not in page(recovery, number)
+    assert "Refresh variations after edit" not in page(recovery, number)
+
+    region_id = re.search(r"\n p_id=>([^\n]+)", plug[0])[1]
+    refresh = section.split("-- BEGIN VARIATION EDIT REFRESH\n", 1)[1].split(
+        "-- END VARIATION EDIT REFRESH", 1
+    )[0]
+    assert "p_triggering_element_type=>'REGION'" in refresh
+    assert f"p_triggering_region_id=>{region_id}" in refresh
+    assert "p_bind_event_type=>'apexafterclosedialog'" in refresh
+    assert 'String(this.data.dialogPageId) === "31"' in refresh
+    assert "this.data.P31_VARIATION_ID" in refresh
+    assert "p_action=>'NATIVE_REFRESH'" in refresh
+    assert f"p_affected_region_id=>{region_id}" in refresh
+    assert "p_dialog_chained=>'N'" in page(source, 31)
+
+
+@pytest.mark.parametrize("subject", ("opening", "gambit", "variation"))
+def test_video_page_report_drawer_and_unlink_use_the_same_subject_type(subject: str) -> None:
+    """A shared video keeps distinct report, link and unlink identities by subject type."""
+    source = (ROOT / "apex/orac_chess_explorer.sql").read_text()
+    video_page = page(source, 41)
+    report = next(
+        block for block in re.findall(r"create_page_plug\(.*?\n\);", video_page, re.S)
+        if value(block, "region_name") == f"chess-related-video_{subject}"
+    )
+    body = decode(report, "plug_source")
+    assert re.findall(r"chess_video_(opening|gambit|variation)_v", body) == [subject]
+    assert f"m.{subject}_id=t.{subject}_id where m.video_id=:P41_VIDEO_ID" in body
+    assert f'data-chess-unlink="video_{subject}"' in body
+    assert f"p_triggering_element=>'#chess-related-video_{subject}'" in body
+    for number, name in [(41, "RELATIONSHIP_UNLINK"), (121, "Link selected record")]:
+        process = next(
+            block
+            for block in re.findall(
+                r"create_page_process\(.*?\n\);", page(source, number), re.S
+            )
+            if value(block, "process_name") == name
+        )
+        match = re.search(
+            rf"when 'video_{subject}' then[^;]+", decode(process, "process_sql_clob")
+        )
+        assert match and f"chess_admin_api.link_video_{subject}(" in match[0]
+    branch = next(
+        branch for branch in videos.listing_query().split("\nunion all\n")
+        if f":P122_SUBJECT_TYPE='{subject.upper()}'" in branch
+    )
+    assert f"chess_video_{subject}_v m" in branch
+    assert f"m.{subject.upper()}_ID=to_number(:P122_SUBJECT_ID" in branch

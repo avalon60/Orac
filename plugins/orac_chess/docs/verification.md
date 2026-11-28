@@ -3076,3 +3076,84 @@ and `git diff --check` passes. The top action has not been rendered or checked
 on the reported device; no device-specific root cause or live fix is claimed.
 The currently installed DEV application remains at the successful Alias repair
 and numeric-navigation deployment recorded above.
+
+### ORAC-CHESS-17 — Variation editing and video association checks
+
+Pages 11, 21, 211 and 221 use a native interactive report row link to the
+existing Variation editor on page 31. The link requires **Administration
+Rights** and passes the selected variation ID in EDIT mode. The close action
+refreshes the source Variations report when page 31 returns a variation ID
+through its native close process. The generated recovery export retains the
+same content as before this change.
+
+The packaged and 27 November archived exports use distinct association views
+for the three Video page regions. Repository tests verify that each region
+routes through its corresponding mapping. The seed contains seven shared-video
+overlaps across subject types.
+
+Viewer, ECO and recovery generation checks passed. The seven-file Python
+selection passed 82 tests. Four Query Chess callback tests and three Variation
+popup LOV tests also failed against the pre-change working-tree exports. All
+46 browser module tests passed.
+
+Development verification remains pending. The available SQLcl connection could
+read the APEX 24.2 export API signatures but lacked access to the private report
+metadata and association views. The browser reached the sign-in page.
+
+- Run `db/acceptance/verify_subject_videos.sql` using the approved development
+  principal. Its rollback-only fixture links and unlinks one shared video for
+  an opening, gambit and variation and compares the exact associations after
+  each operation and after duplicate and stale requests.
+- In the authorised development application, compare the Video page regions,
+  numeric counts and **Linked videos** with the subject/video pair identities
+  after each link or unlink. Record any installed-export drift and compare
+  requests and region refreshes with those identities.
+- After an approved development import, exercise **Edit** on all four
+  parent reports, including a gambit-owned variation shown under an opening.
+  Check the selected row, native modal URL, validation, save, reopen and cancel.
+  Verify that the parent page or nested drawer stays open with only its
+  Variations report refreshed and check that the reader and recovery surfaces
+  omit the action.
+
+The authorised scoped import on 28 November used a fresh rollback export and the
+receipt-aware installer. The installer initially set the application name to its
+alias. A corrective import restored **Orac Chess Explorer**. A fresh export
+verified application 10030 in workspace ORAC with parsing schema ORAC_APX_PUB.
+Only pages 11, 21, 211 and 221 differed from the rollback export. All four
+contained the new authorised native row link and report refresh action.
+
+The rollback-only fixture connected as SYSTEM in FREEPDB1, then waited on an
+Oracle transaction row lock held by another session. The SQLcl process was
+cancelled before the fixture reported a result. Authenticated browser acceptance
+remains pending.
+
+The 28 November retry of the DEV rollback-only fixture completed with
+`CHESS_SUBJECT_VIDEO_ACCEPTANCE_PASSED`. It checked exact Opening, Gambit and
+Variation associations after each mutation. In the authenticated browser,
+**Edit** on the French Defense Opening and Alapin Gambit Variations reports
+opened the selected Alapin Gambit main line in the full Variation editor.
+Cancel closed the Gambit editor and returned to the originating report.
+Nested drawer paths, Save and browser-level video mutation remain to be checked.
+
+Authenticated follow-up confirmed that saving an edit to a disposable
+Variation refreshes the originating Opening Variations report, and that
+Cancel discards a subsequent unsaved name change. The main Variations form
+could create the fixture when the owner was selected explicitly. Both Create
+variation paths tried from the Opening report returned ORA-20022 (choose
+exactly one owner opening or gambit).
+
+A disposable Video linked successfully to the disposable Opening and the
+Gambits tab initially showed zero links. The Variation picker did not commit
+its selection, and the Opening unlink was still visible afterward. The
+three-type browser sequence could not be completed. Independently the
+rollback-only API sequence passed. The temporary Opening, Variation and
+Video are labelled ORAC-CHESS-17 temporary acceptance in DEV.
+
+After linking the temporary Opening, the browser still showed the previous
+video row version in the Variation tab's signed Link Existing URL. All Video
+association controls are signed against the same origin version, so updating
+the row-version item and refreshing a single region left sibling controls
+signed against the old version. The shared browser module now refreshes the
+association regions whenever the origin version advances. Same-version
+returns only refresh the originating region. Focused tests confirm that
+refresh requests use the new version and mutations target a single association.

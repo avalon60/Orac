@@ -13,6 +13,40 @@ import re
 from pathlib import Path
 
 
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from orac_chess.tools.entity_navigation import quote
+from orac_chess.tools.relationship_drawers import BLOCK, set_value, value
+
+
+def strip_variation_edit_links(source: str) -> str:
+    """Remove generated row links and refresh actions before cloning or recovery.
+
+    Args:
+        source: Chess Explorer APEX export SQL.
+
+    Returns:
+        Export SQL with the original Variations report configuration.
+    """
+
+    def remove(match: re.Match[str]) -> str:
+        block = match[0]
+        if match[1] != "worksheet" or value(block, "detail_link") != r"f?p=&APP_ID.:31:&APP_SESSION.::&DEBUG.:31:P31_VARIATION_ID,P31_VIEW_MODE:\#VARIATION_ID#\,EDIT":
+            return block
+        block = set_value(block, "show_detail_link", quote("N"))
+        return re.sub(r"\n,p_detail_link(?:_\w+)?=>[^\n]*", "", block)
+
+    source = re.sub(
+        r"-- BEGIN VARIATION EDIT REFRESH\n.*?-- END VARIATION EDIT REFRESH\n",
+        "",
+        source,
+        flags=re.S,
+    )
+    return re.sub(BLOCK, remove, source, flags=re.S)
+
+
+
 def generate(root: Path) -> dict[Path, str]:
     """Create deterministic recovery assets from current public contracts."""
     target = root / 'db/recovery/mle'
@@ -32,7 +66,7 @@ def generate(root: Path) -> dict[Path, str]:
         source = source_path.read_text()
         source = re.sub(r'    chess_admin_tapi\.(?:save|delete)_\w+\([^\n]+\);', unavailable.strip().removesuffix('end;').rstrip(), source)
         assets[target / f'chess_{entity}_api.sql'] = source
-    source = (root / 'apex/orac_chess_explorer.sql').read_text()
+    source = strip_variation_edit_links((root / 'apex/orac_chess_explorer.sql').read_text())
     # Withdrawal must describe the actual read-only writer state on the home page.
     source = source.replace(
         'Maintain openings, gambits, games, variations and their instructional material. PGN is validated before saving.',

@@ -747,9 +747,14 @@ Edit links retain their original keys. The hidden External Video ID stores a
 YouTube video ID or the complete URL for other platforms. Filtering, sorting and download behaviour must be checked
 in the installed application before relying on name-based semantics.
 
-On Opening, select a name in **Variations** to open the existing Variation
-slide-out drawer. The selected line uses its protected variation ID; the
-Gambit Variations report continues to show plain names.
+On Opening and Gambit, select a name in **Variations** to view the selected
+line. Users with **Administration Rights** can select **Edit** on the same
+row, including while viewing the parent and in the Opening and Gambit
+relationship drawers. An Opening can also list variations owned by its linked
+gambits. **Edit** opens the selected variation in the existing editor
+with its saved owner. **Save** applies the usual PGN validation and refreshes
+the originating Variations report, preserving the parent page or drawer.
+**Cancel** discards changes. The read-only recovery application omits **Edit**.
 
 Maintenance actions remain visible while selecting or scrolling content. Opening,
 Gambit and Concept use a fixed bottom action bar with space reserved beneath the
@@ -782,9 +787,11 @@ in the header. Both open native right drawers. Link Existing excludes current
 associations; searching or choosing alone performs no write. Confirm **Link** to
 add the association. Create New reuses the existing entity form and saves the new
 record and association atomically. Validation errors remain in the drawer;
-Cancel closes it without writing. Successful actions close the drawer and refresh
-only the originating report, retaining unsaved parent fields. The parent accepts
-only an exact matching signed origin and observed-version return.
+Cancel closes it without writing. Successful actions close the drawer and
+refresh the originating report. When the parent's row version changes, the
+other association reports also refresh to renew their signed controls. Unsaved
+parent fields are retained. The parent accepts only a return matching the
+signed origin and observed version.
 
 | Origin | Association reports with Link Existing / Create New |
 | --- | --- |
@@ -805,8 +812,8 @@ All mutations require the explicit EDIT render and Administration Rights.
 VIEW hides association mutators; signed server checks also reject forged or
 missing drawer contexts. Legacy link items/processes remain hidden compatibility
 definitions so existing item references resolve; the permanent inline forms are
-not rendered. The maintained generator is `tools/relationship_drawers.py`, applied
-last by `tools/generate_viewer_apex.py`. Native wrappers 211/221/231/241/251 reuse
+not rendered. The maintained generator is `tools/relationship_drawers.py`, called
+by `tools/generate_viewer_apex.py` before report enhancements. Native wrappers 211/221/231/241/251 reuse
 forms 11/21/31/41/51; page121 is the shared Link/Alias drawer. No database schema or
 knowledge-model change is involved.
 
