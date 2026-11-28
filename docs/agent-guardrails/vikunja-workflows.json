@@ -1,0 +1,14 @@
+{
+  "targets": {
+    "orac-chess-explorer": {
+      "view_name": "Kanban",
+      "view_id": 16,
+      "ready": "To-Do",
+      "ready_id": 10,
+      "doing": "Doing",
+      "doing_id": 11,
+      "review": "Review",
+      "review_id": 19
+    }
+  }
+}
