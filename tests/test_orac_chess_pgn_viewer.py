@@ -8,9 +8,11 @@
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 from pathlib import Path
+import posixpath
 import re
 import subprocess
 
@@ -45,6 +47,47 @@ def test_export_matches_sources_and_asset_bytes() -> None:
     assert not any('assets/pieces/' in name for name in found)
 
 
+@pytest.mark.parametrize('filename', ('orac_chess_explorer.sql', 'recovery/orac_chess_admin_readonly.sql'))
+def test_physical_pages_resolve_content_addressed_viewer(filename: str) -> None:
+    """Verify the active graph in each export, including the three physical drawer clones."""
+    source = (PLUGIN / 'apex' / filename).read_text(encoding='utf-8')
+    page_modes = {11: 11, 21: 21, 22: 22, 31: 31, 61: 61, 211: 11, 221: 21, 231: 31}
+    prefixes = set()
+    for page, mode in page_modes.items():
+        section = source.split(f'prompt --application/pages/page_{page:05d}\n', 1)[1]
+        section = section.split('prompt --application/pages/', 1)[0]
+        assert f'data-orac-pgn data-page="{mode}"' in section
+        stylesheet, = re.findall(r'#APP_FILES#(pgn/[a-f0-9]{16})/browser/viewer\.css', section)
+        bootstrap, = re.findall(r'#APP_FILES#(pgn/[a-f0-9]{16})/browser/bootstrap\.mjs', section)
+        assert stylesheet == bootstrap
+        prefixes.add(bootstrap)
+    prefix, = prefixes
+
+    files = {}
+    for block in source.split('wwv_flow_imp.g_varchar2_table := wwv_flow_imp.empty_varchar2_table;\n')[1:]:
+        record = block.split('\n);', 1)[0]
+        name = re.search(rf",p_file_name=>'{prefix}/([^']+)'", record)
+        if name:
+            encoded = ''.join(re.findall(r"g_varchar2_table\(\d+\) := '([A-Fa-f0-9]+)'", record))
+            assert name[1] not in files
+            files[name[1]] = bytes.fromhex(encoded)
+
+    digest = hashlib.sha256()
+    for name, contents in sorted(files.items()):
+        digest.update(name.encode() + b'\0' + hashlib.sha256(contents).digest())
+        if name.endswith(('.js', '.mjs', '.css')):
+            for relative in re.findall(r"""(?:from\s+|@import\s+url\()['"](\.\.?/[^'"]+)['"]""", contents.decode()):
+                target = posixpath.normpath(posixpath.join(posixpath.dirname(name), relative))
+                assert target in files
+    assert prefix == f'pgn/{digest.hexdigest()[:16]}'
+    for name in ('browser/viewer.css', 'browser/viewer.mjs'):
+        assert files[name] == (PLUGIN / name).read_bytes()
+    for address, path in re.findall(r"""#APP_FILES#(pgn/[a-f0-9]{16})/([^'"\s,;]+)""", source):
+        assert address == prefix
+        assert path in files
+    assert source.count(f'#APP_FILES#{prefix}/browser/navigation.mjs') == 19
+
+
 def test_callbacks_use_existing_views_and_bounded_metadata() -> None:
     """Read callbacks select complete CLOBs only for a scoped chosen line."""
     for page in GEN.EXPLORER_PAGES:
@@ -75,7 +118,7 @@ def test_viewer_navigation_and_disposal_contract() -> None:
     """Exercise public viewer state transitions against an isolated render boundary."""
     result = subprocess.run(['node', str(PLUGIN / 'browser/viewer.test.mjs')], capture_output=True, text=True, check=False)
     assert result.returncode == 0, result.stdout + result.stderr
-    assert '# pass 3' in result.stdout
+    assert 'Reset after Flip restores the setup FEN and White orientation' in result.stdout
 
 
 def test_adapter_stale_response_and_dialog_cleanup_contract() -> None:

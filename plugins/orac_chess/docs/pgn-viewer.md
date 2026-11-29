@@ -24,12 +24,23 @@ may contain paired `SetUp "1"` and `FEN` headers; the validated FEN sets the ini
 board position. Invalid or empty PGN clears the board. **Save**, conditional
 **Delete**, and **Cancel** remain visible below every selection.
 
-Choose a line, then use **First**, **Previous**, **Next**, **Last**, or select a
-move directly. **Flip** changes the board orientation; **Reset** restores the
-initial position and White orientation. With focus inside the viewer, Left and
-Right navigate; Home and End select the first and last position. Editing a PGN
-textarea does not trigger those shortcuts. The move list and board mark the
-current move. No autoplay, move input, engine, analysis or evaluation is supplied.
+Choose a line, then use **Previous** and **Next** to step one half-move at a
+time. These buttons have 48 CSS pixel minimum touch targets. **First** and
+**Last** sit in a separate row. The board and controls stack in narrow regions,
+and long move lists scroll independently. You can also select a move directly.
+**Flip** keeps the current move and changes the orientation. **Reset** restores
+the initial position and White orientation.
+
+With focus on the viewer or one of its buttons, press Left or Right to step,
+Home to jump to the initial position, or End to jump to the last move. The PGN
+editor, line selectors and other page controls keep their usual keyboard
+behaviour. The move list and board mark the current move.
+
+Run `node plugins/orac_chess/browser/tests/viewer-rendered.mjs` to check the
+fixture in headless Chrome with desktop, tablet and phone dimensions. Set
+`ORAC_PGN_CHROME` if the browser executable is named differently. The test uses
+a temporary local server and checks touch taps, keyboard focus, the 160-half-move
+fixture, and independent viewer instances.
 
 On pages 11, 21 and 22, principal and child lines are grouped in the selector. Child labels distinguish
 an alternative from a continuation and give its branch half-move count. Each

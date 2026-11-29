@@ -8,6 +8,15 @@ import {Chessboard} from '../vendor/cm-chessboard-8.15.4/src/Chessboard.js';
 import {Markers, MARKER_TYPE} from '../vendor/cm-chessboard-8.15.4/src/extensions/markers/Markers.js';
 import {parsePgn} from './model.mjs';
 const assets = new URL('../vendor/cm-chessboard-8.15.4/assets/', import.meta.url).href;
+const controlGroups = [
+    ['steps', [['previous', 'Previous', '←'], ['next', 'Next', '→']]],
+    ['endpoints', [['first', 'First', '⇤'], ['last', 'Last', '⇥']]],
+    ['board-actions', [['flip', 'Flip'], ['reset', 'Reset']]],
+];
+const shortcuts = new Map([
+    ['ArrowLeft', 'previous'], ['ArrowRight', 'next'], ['Home', 'first'], ['End', 'last'],
+]);
+let descriptionId = 0;
 const element = (tag, text, className) => {
     const node = document.createElement(tag);
     if (text !== undefined) node.textContent = text;
@@ -26,28 +35,52 @@ export class PgnViewer {
         this.game = null;
         this.root = element('section', undefined, 'orac-pgn-viewer');
         this.root.tabIndex = 0;
-        this.root.setAttribute('aria-label', 'Chess move viewer. Use left and right arrows to navigate.');
+        this.root.setAttribute('aria-label', 'Chess move viewer');
+        const description = element('p',
+            'Use Left and Right to step through moves, Home for the initial position and End for the last move.');
+        description.id = `orac-pgn-shortcuts-${++descriptionId}`;
+        description.hidden = true;
+        this.root.setAttribute('aria-describedby', description.id);
+        const layout = element('div', undefined, 'orac-pgn-layout');
         this.boardHost = element('div', undefined, 'orac-pgn-board');
         this.status = element('p', 'No PGN available.', 'orac-pgn-status');
         this.status.setAttribute('role', 'status');
         this.controls = element('div', undefined, 'orac-pgn-controls');
         this.buttons = {};
-        for (const [method, label] of [['first','First'],['previous','Previous'],['next','Next'],['last','Last'],['flip','Flip'],['reset','Reset']]) {
-            const button = element('button', label);
-            button.type = 'button';
-            button.setAttribute('aria-label', label + (method === 'flip' ? ' board' : ' position'));
-            button.addEventListener('click', () => this[method]());
-            this.buttons[method] = button;
-            this.controls.append(button);
+        for (const [groupName, controls] of controlGroups) {
+            const group = element('div', undefined, `orac-pgn-control-group orac-pgn-${groupName}`);
+            for (const [method, label, arrow] of controls) {
+                const button = element('button');
+                button.type = 'button';
+                button.setAttribute('aria-label', label + (method === 'flip' ? ' board' : ' position'));
+                const caption = element('span', label);
+                button.append(caption);
+                if (arrow) {
+                    const icon = element('span', arrow);
+                    icon.setAttribute('aria-hidden', 'true');
+                    if (method === 'previous' || method === 'first') button.prepend(icon);
+                    else button.append(icon);
+                }
+                button.addEventListener('click', () => this[method]());
+                this.buttons[method] = button;
+                group.append(button);
+            }
+            this.controls.append(group);
         }
+        this.toolbarButtons = new Set(Object.values(this.buttons));
         this.moves = element('div', undefined, 'orac-pgn-moves');
         this.moves.setAttribute('aria-label', 'Moves');
-        this.root.append(this.boardHost, this.controls, this.status, this.moves);
+        layout.append(this.boardHost, this.controls, this.status, this.moves);
+        this.root.append(description, layout);
         container.append(this.root);
         this.keyHandler = event => {
-            if (event.target.closest('input,textarea,select,[contenteditable="true"]')) return;
-            const method = {ArrowLeft:'previous', ArrowRight:'next', Home:'first', End:'last'}[event.key];
-            if (method) { event.preventDefault(); this[method](); }
+            const method = shortcuts.get(event.key);
+            if (!method || !this.game || event.defaultPrevented || event.isComposing ||
+                event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
+            if (event.target !== this.root && !this.toolbarButtons.has(event.target) &&
+                this.moves.children[Number(event.target.dataset?.ply) - 1] !== event.target) return;
+            event.preventDefault();
+            this[method]();
         };
         this.root.addEventListener('keydown', this.keyHandler);
         this.update();
@@ -85,6 +118,7 @@ export class PgnViewer {
         this.board = null;
         this.game = null;
         this.ply = 0;
+        this.selectedMove = null;
         this.moves.replaceChildren();
         this.boardHost.replaceChildren();
         this.status.textContent = 'No PGN available.';
@@ -113,9 +147,15 @@ export class PgnViewer {
     /** Render the full position and the last move markers. */
     update() {
         const count = this.game?.moves.length || 0;
+        // Some browsers blur the focused button as soon as it becomes disabled.
+        const active = this.root.ownerDocument.activeElement;
+        const ownedFocus = this.toolbarButtons.has(active) && !active.disabled;
         for (const name of ['first','previous']) this.buttons[name].disabled = !this.game || this.ply === 0;
         for (const name of ['next','last']) this.buttons[name].disabled = !this.game || this.ply === count;
         for (const name of ['flip','reset']) this.buttons[name].disabled = !this.game;
+        if (ownedFocus && active.disabled) {
+            this.root.focus({preventScroll: true});
+        }
         if (!this.game) return;
         const move = this.game.moves[this.ply - 1];
         const board = this.board, fen = this.game.positions[this.ply], orientation = this.orientation;
@@ -132,10 +172,13 @@ export class PgnViewer {
             if (move) for (const square of [move.from, move.to]) board.addMarker(MARKER_TYPE.framePrimary, square);
         });
         this.status.textContent = this.ply ? `Move ${move.number}${move.color === 'w' ? '.' : '...'} ${move.san} — ${this.ply} of ${count} half-moves` : `Initial position — ${count} half-moves`;
-        for (const button of this.moves.children) {
-            const current = Number(button.dataset.ply) === this.ply;
-            button.classList.toggle('is-current', current);
-            if (current) button.setAttribute('aria-current', 'step'); else button.removeAttribute('aria-current');
+        const selected = this.moves.children[this.ply - 1];
+        if (selected !== this.selectedMove) {
+            this.selectedMove?.classList.remove('is-current');
+            this.selectedMove?.removeAttribute('aria-current');
+            selected?.classList.add('is-current');
+            selected?.setAttribute('aria-current', 'step');
+            this.selectedMove = selected;
         }
     }
     /** Release observers and event listeners; calling twice is safe. */

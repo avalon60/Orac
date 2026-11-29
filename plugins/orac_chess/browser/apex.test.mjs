@@ -19,7 +19,7 @@ globalThis.TestViewer=class {
  constructor(){this.loaded=[];this.destroyed=false;viewers.push(this);}
  clear(){this.cleared=(this.cleared||0)+1;}
  loadPgn(pgn,fen){this.loaded.push(pgn);(this.fens ??= []).push(fen);return true;}
- goToMove(){}
+ goToMove(ply){(this.positions ??= []).push(ply);}
  destroy(){this.destroyed=true;}
 };
 globalThis.document={createElement:tag=>new Node(tag)};
@@ -94,6 +94,7 @@ test('Explorer pages group principal and children and validate complete selected
   assert.equal(pending.at(-1).args.x02,1);
   pending.at(-1).callbacks.success({id:1,pgn:'1. e4 e5 *'});await settle();
   assert.deepEqual(viewer.loaded,['1. e4 e5 *','1. e4 c5 *']);
+  assert.equal(viewer.positions.at(-1),1);
   select.events.change();pending.at(-1).callbacks.success({id:2,name:'Invalid',parentId:1,rootId:1,kind:'ALTERNATIVE',branchPly:1,pgn:'1. d4 d5 *'});await settle();
   pending.at(-1).callbacks.success({id:1,pgn:'1. e4 e5 *'});await settle();
   assert.equal(viewer.loaded.length,2);

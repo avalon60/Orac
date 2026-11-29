@@ -11,8 +11,10 @@ function viewer() {
  Object.assign(value,{game:parsePgn('1. e4 e5 2. Nf3 Nc6 *'),ply:0,orientation:'w',destroyed:false,
   buttons:Object.fromEntries(['first','previous','next','last','flip','reset'].map(key=>[key,{}])),
   status:{textContent:''}, moves:{children:[],replaceChildren(){}},boardHost:{replaceChildren(){}},
-  root:{removeEventListener(){calls.push('unlisten');},remove(){calls.push('remove');}},
+  root:{ownerDocument:{activeElement:null},focus(options){calls.push(options);},
+   removeEventListener(){calls.push('unlisten');},remove(){calls.push('remove');}},
   board:{setPosition(fen){calls.push(fen);},setOrientation(color){calls.push(color);},removeMarkers(){},addMarker(){},destroy(){calls.push('destroy');}}});
+ value.toolbarButtons=new Set(Object.values(value.buttons));
  return {value,calls};
 }
 test('Navigation is bounded, direct, reversible and instance-local',async()=>{
@@ -24,6 +26,40 @@ test('Navigation is bounded, direct, reversible and instance-local',async()=>{
  a.goToMove(NaN);assert.equal(a.ply,4);assert.equal(b.ply,0);
  a.flip();assert.equal(a.orientation,'b');assert.equal(b.orientation,'w');
  a.reset();assert.equal(a.orientation,'w');assert.equal(a.ply,0);
+});
+test('Boundary navigation restores focus only when an owned active button is disabled',()=>{
+ const {value,calls}=viewer(), {value:other}=viewer();
+ value.root.ownerDocument.activeElement=value.buttons.next;
+ value.last();
+ assert.equal(value.buttons.next.disabled,true);
+ assert.deepEqual(calls,[{preventScroll:true}]);
+ value.root.ownerDocument.activeElement=other.buttons.previous;
+ other.buttons.previous.disabled=true;
+ value.first();
+ assert.equal(value.buttons.previous.disabled,true);
+ assert.equal(calls.length,1);
+});
+test('A loaded zero-move model disables both navigation boundaries',()=>{
+ const {value}=viewer();
+ value.game={positions:[value.game.initialFen],moves:[]};
+ value.first();
+ assert.ok(['first','previous','next','last'].every(name=>value.buttons[name].disabled));
+ assert.equal(value.buttons.reset.disabled,false);
+});
+test('Reset after Flip restores the setup FEN and White orientation',async()=>{
+ const {value,calls}=viewer();
+ const fen='8/8/8/8/8/8/4K3/7k w - - 0 1';
+ value.game=parsePgn(`[SetUp "1"]\n[FEN "${fen}"]\n1. Kf3 *`,fen);
+ value.next();
+ value.flip();
+ assert.equal(value.orientation,'b');
+ assert.equal(value.ply,1);
+ assert.equal(value.buttons.reset.disabled,false);
+ value.reset();
+ await value.renderTask;
+ assert.equal(value.ply,0);
+ assert.equal(value.orientation,'w');
+ assert.deepEqual(calls,[fen,'w']);
 });
 test('Failure clears previous board and all navigation; destroy is idempotent',async()=>{
  const {value,calls}=viewer();value.last();
