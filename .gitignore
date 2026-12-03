@@ -80,5 +80,8 @@ resources/downloads/apex/*.zip
 /.agents/skills/plsql-code-review/
 /.agents/skills/python-code-review/
 /.agents/skills/apex-application-id-allocation/
+/.agents/skills/vikunja-ticket-interviewer/
+/.agents/skills/maintain-vikunja-targets/
+/.agents/skills/vikunja-implement/
 /web/.agents/skills/application-surface-onboarding/
 # END AVALON CODEX SDK GENERATED FILES

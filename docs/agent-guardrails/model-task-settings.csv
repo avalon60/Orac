@@ -1,7 +1,7 @@
 profile,role,model,reasoning,enabled
-balanced,planner,gpt-6.2-sol,medium,true
+balanced,planner,gpt-6.2-sol,low,true
 balanced,implementer,gpt-6.2-sol,low,true
-balanced,reviewer,gpt-6.2-sol,low,false
+balanced,reviewer,gpt-6.2-sol,low,true
 economy,planner,gpt-6.2-terra,high,true
 economy,implementer,gpt-6.2-terra,medium,true
 economy,reviewer,gpt-6.2-terra,medium,false
