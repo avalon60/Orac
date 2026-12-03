@@ -50,13 +50,13 @@ create or replace package orac_chess.chess_admin_api authid definer as
   -- Link or unlink explicit identities atomically; increment affected aggregate versions.
   procedure link_concept_variation(p_concept_id number, p_variation_id number, p_expected_version number, p_link boolean, p_new_version out number);
   -- Link or unlink explicit identities atomically; increment affected aggregate versions.
-  procedure link_video_opening(p_video_id number, p_opening_id number, p_expected_version number, p_link boolean, p_new_version out number);
+  procedure link_video_opening(p_video_id number, p_opening_id number, p_expected_version number, p_link boolean, p_new_version out number, p_start_offset_seconds in number default null);
   -- Link or unlink explicit identities atomically; increment affected aggregate versions.
-  procedure link_video_gambit(p_video_id number, p_gambit_id number, p_expected_version number, p_link boolean, p_new_version out number);
+  procedure link_video_gambit(p_video_id number, p_gambit_id number, p_expected_version number, p_link boolean, p_new_version out number, p_start_offset_seconds in number default null);
   -- Link edits increment both the video and concept under the shared control lock.
-  procedure link_video_concept(p_video_id number, p_concept_id number, p_expected_version number, p_link boolean, p_new_version out number);
+  procedure link_video_concept(p_video_id number, p_concept_id number, p_expected_version number, p_link boolean, p_new_version out number, p_start_offset_seconds in number default null);
   -- Link or unlink explicit identities atomically; increment affected aggregate versions.
-  procedure link_video_variation(p_video_id number, p_variation_id number, p_expected_version number, p_link boolean, p_new_version out number);
+  procedure link_video_variation(p_video_id number, p_variation_id number, p_expected_version number, p_link boolean, p_new_version out number, p_start_offset_seconds in number default null);
   -- Link or unlink explicit identities atomically; increment affected aggregate versions.
   procedure link_image_opening(p_image_id number, p_opening_id number, p_expected_version number, p_link boolean, p_new_version out number);
   -- Link or unlink explicit identities atomically; increment affected aggregate versions.
@@ -78,8 +78,12 @@ create or replace package orac_chess.chess_admin_api authid definer as
     p_new_version out number);
   procedure delete_content_source(p_creator in varchar2, p_expected_version in number);
   -- Atomically create/link videos; both observed aggregate versions are required. Caller owns transaction.
-  procedure set_subject_video_link(p_subject_type in varchar2, p_subject_id in number, p_expected_subject_version in number, p_video_id in number, p_expected_video_version in number, p_link in boolean, p_new_subject_version out number, p_new_video_version out number);
-  procedure create_video_for_subject(p_platform in varchar2, p_external_video_id in varchar2, p_video_url in varchar2, p_title in varchar2, p_creator in varchar2, p_description in clob, p_duration_seconds in number, p_published_on in date, p_subject_type in varchar2, p_subject_id in number, p_expected_subject_version in number, p_video_id out number, p_new_subject_version out number, p_new_video_version out number);
+  procedure set_subject_video_link(p_subject_type in varchar2, p_subject_id in number, p_expected_subject_version in number, p_video_id in number, p_expected_video_version in number, p_link in boolean, p_new_subject_version out number, p_new_video_version out number, p_start_offset_seconds in number default null);
+  procedure create_video_for_subject(p_platform in varchar2, p_external_video_id in varchar2, p_video_url in varchar2, p_title in varchar2, p_creator in varchar2, p_description in clob, p_duration_seconds in number, p_published_on in date, p_subject_type in varchar2, p_subject_id in number, p_expected_subject_version in number, p_video_id out number, p_new_subject_version out number, p_new_video_version out number, p_start_offset_seconds in number default null);
+  procedure set_video_link_offset(
+    p_subject_type in varchar2, p_subject_id in number, p_expected_subject_version in number,
+    p_video_id in number, p_expected_video_version in number, p_start_offset_seconds in number,
+    p_new_subject_version out number, p_new_video_version out number);
 end chess_admin_api;
 /
 --rollback select 1/0 from dual;

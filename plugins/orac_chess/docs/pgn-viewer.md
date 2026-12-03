@@ -51,6 +51,17 @@ It starts at the branch position; **Return to principal line** selects the root.
 A contradictory relationship is unavailable with an explanatory message. Missing
 and invalid PGNs clear the previous board and disable move navigation.
 
+In the selector, **principal line** means the root line for that subject. For
+the Tennison Gambit it stops at the defining position after `2.Nf3`. The
+`1.Nf3 d5 2.e4` move order is an **alternative** starting at half-move 0,
+and **Brigg's Trap** is a **continuation** starting at half-move 3.
+
+The **Intercontinental Ballistic Missile Trap** is a continuation under
+**Tennison Gambit via 1.Nf3**. It starts at half-move 3 and runs through
+`8.Qxd8`. **Return to principal line** goes back to the Tennison root.
+The variation annotation records the short name **ICBM Trap**, the alternate
+name **ICBM Gambit**, and the tactics behind White's queen capture.
+
 ## Browser contract
 
 `browser/model.mjs` builds SAN/UCI moves and an initial plus one six-field FEN

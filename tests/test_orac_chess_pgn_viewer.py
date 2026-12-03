@@ -111,7 +111,7 @@ def test_browser_model_contract() -> None:
     """Exercise actual shipped model modules with legal and malformed PGNs."""
     result = subprocess.run(['node', str(PLUGIN / 'browser/model.test.mjs')], capture_output=True, text=True, check=False)
     assert result.returncode == 0, result.stdout + result.stderr
-    assert '# pass 21' in result.stdout
+    assert 'Corrected defining lines replay with their named continuations' in result.stdout
 
 
 def test_viewer_navigation_and_disposal_contract() -> None:

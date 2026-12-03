@@ -22,14 +22,15 @@ def test_consumer_grants_are_only_explicit_reads_and_public_apis() -> None:
     assert len(bridge) == 12
     assert all(privilege == "read" and name.startswith("chess_query_") and name.endswith("_v") for privilege, name in bridge)
     grants = [grant for grant in grants if grant[2] != "orac_plugin"]
-    assert len(grants) == 30
+    assert len(grants) == 32
     assert ('select', 'chess_video_concept_v', 'orac_apx_pub') in grants
+    assert ('select', 'chess_video_platform_v', 'orac_apx_pub') in grants
     assert ('select', 'chess_content_source_v', 'orac_apx_pub') in grants
     assert ('select', 'chess_eco_code_v', 'orac_apx_pub') in grants
     assert all(grantee == 'orac_apx_pub' for _, _, grantee in grants)
     assert {name for privilege, name, _ in grants if privilege == 'execute'} == {
         'chess_admin_api', 'chess_game_api', 'chess_variation_api', 'chess_image_api',
-        'chess_video_metadata_api',
+        'chess_video_metadata_api', 'chess_video_playback',
     }
     assert all(name.endswith('_v') for privilege, name, _ in grants if privilege == 'select')
     assert {privilege for privilege, _, _ in grants} == {'select', 'execute'}
@@ -131,17 +132,157 @@ def test_mle_runtime_is_reproducible_and_ordered_before_writers() -> None:
     assert '-20020' in facade
 
 
-def test_variation_dialog_closes_and_refreshes_and_headers_are_explicit() -> None:
-    """Successful variation actions use modal close and header extraction is opt-in."""
+def test_variation_dialog_closes_and_refreshes() -> None:
+    """Successful variation actions use modal close and refresh the collection."""
     source = (ROOT / 'apex/orac_chess_explorer.sql').read_text()
     pages = dict(zip(*[iter(re.split(r'prompt --application/pages/page_(\d+)\n', source)[1:])]*2))
     assert "p_process_type=>'NATIVE_CLOSE_WINDOW'" in pages['00031']
     assert "p_branch_type=>'REDIRECT_URL'" not in pages['00031']
     assert 'apexafterclosedialog' in pages['00030']
-    assert "p_process_when=>'HEADERS'" in pages['00061']
-    assert ':P61_WHITE_PLAYER is null' in pages['00061']
     assert "p_item_default=>'O'" in pages['00031']
     assert "p_item_default_type=>'STATIC'" not in source
+
+
+def test_game_pgn_header_fill_keeps_edit_form_and_requires_signed_context() -> None:
+    """Bind Fill to a protected read-only callback, keeping Save and Cancel separate."""
+    source = (ROOT / 'apex/orac_chess_explorer.sql').read_text()
+    page = source.split('prompt --application/pages/page_00061\n')[1].split('prompt --application/')[0]
+    buttons = re.findall(r'create_page_button\(.*?\n\);', page, re.S)
+    fill = next(button for button in buttons if "p_button_name=>'HEADERS'" in button)
+    fill_id = re.search(r'p_id=>wwv_flow_imp.id\((\d+)\)', fill)[1]
+    assert "p_button_action=>'DEFINED_BY_DA'" in fill
+    assert any("p_button_action=>'SUBMIT'" in button for button in buttons if "p_button_name=>'SAVE'" in button)
+    assert any("p_button_action=>'REDIRECT_PAGE'" in button for button in buttons if "p_button_name=>'CANCEL'" in button)
+    event = next(event for event in re.findall(r'create_page_da_event\(.*?\n\);', page, re.S)
+                 if f'p_triggering_button_id=>wwv_flow_imp.id({fill_id})' in event)
+    event_id = re.search(r'p_id=>wwv_flow_imp.id\((\d+)\)', event)[1]
+    assert "p_bind_event_type=>'click'" in event
+    action = next(action for action in re.findall(r'create_page_da_action\(.*?\n\);', page, re.S)
+                  if f'p_event_id=>wwv_flow_imp.id({event_id})' in action)
+    assert "p_execute_on_page_init=>'N'" in action
+    assert 'apex.server.process("GAME_PGN_HEADERS"' in action
+    process = next(process for process in re.findall(r'create_page_process\(.*?\n\);', page, re.S)
+                   if "p_process_name=>'GAME_PGN_HEADERS'" in process)
+    assert "p_process_point=>'ON_DEMAND'" in process
+    scheme = next(scheme for scheme in re.findall(r'create_security_scheme\(.*?\n\);', source, re.S)
+                  if "p_name=>'Edit entity 61'" in scheme)
+    scheme_id = re.search(r'p_id=>wwv_flow_imp.id\((\d+)\)', scheme)[1]
+    assert f'p_security_scheme=>wwv_flow_imp.id({scheme_id})' in process
+    guard = process.index("if apex_authorization.is_authorized(''Edit entity 61'') then")
+    assert guard < process.index('orac_chess.chess_game_api.pgn_header(:P61_PGN')
+    pgn = next(item for item in re.findall(r'create_page_item\(.*?\n\);', page, re.S)
+               if "p_name=>'P61_PGN'" in item)
+    assert "p_data_type=>'CLOB'" in pgn
+    assert not re.search(r':P61_\w+\s*:=', process)
+    assert 'sqlerrm' not in process.lower()
+    assert "p_process_when=>'HEADERS'" not in page
+
+    recovery = (ROOT / 'apex/recovery/orac_chess_admin_readonly.sql').read_text()
+    assert "p_button_name=>'HEADERS'" not in recovery
+    assert "p_name=>'Fill empty fields from PGN'" not in recovery
+    assert 'GAME_PGN_HEADERS' not in recovery
+    assert f'p_event_id=>wwv_flow_imp.id({event_id})' not in recovery
+
+
+def test_game_pgn_header_fill_preserves_unsaved_values_and_recovers_from_errors() -> None:
+    """Execute the exported Fill action against the APEX request and item APIs."""
+    import subprocess
+
+    source = (ROOT / 'apex/orac_chess_explorer.sql').read_text()
+    page = source.split('prompt --application/pages/page_00061\n')[1].split('prompt --application/')[0]
+    action = next(action for action in re.findall(r'create_page_da_action\(.*?\n\);', page, re.S)
+                  if 'apex.server.process("GAME_PGN_HEADERS"' in action)
+    code = '\n'.join(re.findall(r"^'((?:[^']|'')*)'[,)]*$", action, re.M)).replace("''", "'")
+    program = r'''
+import assert from "node:assert/strict";
+
+const values = {
+    P61_PGN: "[White \"Player\"]\n1. e4 * " + " ".repeat(40000),
+    P61_WHITE_PLAYER: "",
+    P61_BLACK_PLAYER: "Existing black",
+    P61_EVENT_NAME: "",
+    P61_SITE: "",
+    P61_RESULT_CODE: "",
+    P61_ECO_CODE: "",
+    P61_COMMENTARY: "Unsaved note",
+    P61_VIEW_MODE: "EDIT"
+};
+const button = {disabled: false};
+const results = [], errors = [], writes = [];
+const apex = {
+    item: name => ({
+        getValue: () => values[name],
+        setValue: (value, display) => { values[name] = value; writes.push([name, value, display]); }
+    }),
+    message: {
+        clearErrors: () => { errors.length = 0; },
+        showErrors: entries => errors.push(...entries)
+    },
+    server: {
+        process: (name, data) => {
+            assert.equal(name, "GAME_PGN_HEADERS");
+            for (const item of ["P61_PGN", "P61_GAME_ID", "P61_VIEW_MODE",
+                "P61_VIEW_NONCE", "P61_VIEW_CONTEXT"]) {
+                assert.ok(data.pageItems.includes(item));
+            }
+            assert.ok(!data.pageItems.includes("P61_COMMENTARY"));
+            return new Promise((resolve, reject) => results.push({resolve, reject}));
+        }
+    }
+};
+const click = new Function("apex", "return " + process.argv[1]).bind({triggeringElement: button}, apex);
+const pending = click();
+assert.equal(button.disabled, true);
+await click();
+assert.equal(results.length, 1);
+values.P61_EVENT_NAME = "Entered while waiting";
+results[0].resolve({status: "ok", headers: {
+    P61_WHITE_PLAYER: "Player <One>",
+    P61_BLACK_PLAYER: "PGN black",
+    P61_EVENT_NAME: "PGN event",
+    P61_SITE: null,
+    P61_ECO_CODE: "C20"
+}});
+await pending;
+assert.deepEqual(writes, [
+    ["P61_WHITE_PLAYER", "Player <One>", undefined],
+    ["P61_ECO_CODE", "C20", "C20"]
+]);
+assert.equal(values.P61_BLACK_PLAYER, "Existing black");
+assert.equal(values.P61_EVENT_NAME, "Entered while waiting");
+assert.equal(values.P61_COMMENTARY, "Unsaved note");
+assert.equal(values.P61_VIEW_MODE, "EDIT");
+assert.equal(button.disabled, false);
+assert.equal(errors.length, 0);
+
+const stale = click();
+values.P61_PGN = "New PGN";
+results[1].resolve({status: "ok", headers: {P61_SITE: "Stale"}}); await stale;
+assert.equal(values.P61_SITE, "");
+assert.equal(button.disabled, false);
+
+const invalid = click();
+results[2].resolve({status: "error", message: "Enter a valid, complete PGN and try again."});
+await invalid;
+assert.match(errors[0].message, /valid, complete PGN/);
+assert.equal(errors[0].unsafe, true);
+assert.equal(button.disabled, false);
+
+const failure = click();
+results[3].reject(new Error("Internal failure detail")); await failure;
+assert.match(errors[0].message, /Could not fill/);
+assert.equal(button.disabled, false);
+assert.equal(writes.length, 2);
+
+values.P61_SITE = "Existing site";
+values.P61_RESULT_CODE = "*";
+await click();
+assert.equal(results.length, 4);
+'''
+    subprocess.run(
+        ['node', '--input-type=module', '--eval', program, code],
+        check=True, text=True, timeout=30,
+    )
 
 
 def test_canonical_runtime_is_reapplied_after_withdrawal() -> None:
@@ -194,7 +335,12 @@ def test_video_url_defaults_only_recognised_youtube_ids() -> None:
 
     source = (ROOT / 'apex/orac_chess_explorer.sql').read_text()
     page = source.split(" p_id=>41\n", 1)[1].split('prompt --application/pages/', 1)[0]
-    assert "p_lov=>'STATIC:YouTube;YouTube,TikTok;TikTok,Instagram;Instagram,Twitch;Twitch,Vimeo;Vimeo,Facebook;Facebook'" in page
+    assert "p_lov=>'select platform_label d, platform_value r from orac_chess.chess_video_platform_v order by display_order'" in page
+    platforms = (ROOT / 'db/schema/view/chess_video_platform_v.sql').read_text()
+    assert re.findall(r"select '(\w+)', '\w+', (\d+), '(\w+)' from dual", platforms) == [
+        ('YouTube', '1', 'YOUTUBE'), ('TikTok', '2', 'NONE'), ('Instagram', '3', 'NONE'),
+        ('Twitch', '4', 'TWITCH'), ('Vimeo', '5', 'VIMEO'), ('Facebook', '6', 'NONE'),
+    ]
     assert "p_item_default=>'YouTube'" in page
     action = page.split("p_name=>'Default YouTube video ID'", 1)[1]
     assert "p_triggering_element=>'P41_VIDEO_URL,P41_PLATFORM'" in action
@@ -416,17 +562,21 @@ def test_chess_declared_application_and_exports_use_reserved_id() -> None:
 
 
 def test_subject_video_api_contract_survives_eco_replacement() -> None:
-    """Both install stages expose the same atomic, caller-owned video operations."""
+    """The active API extends the original operations and keeps caller-owned transactions."""
     for package in ('chess_admin_api', 'chess_admin_tapi'):
         for folder in ('package_spec', 'package_body'):
             baseline = (ROOT / f'db/schema/{folder}/{package}.sql').read_text()
             eco = (ROOT / f'db/schema/{folder}/{package}_eco.sql').read_text()
-            for operation in ('set_subject_video_link', 'create_video_for_subject'):
+            for operation in ('set_subject_video_link', 'create_video_for_subject',
+                              'link_video_opening', 'link_video_gambit',
+                              'link_video_concept', 'link_video_variation'):
                 signature = re.search(rf'  procedure {operation}\([^\n]+', baseline).group()
-                assert signature in eco
+                split = signature.rindex(')')
+                expected = signature[:split] + ', p_start_offset_seconds in number default null' + signature[split:]
+                assert expected in eco
+            assert 'procedure set_video_link_offset(' in eco
             if folder == 'package_body':
-                added = baseline.split('  procedure set_subject_video_link(', 1)[1].split(f'end {package};', 1)[0]
-                assert added == eco.split('  procedure set_subject_video_link(', 1)[1].split(f'end {package};', 1)[0]
+                added = eco.split('  procedure set_subject_video_link(', 1)[1].split(f'end {package};', 1)[0]
                 assert not re.search(r'\bcommit\b', added, re.I)
     acceptance = (ROOT / 'db/acceptance/verify_subject_videos.sql').read_text()
     assert '@@verify_subject_videos.sql' in (ROOT / 'db/acceptance/verify_admin_api.sql').read_text()
@@ -451,6 +601,10 @@ def test_related_video_native_lov_searches_only_unlinked_candidates() -> None:
     assert "p_display_as=>'NATIVE_POPUP_LOV'" in drawer
     assert "p_button_name=>'LINK'" in drawer
     assert "p_process_when=>'LINK'" in drawer
+    assert "SAVE_OFFSET" not in drawer
+    assert "P121_RD_ACTION" not in drawer
+    assert "P121_START_AT" in drawer
+    assert "VIDEO_START_CAPABILITY" in drawer
     assert 'not exists (select 1' in drawer
     for subject in ('opening', 'gambit', 'concept'):
         assert f'chess_video_{subject}_v' in drawer
@@ -467,6 +621,8 @@ def test_video_modal_uses_protected_origin_and_safe_subject_links() -> None:
     for page in (41, 241):
         video = source.split(f'prompt --application/pages/page_{page:05d}\n')[1].split('prompt --application/')[0]
         assert "p_page_mode=>'MODAL'" in video
+        assert f"chess_video_playback.parse_clock(:P{page}_START_AT)" in video
+        assert f":P{page}_ORIGIN_NEW_VERSION,l_version,l_start_seconds);" in video
         assert "p_process_type=>'NATIVE_CLOSE_WINDOW'" in video
         assert 'apex.navigation.dialog.cancel(true)' in video
         assert 'create_page_branch(' not in video

@@ -155,6 +155,7 @@ Video associations to openings.
 | --- | --- | --- |
 | `video_id` | `number not null` | N |
 | `opening_id` | `number not null` | N |
+| `start_offset_seconds` | `number`, whole seconds from 0 through 2147483647 | Y |
 
 **Primary key:** `video_id`, `opening_id`.
 
@@ -166,6 +167,7 @@ Video associations to gambits.
 | --- | --- | --- |
 | `video_id` | `number not null` | N |
 | `gambit_id` | `number not null` | N |
+| `start_offset_seconds` | `number`, whole seconds from 0 through 2147483647 | Y |
 
 **Primary key:** `video_id`, `gambit_id`.
 
@@ -179,6 +181,7 @@ administrator; no relationships are inferred or backfilled.
 | --- | --- | --- |
 | `video_id` | `number not null` | N |
 | `concept_id` | `number not null` | N |
+| `start_offset_seconds` | `number`, whole seconds from 0 through 2147483647 | Y |
 
 **Primary key:** `video_id`, `concept_id`, using `chs_vcn_pk_ix`.
 `chs_vcn_concept_ix` supports reverse lookups. Both foreign keys restrict parent
@@ -197,6 +200,7 @@ Video associations to specific named move lines.
 | --- | --- | --- |
 | `video_id` | `number not null` | N |
 | `variation_id` | `number not null` | N |
+| `start_offset_seconds` | `number`, whole seconds from 0 through 2147483647 | Y |
 
 **Primary key:** `video_id`, `variation_id`.
 
@@ -773,9 +777,8 @@ ECO_CODE remains a separate optional classification of that game.
 - Commentary could add source URL/reference, attribution, creation/update timestamps,
   and display order within its owning subject. Images could add source/attribution;
   image associations could add captions and per-subject display order.
-- Video associations could add a nonnegative integral start offset in seconds and
-  per-subject display order. Validate against duration when known. Use positive
-  integral order values, allow ties, and break ties by stable association key.
+- Video associations could add per-subject display order. Use positive integral
+  order values, allow ties, and break ties by stable association key.
 - Follow the existing video timestamp-with-time-zone convention for future audit
   timestamps; the writer maintains update timestamps. Unknown historic provenance
   and timestamps must remain unknown rather than be fabricated.
@@ -1046,3 +1049,21 @@ Opening, Gambit and Variation video links. No duplicate video metadata store or
 new grants are needed. Current catalogue SQL precedes current video SQL so all
 referenced concepts exist before link creation. The [concept guide](concepts.md)
 documents content maintenance and additive video-link policy.
+
+
+## Video playback starts
+
+The Opening, Gambit, Variation and Concept video views append
+`START_OFFSET_SECONDS`. The pair keys and shared Video identity stay intact.
+Null opens the raw URL. Zero explicitly starts at the beginning. Playback
+URLs are generated on read, with the original URL still used for shared
+metadata. When a start is entered for a video with a recorded duration, it
+must be strictly earlier than that duration. Duration edits and clears of
+existing starts remain independent.
+
+`CHESS_VIDEO_PLATFORM_V` supplies the Video platform list and the strategy
+used by `CHESS_VIDEO_PLAYBACK`. The Chess owner grants the read surfaces to
+`ORAC_APX_PUB`. Public admin writes validate the saved platform and URL under
+the Chess control lock. `SET_VIDEO_LINK_OFFSET` checks both endpoint versions,
+writes only the selected pair and increments both versions once on a change.
+The caller owns the transaction.

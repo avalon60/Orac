@@ -11,8 +11,6 @@ from __future__ import annotations
 import argparse
 import re
 from pathlib import Path
-
-
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
@@ -77,6 +75,20 @@ def generate(root: Path) -> dict[Path, str]:
         at = source.index(marker)
         end = source.index('prompt --application/pages/page_', at + len(marker))
         part = source[at:end]
+        if page == 61:
+            # Remove the Fill action and callback along with its button.
+            pgn_fill = {
+                'page_da_event': "p_name=>'Fill empty fields from PGN'",
+                'page_da_action': 'p_event_id=>wwv_flow_imp.id(84715302036393557)',
+                'page_process': "p_process_name=>'GAME_PGN_HEADERS'",
+            }
+            for component, attribute in pgn_fill.items():
+                part = re.sub(
+                    rf'wwv_flow_imp_page.create_{component}\(.*?\n\);\n',
+                    lambda match: '' if attribute in match[0] else match[0],
+                    part,
+                    flags=re.S,
+                )
         part = re.sub(r'wwv_flow_imp_page.create_page_button\(.*?\n\);\n', lambda m: '' if re.search(r"p_button_name=>'(SAVE|DELETE|HEADERS|CREATE|CREATE_TOP|CREATE_BOTTOM)'", m[0]) else m[0], part, flags=re.S)
         if page in (31,61,231):
             part = re.sub(r"p_display_as=>'NATIVE_(?:TEXT_FIELD|TEXTAREA|NUMBER_FIELD|SELECT_LIST|DATE_PICKER_APEX)'", "p_display_as=>'NATIVE_DISPLAY_ONLY'", part)

@@ -103,6 +103,45 @@ test('Explorer pages group principal and children and validate complete selected
  }
 });
 
+test('Tennison explorer switches between the defining line, transposition and trap',async()=>{
+ const snapshot=JSON.parse(readFileSync(new URL('../seed/current.json',import.meta.url),'utf8'));
+ const owner='gambit_2aae0f2ba4612849b25c8ca8f65b26bc';
+ const byKey=new Map(snapshot.catalogue.entries.map(entry=>[entry.key,entry.desired.fields]));
+ const main=byKey.get(owner+'__main');
+ const keys=['__main','__alternative_move_order','__briggs_trap','__icbm_trap'];
+ const lines=keys.map((suffix,index)=>{
+  const line=byKey.get(owner+suffix);
+  return {
+   id:index+1,name:line.name,pgn:line.pgn,kind:line.line_kind,branchPly:line.branch_ply,
+   parentId:line.parent_key ? keys.indexOf(line.parent_key.slice(owner.length))+1 : null,
+   parentName:line.parent_key ? byKey.get(line.parent_key).name : null,rootId:1,
+  };
+ });
+ const container=new Node('div');container.dataset.page='21';const handle=mount(container),viewer=viewers.at(-1);
+ pending.at(-1).callbacks.success({lines,more:false});await settle();
+ pending.at(-1).callbacks.success(lines[0]);await settle();
+ assert.match(status(container).textContent,/ — principal line$/);
+ const select=lineSelect(container);
+ assert.deepEqual(byTag(select,'optgroup').map(group=>group.label),[
+  'Principal lines',`Children of ${main.name}`,'Children of Tennison Gambit via 1.Nf3',
+ ]);
+ for(const line of lines.slice(1)) {
+  select.value=String(line.id);select.events.change();
+  pending.at(-1).callbacks.success(line);await settle();
+  assert.equal(pending.at(-1).args.x02,line.parentId);
+  pending.at(-1).callbacks.success(lines[line.parentId-1]);await settle();
+  const role=line.kind.toLowerCase();
+  assert.equal(status(container).textContent,`${line.name} — ${role} at half-move ${line.branchPly}`);
+  assert.equal(viewer.loaded.at(-1),line.pgn);
+  assert.equal(viewer.positions.at(-1),line.branchPly);
+  button(container,'Return to principal line').events.click();
+  assert.equal(pending.at(-1).args.x02,1);
+  pending.at(-1).callbacks.success(lines[0]);await settle();
+  assert.equal(viewer.loaded.at(-1),'1. e4 d5 2. Nf3 *');
+ }
+ handle.destroy();
+});
+
 test('Game preview reads unsaved text, validates setup headers and never requests server data',async()=>{
  const container=new Node('div');container.dataset.page='61';
  values.P61_PGN='1. e4 e5 *';const count=pending.length;
@@ -123,4 +162,209 @@ test('Game preview reads unsaved text, validates setup headers and never request
  button(container,'Update preview').events.click();await settle();
  assert.match(status(container).textContent,/could not be previewed/);
  assert.equal(pending.length,count);handle.destroy();assert.equal(viewer.destroyed,true);
+});
+
+test('Playback start hides the field and retains the draft across stale capability replies', async () => {
+ const {installPlaybackStart} = await import('./relationships.mjs');
+ const fields = {P241_PLATFORM:'YouTube', P241_VIDEO_URL:'https://youtu.be/abcdefghijk', P241_START_AT:''};
+ const requests = [];
+ const handlers = {};
+ const field = new Node('input');
+ const container = new Node('div');
+ container.after = (...children) => container.children.push(...children);
+ container.toggleAttribute = (name, value) => { container[name] = value; };
+ const root = {
+  createElement: tag => new Node(tag),
+  getElementById: name => ({P241_START_AT:field, P241_START_AT_CONTAINER:container})[name]
+ };
+ globalThis.window = {apex:{
+  item: name => ({getValue: () => fields[name], setValue: value => {fields[name] = value;}}),
+  jQuery: () => ({on: (name, listener) => {handlers[name] = listener;}}),
+  server: {process: (name, args, options) => {requests.push({name,args,options});}},
+  message: {alert: () => {}}
+ }};
+ installPlaybackStart({page:241}, root);
+ const change = handlers['input.chessPlaybackStart change.chessPlaybackStart'];
+ const submit = handlers['apexbeforepagesubmit.chessPlaybackStart'];
+ assert.equal(container['data-start-visible'], false);
+ requests[0].options.success({supported:true});
+ assert.equal(container['data-start-visible'], true);
+ fields.P241_START_AT = '1:02';
+ fields.P241_VIDEO_URL = 'https://example.com/';
+ change();
+ fields.P241_VIDEO_URL = 'https://youtu.be/abcdefghijk?si=123';
+ change();
+ requests[1].options.success({supported:false});
+ assert.equal(container['data-start-visible'], false);
+ assert.equal(submit(), false);
+ requests[2].options.success({supported:false});
+ assert.equal(fields.P241_START_AT, '1:02');
+ fields.P241_VIDEO_URL = 'https://youtu.be/abcdefghijk';
+ change();
+ requests[3].options.success({supported:true});
+ assert.equal(container['data-start-visible'], true);
+ assert.equal(submit(), false);
+ container.children.find(child => child.textContent === 'Clear start time').events.click();
+ assert.equal(fields.P241_START_AT, '');
+ assert.equal(submit(), undefined);
+ delete globalThis.window;
+});
+
+test('Playback start keeps a pair draft on cancelled selection changes and clears it on confirmation', async () => {
+ const {installPlaybackStart} = await import('./relationships.mjs');
+ const fields = {P121_RD_INITIAL_SUPPORTED:'Y', P121_TARGET:'7', P121_START_AT:'0:42'};
+ const labels = {'7':'First video', '9':'Second video'};
+ const requests = [];
+ const handlers = {};
+ const confirmations = [];
+ const field = new Node('input');
+ const container = new Node('div');
+ const target = new Node('input');
+ container.after = () => {};
+ container.toggleAttribute = (name, value) => { container[name] = value; };
+ const root = {
+  createElement: tag => new Node(tag),
+  getElementById: name => ({P121_START_AT:field, P121_START_AT_CONTAINER:container, P121_TARGET:target})[name]
+ };
+ globalThis.window = {apex:{
+  item: name => ({
+   getValue: () => fields[name],
+   displayValueFor: value => labels[value],
+   setValue: (value, label) => {
+    if (name === 'P121_TARGET') assert.equal(label, labels[value]);
+    fields[name] = value;
+   }
+  }),
+  jQuery: () => ({on: (name, listener) => {handlers[name] = listener;}}),
+  server: {process: (name, args, options) => {requests.push({name,args,options});}},
+  message: {confirm: (_text, callback) => {confirmations.push(callback);}}
+ }};
+ installPlaybackStart({page:121}, root);
+ assert.equal(container['data-start-visible'], true);
+ const change = handlers['change.chessPlaybackStart'];
+ fields.P121_TARGET = '9';
+ change();
+ assert.equal(fields.P121_TARGET, '7');
+ confirmations[0](false);
+ assert.equal(fields.P121_START_AT, '0:42');
+ assert.equal(requests.length, 0);
+ fields.P121_TARGET = '9';
+ change();
+ confirmations[1](true);
+ assert.equal(fields.P121_TARGET, '9');
+ assert.equal(fields.P121_START_AT, '');
+ assert.equal(requests[0].args.x01, '9');
+ delete globalThis.window;
+});
+
+test('existing Video form selects signed pairs and keeps explicit zero and clear distinct from the default', async () => {
+ const {installPlaybackStart} = await import('./relationships.mjs');
+ const values = {
+  P41_VIDEO_ID:'19', P41_ROW_VERSION:'6', P41_VIEW_CONTEXT:'edit-signature', P41_VIEW_NONCE:'nonce',
+  P41_PLATFORM:'YouTube', P41_VIDEO_URL:'https://youtu.be/abcdefghijk', P41_START_ASSOCIATION:''
+ };
+ const handlers = {};
+ const requests = [];
+ const confirms = [];
+ const box = new Node('div');
+ const field = new Node('input');
+ const selector = new Node('select');
+ box.after = (...elements) => {box.children.push(...elements);};
+ box.toggleAttribute = (name, value) => {box[name] = value;};
+ const root = {
+  createElement: tag => new Node(tag),
+  getElementById: id => ({P41_START_AT:field,P41_START_AT_CONTAINER:box,P41_START_ASSOCIATION:selector})[id]
+ };
+ globalThis.window = {apex:{
+  item: name => ({getValue: () => values[name],setValue: value => {values[name]=value;}}),
+  jQuery: () => ({on: (name,listener) => {handlers[name]=listener;}}),
+  server:{process: (name,args,options) => {requests.push({name,args,options});}},
+  message:{confirm: (_text,accept) => {confirms.push(accept);},alert(){}}
+ }};
+ installPlaybackStart({page:41},root);
+ assert.equal(box['data-start-visible'],false);
+ assert.equal(requests.length,0);
+ const select = handlers['change.chessPlaybackStart'];
+ const proposed = handlers['input.chessPlaybackStart change.chessPlaybackStart'];
+ const submit = () => handlers['apexbeforepagesubmit.chessPlaybackStart'](null,'SAVE');
+ values.P41_START_ASSOCIATION = 'OPENING:12';
+ select();
+ assert.equal(requests[0].name,'READ_VIDEO_ASSOCIATION_START');
+ assert.equal(requests[0].args.x05,'edit-signature');
+ const pair = {kind:'OPENING',subject:'12',subjectVersion:'4',token:'pair-sig',hasOffset:false,clock:'0:00:00'};
+ requests[0].options.success(pair);
+ requests[1].options.success({supported:true});
+ assert.equal(box['data-start-visible'],true);
+ assert.equal(values.P41_START_AT,'0:00:00');
+ assert.equal(values.P41_START_DIRTY,'N');
+ assert.equal(submit(),undefined);
+ field.events.input(); // User explicitly enters a zero that matches the displayed default.
+ assert.equal(values.P41_START_DIRTY,'Y');
+ assert.equal(JSON.parse(values.P41_START_CONTEXT).subject,'12');
+ values.P41_START_ASSOCIATION = 'VARIATION:18';
+ select();
+ assert.equal(values.P41_START_ASSOCIATION,'OPENING:12');
+ confirms[0](false);
+ assert.equal(values.P41_START_DIRTY,'Y');
+ values.P41_START_ASSOCIATION = 'VARIATION:18';
+ select();
+ confirms[1](true);
+ assert.equal(values.P41_START_ASSOCIATION,'VARIATION:18');
+ assert.equal(values.P41_START_DIRTY,'N');
+ requests[2].options.success({...pair,kind:'VARIATION',subject:'18',hasOffset:true,clock:'0:00:33'});
+ requests[3].options.success({supported:true});
+ values.P41_PLATFORM = 'Other';
+ proposed();
+ requests[4].options.success({supported:false});
+ assert.equal(box['data-start-visible'],false);
+ box.children.find(node => node.textContent==='Clear start time').events.click();
+ assert.equal(values.P41_START_AT,'');
+ assert.equal(values.P41_START_DIRTY,'Y');
+ assert.equal(submit(),undefined);
+ values.P41_START_ASSOCIATION = 'GAMBIT:31';
+ select();
+ confirms[2](true);
+ requests[5].options.success({...pair,kind:'GAMBIT',subject:'31'});
+ requests[6].options.success({supported:false});
+ assert.equal(values.P41_START_AT,'0:00:00');
+ assert.equal(values.P41_START_DIRTY,'N');
+ assert.equal(box['data-start-visible'],false);
+ assert.equal(box.children.find(node => node.textContent==='Clear start time').hidden,true);
+ delete globalThis.window;
+});
+
+test('subject-side Video drawer preselects its signed pair without a selector', async () => {
+ const {installPlaybackStart} = await import('./relationships.mjs');
+ const values = {
+  P241_VIDEO_ID:'19', P241_ROW_VERSION:'6', P241_VIEW_NONCE:'view-nonce', P241_VIEW_CONTEXT:'view-signature',
+  P241_RD_REL:'opening_video', P241_RD_ID:'12', P241_RD_EXPECTED:'4', P241_RD_NONCE:'drawer-nonce',
+  P241_RD_TOKEN:'drawer-token', P241_PLATFORM:'YouTube', P241_VIDEO_URL:'https://youtu.be/abcdefghijk'
+ };
+ const requests = [];
+ const field = new Node('input');
+ const box = new Node('div');
+ box.after = () => {};
+ box.toggleAttribute = (name, value) => {box[name] = value;};
+ const root = {createElement:tag => new Node(tag),
+  getElementById:id => ({P241_START_AT:field,P241_START_AT_CONTAINER:box})[id]};
+ globalThis.window = {apex:{
+  item:name => ({getValue:() => values[name],setValue:value => {values[name]=value;}}),
+  jQuery:() => ({on(){}}),
+  server:{process:(name,args,options) => {requests.push({name,args,options});}}
+ }};
+ installPlaybackStart({page:241},root);
+ assert.equal(requests[0].name,'READ_VIDEO_ASSOCIATION_START');
+ assert.deepEqual(requests[0].args,{
+  x01:'',x02:'19',x03:'6',x04:'view-nonce',x05:'view-signature',
+  x06:'opening_video',x07:'12',x08:'4',x09:'drawer-nonce',x10:'drawer-token'
+ });
+ requests[0].options.success({
+  kind:'OPENING',subject:'12',subjectVersion:'4',token:'pair-token',hasOffset:true,clock:'0:01:02'
+ });
+ requests[1].options.success({supported:true});
+ assert.equal(box['data-start-visible'],true);
+ assert.equal(values.P241_START_AT,'0:01:02');
+ assert.equal(values.P241_START_DIRTY,'N');
+ assert.deepEqual(requests.map(request => request.name),['READ_VIDEO_ASSOCIATION_START','VIDEO_START_CAPABILITY']);
+ delete globalThis.window;
 });

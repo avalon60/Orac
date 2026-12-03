@@ -3,6 +3,20 @@
 The current DEV identity is application **10030**. Earlier deployment records
 below, including the first 08-Nov-2026 layout import, describe historical states.
 
+## Association video playback starts (ORAC-CHESS-21)
+
+Run the Chess Python suites and `node --test plugins/orac_chess/browser/apex.test.mjs`.
+Check the viewer, ECO and recovery exports with their generators' `--check`
+options. Use the offline seed check in [Current Chess installation seeds](bootstrap-seeds.md).
+
+The authorised database fixture is `db/acceptance/verify_subject_videos.sql`.
+It rolls back its rows and checks the four subject kinds, pair versions, URL
+rendering, linked-create atomicity and rejection against a drifted stored URL.
+Fresh and upgrade database installs, APEX imports, authenticated browser
+checks and live provider playback require a separately authorised environment.
+For application rollback, restore the previous APEX export while retaining
+the additive columns and their data.
+
 ## Relationship controls HTML output — ORAC-CHESS-8, 22-Nov-2026
 
 The relationship generator now explicitly renders its stylesheet/module bootstrap
@@ -3076,6 +3090,54 @@ and `git diff --check` passes. The top action has not been rendered or checked
 on the reported device; no device-specific root cause or live fix is claimed.
 The currently installed DEV application remains at the successful Alias repair
 and numeric-navigation deployment recorded above.
+
+## ORAC-CHESS-16 — Game PGN field fill and DEV import, 23-Nov-2026
+
+On page 61, **Fill empty fields from PGN** previously submitted the form. The
+request-local edit context was lost when APEX rendered the page again, so it
+displayed the read-only **Close** action. The button now calls a protected
+on-demand process that validates the complete PGN through the existing game API.
+The response fills only blank metadata fields in the open form. **Save** and
+**Cancel** stay available, and a response for earlier PGN text is discarded.
+The read-only recovery export omits the Fill button, action and callback.
+
+The receipt-aware import completed at 02:36 on 23-Nov-2026 in DEV FREEPDB1,
+workspace ORAC, app 10030, alias `ORAC_CHESS_ADMIN`, parsing schema
+`ORAC_APX_PUB`. SQLcl verified the installation receipt before and after the
+import. The fresh post-import export contained 1,322 components. The comparison
+verified the four scoped page 61 component changes, the host receipt update
+and 1,317 unchanged component definitions. SHA-256 hashes matched for all 194
+static assets. The Orac runner was restored as PID 2420571 and its TCP bridge
+was listening on `127.0.0.1:8765`. The backup, staged export, import log,
+installed export and comparison are in `/tmp/orac-chess-16-deploy/`.
+
+The focused suite passed all 60 tests. The wider run passed 62 tests and had
+four Query Chess page 120 failures, all reproduced against the unchanged
+baseline. The viewer and recovery generator checks and `git diff --check`
+passed. Authenticated browser verification remains pending because the browser
+session expired.
+
+### ORAC-CHESS-16 — PGN Fill button placement follow-up (23-Nov-2026)
+
+The requester confirmed the functional fix and requested the Fill button on its
+own row, right-aligned immediately below the PGN textarea. The existing button
+now uses the PGN region body at sequence 19 (textarea sequence 18), a new row,
+a full-width grid column and the Universal Theme `u-textRight` utility class.
+Its AJAX binding and edit authorisation are unchanged.
+
+The authorised receipt-aware DEV import completed at 12:31 on 23-Nov-2026,
+using a fresh live backup under `/tmp/orac-chess-16-layout/`. Preflight and
+post-import SQLcl confirmed FREEPDB1 / ORAC / application 10030 /
+ORAC_CHESS_ADMIN / ORAC_APX_PUB and receipt marker MATCH. The installed export
+matches the staged button layout; APEX serialises default BODY position by
+omitting that property, and metadata reports “Among region items”, sequence 19.
+Exactly the button and host receipt changed; 1,320 other component definitions
+and all 194 static asset hashes were preserved. The restored runner PID 271347
+and TCP bridge at 127.0.0.1:8765 were verified healthy. Both generator checks
+passed. This mechanical placement change did not add tests.
+
+Rendered visual acceptance remains pending: the connected Chrome Chess tab
+was at the login page. Metadata verification does not establish visual alignment.
 
 ### ORAC-CHESS-17 — Variation editing and video association checks
 

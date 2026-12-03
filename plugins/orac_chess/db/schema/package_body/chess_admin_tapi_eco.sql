@@ -314,6 +314,7 @@ create or replace package body orac_chess.chess_admin_tapi as
     l_old_platform chess_video.platform%type;
     l_old_external chess_video.external_video_id%type;
     l_duplicate number;
+    l_offset_count number;
     function derived_identity return varchar2 is
       l_id varchar2(2048 char);
     begin
@@ -342,6 +343,17 @@ create or replace package body orac_chess.chess_admin_tapi as
     then
       l_external := l_old_external;
     else
+      if p_id is not null and chess_video_playback.supports_start(p_platform,p_video_url)=0 then
+        select count(*) into l_offset_count from (
+          select 1 from chess_video_opening where video_id=p_id and start_offset_seconds is not null
+          union all select 1 from chess_video_gambit where video_id=p_id and start_offset_seconds is not null
+          union all select 1 from chess_video_concept where video_id=p_id and start_offset_seconds is not null
+          union all select 1 from chess_video_variation where video_id=p_id and start_offset_seconds is not null
+        );
+        if l_offset_count>0 then
+          raise_application_error(-20017, 'Clear the start times on this video''s links before changing its platform or URL.');
+        end if;
+      end if;
       l_external := derived_identity;
     end if;
     -- Compare full values; a hash match never aliases or merges two videos.
@@ -974,186 +986,137 @@ create or replace package body orac_chess.chess_admin_tapi as
       end if;
       raise;
   end;
-  procedure link_video_opening(p_video_id number, p_opening_id number, p_expected_version number, p_link boolean, p_new_version out number) is
-    l_version number;
-  begin
-    savepoint chess_admin_link;
-    if p_video_id is null then raise_application_error(-20015, 'Save this record before changing its links.'); end if;
-    if p_opening_id is null then raise_application_error(-20015, 'Choose a related record before confirming the link.'); end if;
-    chess_validation_api.lock_control;
-    select row_version into l_version from chess_video where video_id=p_video_id for update;
-    chess_validation_api.require_version(l_version,p_expected_version);
-    select row_version into l_version from chess_opening where opening_id=p_opening_id for update;
-    if p_link is null
-    then
-      raise_application_error(-20011, 'Choose link or unlink.');
-    elsif p_link
-    then
-      insert into chess_video_opening (video_id,opening_id) values (p_video_id,p_opening_id);
-    else
-      delete from chess_video_opening where video_id=p_video_id and opening_id=p_opening_id;
-      if sql%rowcount=0
-      then
-        raise_application_error(-20012, 'The link does not exist.');
+  -- Table and key names come only from this fixed allowlist. Values are always bound.
+  procedure change_video_link(
+    p_subject_type varchar2, p_subject_id number, p_expected_subject_version number,
+    p_video_id number, p_expected_video_version number, p_check_subject_version boolean,
+    p_operation varchar2, p_start_offset_seconds number,
+    p_new_subject_version out number, p_new_video_version out number) is
+    l_subject_table varchar2(40);
+    l_association_table varchar2(40);
+    l_subject_key varchar2(40);
+    l_subject_version number;
+    l_video_version number;
+    l_platform chess_video.platform%type;
+    l_url chess_video.video_url%type;
+    l_duration_seconds chess_video.duration_seconds%type;
+    l_old_seconds number;
+    l_pair_filter varchar2(100);
+
+    procedure validate_link_start is
+    begin
+      chess_video_playback.validate_start(l_platform,l_url,p_start_offset_seconds);
+      if p_start_offset_seconds is not null and l_duration_seconds is not null
+          and p_start_offset_seconds >= l_duration_seconds then
+        raise_application_error(-20017,'Start at must be earlier than the video duration.');
       end if;
+    end validate_link_start;
+  begin
+    savepoint chess_video_pair;
+    if p_subject_id is null or p_video_id is null then
+      raise_application_error(-20015, 'Choose both records before changing the link.');
     end if;
-    update chess_video set row_version=row_version+1, updated_on=systimestamp where video_id=p_video_id returning row_version into p_new_version;
-    update chess_opening set row_version=row_version+1 where opening_id=p_opening_id;
+    case p_subject_type
+      when 'OPENING' then
+        l_subject_table := 'chess_opening'; l_association_table := 'chess_video_opening'; l_subject_key := 'opening_id';
+      when 'GAMBIT' then
+        l_subject_table := 'chess_gambit'; l_association_table := 'chess_video_gambit'; l_subject_key := 'gambit_id';
+      when 'CONCEPT' then
+        l_subject_table := 'chess_concept'; l_association_table := 'chess_video_concept'; l_subject_key := 'concept_id';
+      when 'VARIATION' then
+        l_subject_table := 'chess_variation'; l_association_table := 'chess_video_variation'; l_subject_key := 'variation_id';
+      else
+        raise_application_error(-20014, 'Choose an opening, gambit, concept or variation.');
+    end case;
+    chess_validation_api.lock_control;
+    select row_version,platform,video_url,duration_seconds
+      into l_video_version,l_platform,l_url,l_duration_seconds
+      from chess_video where video_id=p_video_id for update;
+    chess_validation_api.require_version(l_video_version,p_expected_video_version);
+    execute immediate 'select row_version from '||l_subject_table||' where '||l_subject_key||'=:id for update'
+      into l_subject_version using p_subject_id;
+    if p_check_subject_version then
+      chess_validation_api.require_version(l_subject_version,p_expected_subject_version);
+    end if;
+    l_pair_filter := ' where video_id=:video and '||l_subject_key||'=:subject';
+    case p_operation
+      when 'LINK' then
+        validate_link_start;
+        execute immediate 'insert into '||l_association_table||' (video_id,'||l_subject_key||
+          ',start_offset_seconds) values (:video,:subject,:seconds)'
+          using p_video_id,p_subject_id,p_start_offset_seconds;
+      when 'UNLINK' then
+        if p_start_offset_seconds is not null then
+          raise_application_error(-20017, 'Clear Start at before unlinking.');
+        end if;
+        execute immediate 'delete from '||l_association_table||l_pair_filter using p_video_id,p_subject_id;
+        if sql%rowcount=0 then raise_application_error(-20012, 'The link does not exist.'); end if;
+      when 'OFFSET' then
+        begin
+          execute immediate 'select start_offset_seconds from '||l_association_table||l_pair_filter
+            into l_old_seconds using p_video_id,p_subject_id;
+        exception
+          when no_data_found then raise_application_error(-20012, 'The link does not exist.');
+        end;
+        validate_link_start;
+        if l_old_seconds=p_start_offset_seconds or (l_old_seconds is null and p_start_offset_seconds is null) then
+          p_new_subject_version := l_subject_version;
+          p_new_video_version := l_video_version;
+          return;
+        end if;
+        execute immediate 'update '||l_association_table||' set start_offset_seconds=:seconds'||l_pair_filter
+          using p_start_offset_seconds,p_video_id,p_subject_id;
+      else
+        raise_application_error(-20011, 'Choose link or unlink.');
+    end case;
+    update chess_video set row_version=row_version+1, updated_on=systimestamp
+      where video_id=p_video_id returning row_version into p_new_video_version;
+    execute immediate 'update '||l_subject_table||' set row_version=row_version+1 where '||l_subject_key||'=:id'
+      using p_subject_id;
+    p_new_subject_version := l_subject_version+1;
   exception
     when no_data_found then
-      rollback to chess_admin_link;
+      rollback to chess_video_pair;
       raise_application_error(-20008, 'A linked record does not exist.');
     when dup_val_on_index then
-      rollback to chess_admin_link;
+      rollback to chess_video_pair;
       raise_application_error(-20009, 'This link already exists.');
     when others then
-      rollback to chess_admin_link;
-      if sqlcode=-2291 then
-        raise_application_error(-20013,'A selected related record does not exist.');
-      elsif sqlcode=-2290 then
-        raise_application_error(-20014,'A value violates its allowed category, ownership or format.');
-      elsif sqlcode=-12899 then
-        raise_application_error(-20016,'A value is longer than the allowed field length.');
-      elsif sqlcode=-1400 then
-        raise_application_error(-20015,'A required value is missing.');
-      end if;
+      rollback to chess_video_pair;
       raise;
+  end change_video_link;
+
+  function video_link_operation(p_link boolean) return varchar2 is
+  begin
+    if p_link then return 'LINK'; end if;
+    if not p_link then return 'UNLINK'; end if;
+    return null;
   end;
-  procedure link_video_gambit(p_video_id number, p_gambit_id number, p_expected_version number, p_link boolean, p_new_version out number) is
-    l_version number;
+
+  procedure link_video_opening(p_video_id number, p_opening_id number, p_expected_version number, p_link boolean, p_new_version out number, p_start_offset_seconds in number default null) is
+    l_subject_version number;
   begin
-    savepoint chess_admin_link;
-    if p_video_id is null then raise_application_error(-20015, 'Save this record before changing its links.'); end if;
-    if p_gambit_id is null then raise_application_error(-20015, 'Choose a related record before confirming the link.'); end if;
-    chess_validation_api.lock_control;
-    select row_version into l_version from chess_video where video_id=p_video_id for update;
-    chess_validation_api.require_version(l_version,p_expected_version);
-    select row_version into l_version from chess_gambit where gambit_id=p_gambit_id for update;
-    if p_link is null
-    then
-      raise_application_error(-20011, 'Choose link or unlink.');
-    elsif p_link
-    then
-      insert into chess_video_gambit (video_id,gambit_id) values (p_video_id,p_gambit_id);
-    else
-      delete from chess_video_gambit where video_id=p_video_id and gambit_id=p_gambit_id;
-      if sql%rowcount=0
-      then
-        raise_application_error(-20012, 'The link does not exist.');
-      end if;
-    end if;
-    update chess_video set row_version=row_version+1, updated_on=systimestamp where video_id=p_video_id returning row_version into p_new_version;
-    update chess_gambit set row_version=row_version+1 where gambit_id=p_gambit_id;
-  exception
-    when no_data_found then
-      rollback to chess_admin_link;
-      raise_application_error(-20008, 'A linked record does not exist.');
-    when dup_val_on_index then
-      rollback to chess_admin_link;
-      raise_application_error(-20009, 'This link already exists.');
-    when others then
-      rollback to chess_admin_link;
-      if sqlcode=-2291 then
-        raise_application_error(-20013,'A selected related record does not exist.');
-      elsif sqlcode=-2290 then
-        raise_application_error(-20014,'A value violates its allowed category, ownership or format.');
-      elsif sqlcode=-12899 then
-        raise_application_error(-20016,'A value is longer than the allowed field length.');
-      elsif sqlcode=-1400 then
-        raise_application_error(-20015,'A required value is missing.');
-      end if;
-      raise;
+    change_video_link('OPENING',p_opening_id,null,p_video_id,p_expected_version,false,
+      video_link_operation(p_link),p_start_offset_seconds,l_subject_version,p_new_version);
+  end;
+  procedure link_video_gambit(p_video_id number, p_gambit_id number, p_expected_version number, p_link boolean, p_new_version out number, p_start_offset_seconds in number default null) is
+    l_subject_version number;
+  begin
+    change_video_link('GAMBIT',p_gambit_id,null,p_video_id,p_expected_version,false,
+      video_link_operation(p_link),p_start_offset_seconds,l_subject_version,p_new_version);
   end;
   -- Preserve the reciprocal concept version so open concept forms detect link edits.
-  procedure link_video_concept(p_video_id number, p_concept_id number, p_expected_version number, p_link boolean, p_new_version out number) is
-    l_version number;
+  procedure link_video_concept(p_video_id number, p_concept_id number, p_expected_version number, p_link boolean, p_new_version out number, p_start_offset_seconds in number default null) is
+    l_subject_version number;
   begin
-    savepoint chess_admin_link;
-    if p_video_id is null then raise_application_error(-20015, 'Save this record before changing its links.'); end if;
-    if p_concept_id is null then raise_application_error(-20015, 'Choose a related record before confirming the link.'); end if;
-    chess_validation_api.lock_control;
-    select row_version into l_version from chess_video where video_id=p_video_id for update;
-    chess_validation_api.require_version(l_version,p_expected_version);
-    select row_version into l_version from chess_concept where concept_id=p_concept_id for update;
-    if p_link is null
-    then
-      raise_application_error(-20011, 'Choose link or unlink.');
-    elsif p_link
-    then
-      insert into chess_video_concept (video_id,concept_id) values (p_video_id,p_concept_id);
-    else
-      delete from chess_video_concept where video_id=p_video_id and concept_id=p_concept_id;
-      if sql%rowcount=0
-      then
-        raise_application_error(-20012, 'The link does not exist.');
-      end if;
-    end if;
-    update chess_video set row_version=row_version+1, updated_on=systimestamp where video_id=p_video_id returning row_version into p_new_version;
-    update chess_concept set row_version=row_version+1 where concept_id=p_concept_id;
-  exception
-    when no_data_found then
-      rollback to chess_admin_link;
-      raise_application_error(-20008, 'A linked record does not exist.');
-    when dup_val_on_index then
-      rollback to chess_admin_link;
-      raise_application_error(-20009, 'This link already exists.');
-    when others then
-      rollback to chess_admin_link;
-      if sqlcode=-2291 then
-        raise_application_error(-20013,'A selected related record does not exist.');
-      elsif sqlcode=-2290 then
-        raise_application_error(-20014,'A value violates its allowed category, ownership or format.');
-      elsif sqlcode=-12899 then
-        raise_application_error(-20016,'A value is longer than the allowed field length.');
-      elsif sqlcode=-1400 then
-        raise_application_error(-20015,'A required value is missing.');
-      end if;
-      raise;
+    change_video_link('CONCEPT',p_concept_id,null,p_video_id,p_expected_version,false,
+      video_link_operation(p_link),p_start_offset_seconds,l_subject_version,p_new_version);
   end;
-  procedure link_video_variation(p_video_id number, p_variation_id number, p_expected_version number, p_link boolean, p_new_version out number) is
-    l_version number;
+  procedure link_video_variation(p_video_id number, p_variation_id number, p_expected_version number, p_link boolean, p_new_version out number, p_start_offset_seconds in number default null) is
+    l_subject_version number;
   begin
-    savepoint chess_admin_link;
-    if p_video_id is null then raise_application_error(-20015, 'Save this record before changing its links.'); end if;
-    if p_variation_id is null then raise_application_error(-20015, 'Choose a related record before confirming the link.'); end if;
-    chess_validation_api.lock_control;
-    select row_version into l_version from chess_video where video_id=p_video_id for update;
-    chess_validation_api.require_version(l_version,p_expected_version);
-    select row_version into l_version from chess_variation where variation_id=p_variation_id for update;
-    if p_link is null
-    then
-      raise_application_error(-20011, 'Choose link or unlink.');
-    elsif p_link
-    then
-      insert into chess_video_variation (video_id,variation_id) values (p_video_id,p_variation_id);
-    else
-      delete from chess_video_variation where video_id=p_video_id and variation_id=p_variation_id;
-      if sql%rowcount=0
-      then
-        raise_application_error(-20012, 'The link does not exist.');
-      end if;
-    end if;
-    update chess_video set row_version=row_version+1, updated_on=systimestamp where video_id=p_video_id returning row_version into p_new_version;
-    update chess_variation set row_version=row_version+1 where variation_id=p_variation_id;
-  exception
-    when no_data_found then
-      rollback to chess_admin_link;
-      raise_application_error(-20008, 'A linked record does not exist.');
-    when dup_val_on_index then
-      rollback to chess_admin_link;
-      raise_application_error(-20009, 'This link already exists.');
-    when others then
-      rollback to chess_admin_link;
-      if sqlcode=-2291 then
-        raise_application_error(-20013,'A selected related record does not exist.');
-      elsif sqlcode=-2290 then
-        raise_application_error(-20014,'A value violates its allowed category, ownership or format.');
-      elsif sqlcode=-12899 then
-        raise_application_error(-20016,'A value is longer than the allowed field length.');
-      elsif sqlcode=-1400 then
-        raise_application_error(-20015,'A required value is missing.');
-      end if;
-      raise;
+    change_video_link('VARIATION',p_variation_id,null,p_video_id,p_expected_version,false,
+      video_link_operation(p_link),p_start_offset_seconds,l_subject_version,p_new_version);
   end;
   procedure link_image_opening(p_image_id number, p_opening_id number, p_expected_version number, p_link boolean, p_new_version out number) is
     l_version number;
@@ -1656,50 +1619,25 @@ create or replace package body orac_chess.chess_admin_tapi as
       rollback to chess_gambit_and_eco;
       raise;
   end;
-  procedure set_subject_video_link(p_subject_type in varchar2, p_subject_id in number, p_expected_subject_version in number, p_video_id in number, p_expected_video_version in number, p_link in boolean, p_new_subject_version out number, p_new_video_version out number) is
-    l_subject_version number;
-    l_video_version number;
+  procedure set_subject_video_link(p_subject_type in varchar2, p_subject_id in number, p_expected_subject_version in number, p_video_id in number, p_expected_video_version in number, p_link in boolean, p_new_subject_version out number, p_new_video_version out number, p_start_offset_seconds in number default null) is
   begin
-    savepoint chess_subject_video_link;
-    if p_subject_id is null then raise_application_error(-20015, 'Save this record before changing its links.'); end if;
-    if p_video_id is null then raise_application_error(-20015, 'Choose a video before confirming the link.'); end if;
-    chess_validation_api.lock_control;
-    if p_subject_type = 'OPENING'
-    then
-      select row_version into l_subject_version from chess_opening where opening_id=p_subject_id for update;
-    elsif p_subject_type = 'GAMBIT'
-    then
-      select row_version into l_subject_version from chess_gambit where gambit_id=p_subject_id for update;
-    elsif p_subject_type = 'CONCEPT'
-    then
-      select row_version into l_subject_version from chess_concept where concept_id=p_subject_id for update;
-    else
+    if p_subject_type is null or p_subject_type not in ('OPENING','GAMBIT','CONCEPT') then
       raise_application_error(-20014, 'Choose an opening, gambit or concept.');
     end if;
-    chess_validation_api.require_version(l_subject_version,p_expected_subject_version);
-    select row_version into l_video_version from chess_video where video_id=p_video_id for update;
-    chess_validation_api.require_version(l_video_version,p_expected_video_version);
-    if p_subject_type = 'OPENING'
-    then
-      link_video_opening(p_video_id,p_subject_id,p_expected_video_version,p_link,p_new_video_version);
-    elsif p_subject_type = 'GAMBIT'
-    then
-      link_video_gambit(p_video_id,p_subject_id,p_expected_video_version,p_link,p_new_video_version);
-    else
-      link_video_concept(p_video_id,p_subject_id,p_expected_video_version,p_link,p_new_video_version);
-    end if;
-    -- Existing link routines increment each aggregate once under the control lock.
-    p_new_subject_version := l_subject_version + 1;
-  exception
-    when no_data_found then
-      rollback to chess_subject_video_link;
-      raise_application_error(-20008, 'A linked record does not exist.');
-    when others then
-      rollback to chess_subject_video_link;
-      raise;
+    change_video_link(p_subject_type,p_subject_id,p_expected_subject_version,p_video_id,p_expected_video_version,true,
+      video_link_operation(p_link),p_start_offset_seconds,p_new_subject_version,p_new_video_version);
   end set_subject_video_link;
 
-  procedure create_video_for_subject(p_platform in varchar2, p_external_video_id in varchar2, p_video_url in varchar2, p_title in varchar2, p_creator in varchar2, p_description in clob, p_duration_seconds in number, p_published_on in date, p_subject_type in varchar2, p_subject_id in number, p_expected_subject_version in number, p_video_id out number, p_new_subject_version out number, p_new_video_version out number) is
+  procedure set_video_link_offset(
+    p_subject_type in varchar2, p_subject_id in number, p_expected_subject_version in number,
+    p_video_id in number, p_expected_video_version in number, p_start_offset_seconds in number,
+    p_new_subject_version out number, p_new_video_version out number) is
+  begin
+    change_video_link(p_subject_type,p_subject_id,p_expected_subject_version,p_video_id,p_expected_video_version,true,
+      'OFFSET',p_start_offset_seconds,p_new_subject_version,p_new_video_version);
+  end set_video_link_offset;
+
+  procedure create_video_for_subject(p_platform in varchar2, p_external_video_id in varchar2, p_video_url in varchar2, p_title in varchar2, p_creator in varchar2, p_description in clob, p_duration_seconds in number, p_published_on in date, p_subject_type in varchar2, p_subject_id in number, p_expected_subject_version in number, p_video_id out number, p_new_subject_version out number, p_new_video_version out number, p_start_offset_seconds in number default null) is
     l_video_id number;
     l_video_version number;
   begin
@@ -1707,7 +1645,7 @@ create or replace package body orac_chess.chess_admin_tapi as
     if p_subject_id is null then raise_application_error(-20015, 'Save this record before creating a linked video.'); end if;
     chess_validation_api.lock_control;
     save_video(l_video_id,null,p_platform,p_external_video_id,p_video_url,p_title,p_creator,p_description,p_duration_seconds,p_published_on,l_video_version);
-    set_subject_video_link(p_subject_type,p_subject_id,p_expected_subject_version,l_video_id,l_video_version,true,p_new_subject_version,p_new_video_version);
+    set_subject_video_link(p_subject_type,p_subject_id,p_expected_subject_version,l_video_id,l_video_version,true,p_new_subject_version,p_new_video_version,p_start_offset_seconds);
     p_video_id := l_video_id;
   exception
     when others then

@@ -577,7 +577,8 @@ begin
   select count(*) into l_count from orac_chess.chess_gambit_v where name='__SYNC_ACCEPT_GAMBIT';
   require(l_count=1,'Upstream omission deleted an existing entity');
   l_result := json_object_t.parse(l_report);
-  require(instr(l_result.get_array('deprecated').to_string,'sync_accept_gambit')>0,'Upstream omission not reported as deprecated');
+  require(dbms_lob.instr(l_result.get_array('deprecated').to_clob,'sync_accept_gambit')>0,
+    'Upstream omission not reported as deprecated');
 
   l_object := json_object_t.parse(l_original); l_entries:=l_object.get_array('entries'); refresh_hashes;
   -- Invalid final entry must roll back earlier planned valid changes.

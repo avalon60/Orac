@@ -51,21 +51,51 @@ class Relationship:
         """Return the target entity name."""
         return ENTITIES[self.target]
 
+    @property
+    def video_relationship(self) -> bool:
+        """Identify pairs carrying optional playback starts."""
+        return 41 in (self.page, self.target)
+
+    @property
+    def subject(self) -> str:
+        """Return the non-video entity of a video pair."""
+        return self.origin if self.target == 41 else self.entity
+
     def query(self, origin: str) -> str:
         """Return the approved view query for the related report."""
         title = "title" if self.target == 41 else "name"
         detail = "annotation" if self.target == 31 else "description"
-        extra = (
-            ",t.video_url,t.creator,t.duration_seconds,t.platform"
-            if self.target == 41
-            else ""
-        )
+        extra = ""
+        join = ""
+        if self.video_relationship:
+            video = "t" if self.target == 41 else "v"
+            extra = (
+                f",orac_chess.chess_video_playback.playback_url({video}.platform,{video}.video_url,m.start_offset_seconds) video_url"
+            )
+            if self.target == 41:
+                extra += ",t.creator,t.duration_seconds,t.platform"
+            else:
+                join = "join orac_chess.chess_video_v v on v.video_id=m.video_id "
         return (
             f"select t.{self.entity}_id id,t.{title} title,"
             f"dbms_lob.substr(t.{detail},240,1) detail,t.row_version{extra} "
             f"from orac_chess.chess_{self.entity}_v t "
             f"join orac_chess.chess_{self.mapping}_v m on m.{self.entity}_id=t.{self.entity}_id "
-            f"where m.{self.origin}_id={origin} order by t.{title}"
+            f"{join}where m.{self.origin}_id={origin} order by t.{title}"
+        )
+
+    def start_link_call(self) -> str:
+        """Pass the optional start through the existing Link Existing action."""
+        if self.target == 41:
+            return (
+                "select row_version into l_target_version from orac_chess.chess_video_v where video_id=:P121_TARGET;\n"
+                f"orac_chess.chess_admin_api.set_subject_video_link('{self.subject.upper()}',"
+                ":P121_RD_ID,:P121_RD_EXPECTED,:P121_TARGET,l_target_version,true,"
+                "l_version,l_target_version,l_seconds);"
+            )
+        return (
+            f"orac_chess.chess_admin_api.{self.api}("
+            ":P121_RD_ID,:P121_TARGET,:P121_RD_EXPECTED,true,l_version,l_seconds);"
         )
 
     def call(
@@ -172,7 +202,8 @@ def process(page: int, offset: int, name: str, raw: str, **attrs: str) -> str:
 def signature(page: int, key: str = "REL") -> str:
     """Bind the origin, version and relationship to the current application session."""
     p = f":P{page}_RD_"
-    return f"apex_util.get_hash(p_values=>apex_t_varchar2(:APP_ID,:APP_SESSION,{p}{key},{p}ID,{p}EXPECTED,{p}NONCE),p_salted=>true)"
+    args = f":APP_ID,:APP_SESSION,{p}{key},{p}ID,{p}EXPECTED,{p}NONCE"
+    return f"apex_util.get_hash(p_values=>apex_t_varchar2({args}),p_salted=>true)"
 
 
 def guard(page: int, target: int | None = None) -> str:
@@ -196,7 +227,7 @@ def report_source(r: Relationship) -> str:
     version = f":P{page}_ROW_VERSION"
     watch = (
         """if regexp_like(r.video_url,'^https?://','i') then l_html:=l_html||'<a class="t-Button t-Button--small" target="_blank" rel="noopener noreferrer" href="'||apex_escape.html_attribute(r.video_url)||'">Watch</a>'; end if;"""
-        if r.target == 41
+        if r.video_relationship and r.target != 41
         else ""
     )
     title = (
@@ -212,7 +243,7 @@ def report_source(r: Relationship) -> str:
     # Context is signed only after checking the exact posted render authorisation.
     # Explicit text IDs avoid implicit CLOB-to-VARCHAR2 conversion above 32 KB.
     return f"""declare
- l_html clob := '<div class="chess-related">';
+ l_html clob := '<div class="chess-related" data-chess-render-version="'||{version}||'">';
  l_edit boolean := apex_authorization.is_authorized('Edit entity {page}');
  l_nonce varchar2(64) := rawtohex(sys_guid());
  l_token varchar2(4000);
@@ -224,15 +255,15 @@ def report_source(r: Relationship) -> str:
  p_triggering_element=>'#chess-related-{r.key}',
  p_values=>'{r.key},'||{origin}||','||{version}||','||l_nonce||','||l_token||case when p_page<>121 then ','||p_target||',EDIT' end);
  end;
- function action(p_url varchar2,p_label varchar2,p_icon varchar2,p_drawer boolean default false) return varchar2 is
- begin return '<a class="t-Button t-Button--small t-Button--noLabel t-Button--icon" title="'||apex_escape.html_attribute(p_label)||'" aria-label="'||apex_escape.html_attribute(p_label)||'"'||case when p_drawer then ' data-chess-drawer="{r.key}" data-token="'||apex_escape.html_attribute(l_token)||'"' else ' data-orac-entity-view="true"' end||' href="'||apex_escape.html_attribute(p_url)||'"><span class="fa '||p_icon||'" aria-hidden="true"></span></a>'; end;
+ function action(p_url varchar2,p_label varchar2,p_icon varchar2,p_drawer boolean default false,p_action varchar2 default null) return varchar2 is
+ begin return '<a class="t-Button t-Button--small t-Button--noLabel t-Button--icon" title="'||apex_escape.html_attribute(p_label)||'" aria-label="'||apex_escape.html_attribute(p_label)||'"'||case when p_drawer then ' data-chess-drawer="{r.key}" data-token="'||apex_escape.html_attribute(l_token)||'" data-chess-action="'||apex_escape.html_attribute(p_action)||'"' else ' data-orac-entity-view="true"' end||' href="'||apex_escape.html_attribute(p_url)||'"><span class="fa '||p_icon||'" aria-hidden="true"></span></a>'; end;
  begin
  if {origin} is null then return '<p>Save this record before changing relationships.</p>'; end if;
  if l_edit then
  l_token := apex_util.get_hash(p_values=>apex_t_varchar2(:APP_ID,:APP_SESSION,'{r.key}',{origin},{version},l_nonce),p_salted=>true);
  l_html := l_html||'<div class="chess-related-header">'
- ||'<a class="t-Button" data-chess-drawer="{r.key}" data-token="'||apex_escape.html_attribute(l_token)||'" href="'||apex_escape.html_attribute(dialog_url(121))||'">Link Existing</a>'
- ||'<a class="t-Button" data-chess-drawer="{r.key}" data-token="'||apex_escape.html_attribute(l_token)||'" href="'||apex_escape.html_attribute(dialog_url({r.target+200}))||'">Create New</a></div>';
+ ||'<a class="t-Button" data-chess-drawer="{r.key}" data-chess-action="link" data-token="'||apex_escape.html_attribute(l_token)||'" href="'||apex_escape.html_attribute(dialog_url(121))||'">Link Existing</a>'
+ ||'<a class="t-Button" data-chess-drawer="{r.key}" data-chess-action="create" data-token="'||apex_escape.html_attribute(l_token)||'" href="'||apex_escape.html_attribute(dialog_url({r.target+200}))||'">Create New</a></div>';
  end if;
  for r in ({r.query(origin)}) loop
  l_html := l_html||'<div class="chess-related-row"><span class="chess-related-actions">';
@@ -241,7 +272,7 @@ def report_source(r: Relationship) -> str:
  end if;
  l_url := apex_page.get_url(p_page=>{r.target},p_clear_cache=>'{r.target}',p_items=>'P{r.target}_{r.entity.upper()}_ID,P{r.target}_VIEW_MODE',p_values=>r.id||',VIEW');
  l_html := l_html||action(l_url,'View {r.entity} '||r.title,'fa-eye');
- if l_edit then l_html := l_html||action(dialog_url({r.target+200},r.id),'Edit {r.entity} '||r.title,'fa-pencil',true); end if;
+ if l_edit then l_html := l_html||action(dialog_url({r.target+200},r.id),'Edit {r.entity} '||r.title,'fa-pencil',true,'edit:'||r.id); end if;
  {watch}
  l_html := l_html||'</span><span class="chess-related-text"><strong>'||{title}||'</strong><span class="chess-related-detail">'||{details}||'</span></span></div>';
  end loop;
@@ -281,7 +312,386 @@ def callback(page: int) -> str:
     )
 
 
-def link_page() -> str:
+def offset_item(page: int, identity: int, region: str, condition: str, *, sequence: int = 55) -> str:
+    """Render the optional clock item inside the relevant association form."""
+    return component(
+        "page_item", identity, name=quote(f"P{page}_START_AT"), item_sequence=str(sequence),
+        item_plug_id=f"wwv_flow_imp.id({region})", prompt=quote("Start at"),
+        placeholder=quote("MM:SS or HH:MM:SS"), display_as=quote("NATIVE_TEXT_FIELD"),
+        csize="18", field_template="1609121967514267634", item_template_options=quote("#DEFAULT#"),
+        display_when=quote(condition), display_when_type=quote("PLSQL_EXPRESSION"),
+        is_persistent=quote("N"),
+    )
+
+
+def offset_css(page: int) -> str:
+    """Keep the field out of the initial visual and accessibility trees."""
+    return f"#P{page}_START_AT_CONTAINER:not([data-start-visible]){{display:none!important}}"
+
+
+def offset_script(page: int, prefix: str) -> str:
+    """Embed the capability control backed by the page's authorised callback."""
+    script = (
+        f'<script type="module">import(new URL("#APP_FILES#{prefix}/browser/relationships.mjs",document.baseURI).href)'
+        f'.then(({{installPlaybackStart}})=>installPlaybackStart({{page:{page}}}));</script>'
+    )
+    return component(
+        "page_plug", BASE+page*100+46, plug_name=quote("Playback start control"),
+        plug_template="4072358936313175081",
+        region_template_options=quote("#DEFAULT#:t-Region--removeHeader:t-Region--noBorder:t-Region--noPadding"),
+        plug_display_sequence="999", plug_source=quote(script),
+        attributes="wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('expand_shortcuts','N','output_as','HTML','show_line_breaks','N')).to_clob",
+    )
+
+
+def parse_start(page: int, condition: str, variable: str = "l_seconds") -> str:
+    """Parse a submitted clock only within the expected relationship operation."""
+    return f"""if :P{page}_START_AT is not null then
+    if not ({condition}) then
+      raise_application_error(-20017,'Clear Start at before saving this record.');
+    end if;
+    {variable} := orac_chess.chess_video_playback.parse_clock(:P{page}_START_AT);
+  end if;"""
+
+
+def offset_error(page: int, condition: str = "true") -> str:
+    """Attach start validation failures to the native page item."""
+    return f"""if sqlcode=-20017 and ({condition}) then
+    apex_error.add_error(p_message=>substr(sqlerrm,12),
+      p_display_location=>apex_error.c_inline_with_field_and_notif,
+      p_page_item_name=>'P{page}_START_AT');
+  else raise;
+  end if;"""
+
+
+def ajax_drawer_context(raw: str, page: int) -> str:
+    """Verify request-local signed state sent as AJAX scalars without session-state writes."""
+    names = ("REL", "ID", "EXPECTED", "NONCE", "TOKEN")
+    for index, name in sorted(enumerate(names, 3), key=lambda entry: -len(entry[1])):
+        raw = raw.replace(f":P{page}_RD_{name}", f"apex_application.g_x{index:02d}")
+    return raw
+
+
+def existing_capability(*, render: bool = False) -> str:
+    """Check capability for the proposed Link Existing video in its signed context."""
+    raw = "declare l_capable number := 0; begin\n" + guard(121) + "\ncase :P121_RD_REL\n"
+    for r in RELATIONSHIPS:
+        if not r.video_relationship:
+            continue
+        if r.page == 41:
+            video_id = ":P121_RD_ID"
+        else:
+            target = ":P121_TARGET" if render else "apex_application.g_x01"
+            video_id = f"to_number({target} default null on conversion error)"
+        raw += f"""when '{r.key}' then
+    select coalesce(max(orac_chess.chess_video_playback.supports_start(v.platform,v.video_url)),0)
+      into l_capable from orac_chess.chess_video_v v where v.video_id={video_id};
+"""
+    raw += "else null; end case;\n"
+    if render:
+        raw += ":P121_RD_INITIAL_SUPPORTED := case when l_capable=1 then 'Y' else 'N' end;\n"
+    else:
+        raw += "apex_json.open_object; apex_json.write('supported',l_capable=1); apex_json.close_object;\n"
+    raw += "end;"
+    return raw if render else ajax_drawer_context(raw,121)
+
+
+def create_capability(page: int) -> str:
+    """Check proposed video URLs without submitting unrelated form state."""
+    if page == 41:
+        check = """if not apex_authorization.is_authorized('Administration Rights') then
+          raise_application_error(-20014,'Invalid linked video context.');
+        end if;"""
+    else:
+        check = ajax_drawer_context(guard(page, 41), page)
+    return f"""begin
+    {check}
+    apex_json.open_object;
+    apex_json.write('supported', orac_chess.chess_video_playback.supports_start(
+      apex_application.g_x01,apex_application.g_x02)=1);
+    apex_json.close_object;
+  end;"""
+
+
+
+VIDEO_SUBJECTS = ("OPENING", "GAMBIT", "VARIATION", "CONCEPT")
+
+
+def video_pair_hash(page: int, view_context: str, video: str, video_version: str,
+                    kind: str, subject: str, subject_version: str) -> str:
+    """Sign both observed endpoints for the current Video editor and intent."""
+    return (
+        "apex_util.get_hash(p_values=>apex_t_varchar2("
+        f":APP_ID,:APP_SESSION,'{page}','VIDEO_OFFSET_EDIT',{view_context},"
+        f"{kind},{subject},{subject_version},{video},{video_version}),p_salted=>true)"
+    )
+
+
+def read_video_pair() -> str:
+    """Use the four granted association views to load exactly one pair."""
+    cases = []
+    for kind in VIDEO_SUBJECTS:
+        name = kind.lower()
+        cases.append(f"""when '{kind}' then
+   select s.row_version,m.start_offset_seconds into l_current_subject_version,l_existing_seconds
+     from orac_chess.chess_video_{name}_v m
+     join orac_chess.chess_{name}_v s on s.{name}_id=m.{name}_id
+    where m.video_id=l_video and m.{name}_id=l_subject;""")
+    return f"""case l_kind
+ {' '.join(cases)}
+ else raise_application_error(-20014,'Invalid video association.');
+ end case;"""
+
+
+def video_pair_reader(page: int) -> str:
+    """Produce request-local state for a selected, current, authorised pair."""
+    signed_view = (
+        f"apex_util.get_hash(p_values=>apex_t_varchar2(:APP_ID,:APP_SESSION,'{page}',"
+        "apex_application.g_x02,'EDIT',apex_application.g_x04),p_salted=>true)"
+    )
+    if page == 241:
+        drawer_guard = ajax_drawer_context(guard(241, 41), 241)
+        for i in range(7, 2, -1):
+            drawer_guard = drawer_guard.replace(f"g_x{i:02}", f"g_x{i+3:02}")
+        binding = drawer_guard + """
+ l_kind := case apex_application.g_x06
+   when 'opening_video' then 'OPENING' when 'gambit_video' then 'GAMBIT'
+   when 'concept_video' then 'CONCEPT' end;
+ l_subject := to_number(apex_application.g_x07);
+"""
+        check_subject_version = """
+ if l_current_subject_version<>to_number(apex_application.g_x08) then
+   raise_application_error(-20001,'The association changed. Reopen Edit.');
+ end if;"""
+    else:
+        binding = """if not regexp_like(apex_application.g_x01,'^(OPENING|GAMBIT|VARIATION|CONCEPT):[1-9][0123456789]{0,17}$','c')
+    or apex_application.g_x01 is null then
+   raise_application_error(-20014,'Select a video association.');
+ end if;
+ l_kind := substr(apex_application.g_x01,1,instr(apex_application.g_x01,':')-1);
+ l_subject := to_number(substr(apex_application.g_x01,instr(apex_application.g_x01,':')+1));"""
+        check_subject_version = ""
+    signature = video_pair_hash(page, "apex_application.g_x05", "l_video", "l_video_version",
+                                "l_kind", "l_subject", "l_current_subject_version")
+    return f"""declare
+ l_kind varchar2(20);
+ l_video number;
+ l_video_version number;
+ l_subject number;
+ l_current_subject_version number;
+ l_existing_seconds number;
+begin
+ if not apex_authorization.is_authorized('Administration Rights')
+    or apex_application.g_x02 is null or apex_application.g_x03 is null
+    or not regexp_like(apex_application.g_x02,'^[1-9][0123456789]{{0,17}}$','c')
+    or not regexp_like(apex_application.g_x03,'^[1-9][0123456789]{{0,17}}$','c')
+    or apex_application.g_x04 is null or apex_application.g_x05 is null
+    or apex_application.g_x05<>{signed_view}
+ then
+   raise_application_error(-20014,'Invalid Video edit context. Reopen Edit.');
+ end if;
+ {binding}
+ l_video := to_number(apex_application.g_x02);
+ select row_version into l_video_version from orac_chess.chess_video_v where video_id=l_video;
+ if l_video_version<>to_number(apex_application.g_x03) then
+   raise_application_error(-20001,'The video changed. Reopen Edit.');
+ end if;
+ {read_video_pair()}
+ {check_subject_version}
+ apex_json.open_object;
+ apex_json.write('kind',l_kind);
+ apex_json.write('subject',to_char(l_subject));
+ apex_json.write('subjectVersion',to_char(l_current_subject_version));
+ apex_json.write('token',{signature});
+ apex_json.write('hasOffset',l_existing_seconds is not null);
+ apex_json.write('clock',to_char(trunc(nvl(l_existing_seconds,0)/3600),'FM999999990')||':'||
+   to_char(mod(trunc(nvl(l_existing_seconds,0)/60),60),'FM00')||':'||
+   to_char(mod(nvl(l_existing_seconds,0),60),'FM00'));
+ apex_json.close_object;
+exception
+ when no_data_found then
+   raise_application_error(-20001,'The association changed. Reopen Edit.');
+end;"""
+
+
+def video_form_items(page: int, region: str, *, drawer: bool = False) -> str:
+    """Add POSTed edit state and a native selector only to direct Video details."""
+    out = ""
+    p = f"P{page}_"
+    for offset, suffix in [(48, "CONTEXT"), (49, "DIRTY")]:
+        out += component(
+            "page_item", BASE + page * 100 + offset,
+            name=quote(p + "START_" + suffix), item_plug_id=f"wwv_flow_imp.id({region})",
+            item_sequence="900", display_as=quote("NATIVE_HIDDEN"), is_persistent=quote("N"),
+            protection_level=quote("N"),
+            attributes="wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('value_protected', 'N')).to_clob",
+        )
+    if not drawer:
+        branches = []
+        for kind in VIDEO_SUBJECTS:
+            name = kind.lower()
+            branches.append(
+                f"select '{kind.title()}: '||s.name d,'{kind}:'||to_char(s.{name}_id) r "
+                f"from orac_chess.chess_video_{name}_v m join orac_chess.chess_{name}_v s "
+                f"on s.{name}_id=m.{name}_id where m.video_id=:P41_VIDEO_ID"
+            )
+        lov = "select d,r from (" + " union all ".join(branches) + ") order by d,r"
+        out += component(
+            "page_item", BASE + page * 100 + 47, name=quote("P41_START_ASSOCIATION"),
+            item_plug_id=f"wwv_flow_imp.id({region})", item_sequence="12", prompt=quote("Association"),
+            display_as=quote("NATIVE_SELECT_LIST"), lov=quote(lov), lov_display_null=quote("YES"),
+            lov_null_text=quote("Choose an association"), field_template="1609121967514267634",
+            display_when=quote(":P41_VIDEO_ID is not null and :P41_VIEW_MODE='EDIT' and :P41_ORIGIN_TYPE is null"),
+            display_when_type=quote("PLSQL_EXPRESSION"), is_persistent=quote("N"),
+        )
+    return out + process(page, 50, "READ_VIDEO_ASSOCIATION_START", video_pair_reader(page),
+                         process_point=quote("ON_DEMAND"))
+
+
+def video_form_save_block(page: int, metadata: str) -> str:
+    """Save metadata and the optional signed pair under one form savepoint."""
+    p = f":P{page}_"
+    signature = video_pair_hash(page, p+"VIEW_CONTEXT", "l_video", "l_version",
+                                "l_kind", "l_subject", "l_subject_version")
+    if page == 241:
+        check_pair = f"""if l_kind<>upper(substr({p}RD_REL,1,instr({p}RD_REL,'_')-1))
+       or l_subject<>{p}RD_ID or l_subject_version<>{p}RD_EXPECTED then
+      raise_application_error(-20014,'This Video editor is for another association.');
+    end if;"""
+        selection_required = f"{p}VIDEO_ID is not null"
+        subject_return = f"{p}ORIGIN_NEW_VERSION := l_new_subject_version;"
+    else:
+        check_pair = f"""if {p}START_ASSOCIATION is null or {p}START_ASSOCIATION<>l_kind||':'||to_char(l_subject) then
+      raise_application_error(-20014,'Select the association again before saving.');
+    end if;"""
+        selection_required = f"{p}START_ASSOCIATION is not null"
+        subject_return = ""
+
+    write_offset = f"""orac_chess.chess_admin_api.set_video_link_offset(
+      l_kind,l_subject,l_subject_version,l_video,l_version,l_start_seconds,
+      l_new_subject_version,l_new_video_version);
+    l_version := l_new_video_version;
+    {subject_return}"""
+    return f"""declare
+    l_pair json_object_t;
+    l_video number := {p}VIDEO_ID;
+    l_kind varchar2(20);
+    l_subject number;
+    l_subject_version number;
+    l_current_subject_version number;
+    l_existing_seconds number;
+    l_new_subject_version number;
+    l_new_video_version number;
+    l_token varchar2(4000);
+    l_changed boolean := {p}START_DIRTY='Y';
+    l_clear_first boolean := false;
+  begin
+    l_version := {p}ROW_VERSION;
+    if {selection_required} or {p}START_CONTEXT is not null or l_changed then
+      begin
+        l_pair := json_object_t.parse({p}START_CONTEXT);
+        l_kind := l_pair.get_string('kind');
+        l_subject := to_number(l_pair.get_string('subject'));
+        l_subject_version := to_number(l_pair.get_string('subjectVersion'));
+        l_token := l_pair.get_string('token');
+      exception when others then
+        raise_application_error(-20014,'Select the association again before saving.');
+      end;
+      if l_video is null or l_version is null or l_kind is null or l_subject is null
+         or l_subject_version is null or l_token is null or {p}VIEW_CONTEXT is null
+         or l_token<>{signature} then
+        raise_application_error(-20014,'Invalid association edit. Reopen Edit.');
+      end if;
+      {check_pair}
+      {read_video_pair()}
+      if l_subject_version<>l_current_subject_version then
+        raise_application_error(-20001,'The association changed. Reopen Edit.');
+      end if;
+      if l_changed then
+        l_start_seconds := orac_chess.chess_video_playback.parse_clock({p}START_AT);
+        l_clear_first := l_start_seconds is null and orac_chess.chess_video_playback.supports_start(
+          {p}PLATFORM,{p}VIDEO_URL)=0;
+        if l_clear_first then
+          {write_offset}
+        end if;
+      end if;
+    end if;
+    {metadata.replace(p+"ROW_VERSION,", "l_version,")}
+    if l_changed and not l_clear_first then
+      {write_offset}
+    end if;
+  exception when no_data_found then
+    raise_application_error(-20001,'The association changed. Reopen Edit.');
+  end;"""
+
+
+def apply_video_save(raw: str, page: int) -> str:
+    """Extend the rendered Video Save process once, preserving create and metadata validation."""
+    p = f":P{page}_"
+    if "savepoint chess_video_form;" in raw:
+        return raw
+    # Start from the existing linked-create parser and preserve its validation.
+    old_parse = parse_start(page, f"({p}VIDEO_ID is null and {p}ORIGIN_TYPE is not null)", "l_start_seconds")
+    new_parse = f"""if {p}VIDEO_ID is null then
+    {old_parse}
+  end if;"""
+    assert old_parse in raw
+    raw = raw.replace(old_parse, new_parse, 1)
+    metadata = re.search(r"orac_chess\.chess_admin_api\.save_video\([^;]+;", raw)[0]
+    raw = raw.replace(metadata, video_form_save_block(page, metadata), 1)
+    raw = raw.replace("\nbegin\n", "\nbegin\n  savepoint chess_video_form;\n", 1)
+    clock_error = offset_error(page, f"{p}VIDEO_ID is null or {p}START_DIRTY='Y'")
+    raw = raw[:raw.rindex("exception when others then")] + f"""exception when others then
+  rollback to chess_video_form;
+  {clock_error}
+end;"""
+    return raw
+
+
+def linked_create(section: str, prefix: str) -> str:
+    """Extend the normal Video form before cloning it into the signed drawer."""
+    page = 41
+    shown = ":P41_VIEW_MODE='EDIT' and (:P41_VIDEO_ID is not null or :P41_ORIGIN_TYPE in ('OPENING','GAMBIT','CONCEPT'))"
+    linked = "(:P41_VIDEO_ID is null and :P41_ORIGIN_TYPE is not null)"
+    region_id = None
+
+    def adapt(match: re.Match[str]) -> str:
+        nonlocal region_id
+        kind, block = match[1], match[0]
+        if kind == "page":
+            css = decode(block, "inline_css") if "p_inline_css=>" in block else ""
+            if offset_css(page) not in css:
+                css = f"{css}\n{offset_css(page)}"
+            return set_value(block, "inline_css", expression(css))
+        if kind == "page_item" and value(block, "name") == "P41_PLATFORM":
+            region_id = re.search(r"p_item_plug_id=>wwv_flow_imp.id\((\d+)\)", block)[1]
+            return set_value(block, "lov", quote(
+                "select platform_label d, platform_value r from orac_chess.chess_video_platform_v order by display_order"
+            ))
+        if kind == "page_process" and value(block, "process_name") == "Save video":
+            raw = decode(block, "process_sql_clob")
+            if "chess_video_playback.parse_clock(:P41_START_AT)" not in raw:
+                raw = raw.replace("  l_published_on date;", "  l_published_on date;\n  l_start_seconds number;", 1)
+                raw = raw.replace(f"  if {linked[1:-1]} then",
+                                  f"  {parse_start(page, linked, 'l_start_seconds')}\n  if {linked[1:-1]} then", 1)
+                raw = raw.replace(":P41_ORIGIN_NEW_VERSION,l_version);", ":P41_ORIGIN_NEW_VERSION,l_version,l_start_seconds);", 1)
+                raw = raw.replace(":P41_ROW_VERSION := l_version;", ":P41_ROW_VERSION := l_version;\n  :P41_START_AT := null;")
+                raw = raw.removesuffix("end;") + f"exception when others then\n  {offset_error(page, linked)}\nend;"
+            return set_value(block, "process_sql_clob", expression(apply_video_save(raw, page)))
+        return block
+
+    marker = "-- BEGIN LINKED VIDEO OFFSET\n"
+    section = re.sub(re.escape(marker) + r".*?-- END LINKED VIDEO OFFSET\n", "", section, flags=re.S)
+    section = re.sub(BLOCK, adapt, section, flags=re.S)
+    extra = offset_item(page, BASE+page*100+45, region_id, shown, sequence=11)
+    extra += offset_script(page, prefix)
+    extra += video_form_items(page, region_id)
+    extra += process(page, 44, "VIDEO_START_CAPABILITY", create_capability(page), process_point=quote("ON_DEMAND"))
+    close = section.rfind("end;\n/\n")
+    return section[:close] + marker + extra + "-- END LINKED VIDEO OFFSET\n" + section[close:]
+
+
+def link_page(prefix: str) -> str:
     """Build one native searchable Link Existing drawer using an allowlisted LOV."""
     page = 121
     output = "prompt --application/pages/page_00121\nbegin\n"
@@ -291,6 +701,7 @@ def link_page() -> str:
         name=quote("Link Existing"),
         page_mode=quote("MODAL"),
         step_title=quote("Link Existing"),
+        inline_css=quote(offset_css(page)),
         step_template="2100407606326202693",
         page_template_options=quote("#DEFAULT#:js-dialog-class-t-Drawer--pullOutEnd"),
         required_role="wwv_flow_imp.id(21969436581161538)",
@@ -358,6 +769,7 @@ def link_page() -> str:
         ("REL", "ID", "EXPECTED", "NONCE", "TOKEN", "NEW_VERSION"), 10
     ):
         output += item(page, n, suffix)
+    output += item(page, 19, "INITIAL_SUPPORTED")
     for n, (name, action, text) in enumerate(
         (("CANCEL", "DEFINED_BY_DA", "Cancel"), ("LINK", "SUBMIT", "Link")), 30
     ):
@@ -372,36 +784,34 @@ def link_page() -> str:
             button_image_alt=quote(text),
             button_position=quote("NEXT"),
             button_execute_validations=quote("N" if name == "CANCEL" else "Y"),
-            **(
-                {
-                    "button_redirect_url": quote(
-                        "javascript:apex.navigation.dialog.cancel(true)"
-                    )
-                }
-                if False
-                else {}
-            ),
         )
     # A redirect URL Cancel avoids submit/validation entirely.
     output = output.replace(
         "p_button_action=>'DEFINED_BY_DA'",
         "p_button_action=>'REDIRECT_URL'\n,p_button_redirect_url=>'javascript:apex.navigation.dialog.cancel(true)'",
     )
+    video_keys = ",".join(quote(r.key) for r in RELATIONSHIPS if r.video_relationship)
+    output += offset_item(page, region_id+3, str(region_id), f":P121_RD_REL in ({video_keys})")
+    output += offset_script(page, prefix)
+    output += process(page, 44, "VIDEO_START_CAPABILITY", existing_capability(), process_point=quote("ON_DEMAND"))
     raw = (
-        "declare l_version number; l_target_version number; begin\n"
+        "declare l_version number; l_target_version number; l_seconds number; begin\n"
         + guard(page)
-        + "\ncase :P121_RD_REL\n"
+        + "\n"
+        + parse_start(page, f":P121_RD_REL in ({video_keys})") + "\ncase :P121_RD_REL\n"
     )
     for r in RELATIONSHIPS:
         raw += (
             f"when {quote(r.key)} then\n"
-            + r.call(
+            + (r.start_link_call() if r.video_relationship else r.call(
                 ":P121_RD_ID", ":P121_TARGET", ":P121_RD_EXPECTED", "true", "l_version"
-            )
+            ))
             + "\n"
         )
     raw += "when 'opening_alias' then orac_chess.chess_admin_api.link_opening_alias(:P121_RD_ID,:P121_ALIAS,:P121_RD_EXPECTED,true,l_version);\n"
-    raw += "else raise_application_error(-20014,'Invalid relationship.'); end case; :P121_RD_NEW_VERSION:=l_version; end;"
+    raw += ("else raise_application_error(-20014,'Invalid relationship.'); end case; "
+            ":P121_RD_NEW_VERSION:=l_version; :P121_START_AT:=null; "
+            "exception when others then " + offset_error(page) + " end;")
     output += process(
         page,
         40,
@@ -427,7 +837,7 @@ def link_page() -> str:
         page,
         42,
         "Validate relationship drawer context",
-        "begin\n" + guard(page) + "\nend;",
+        existing_capability(render=True),
         process_point=quote("BEFORE_HEADER"),
     )
     return output + "end;\n/\n"
@@ -488,7 +898,9 @@ def wrapper(section: str, page: int) -> str:
     )
     # Clone the native refresh action without renumbering existing drawer components.
     refresh_ids = re.findall(definition, refresh[0]) if refresh else []
-    definitions = [identity for identity in re.findall(definition, section) if identity not in refresh_ids]
+    form_only_ids = {str(BASE + page * 100 + offset) for offset in (47, 48, 49, 50)} if page == 41 else set()
+    definitions = [identity for identity in re.findall(definition, section)
+                   if identity not in refresh_ids and identity not in form_only_ids]
     mapping = {
         old: str(BASE + new * 10000 + index) for index, old in enumerate(definitions)
     }
@@ -537,8 +949,18 @@ def wrapper(section: str, page: int) -> str:
                     quote("javascript:apex.navigation.dialog.cancel(true)"),
                 )
                 block = set_value(block, "button_execute_validations", quote("N"))
+        if page == 41 and kind == "page_plug" and value(block, "plug_name") == "Playback start control":
+            block = block.replace("page:41", "page:241")
+        if page == 41 and (value(block, "name") in {f"P{new}_START_{suffix}" for suffix in ("ASSOCIATION","CONTEXT","DIRTY")}
+                           or value(block, "process_name") == "READ_VIDEO_ASSOCIATION_START"):
+            return ""
+        if page == 41 and kind == "page_item" and value(block, "name") == f"P{new}_START_AT":
+            keys = ",".join(quote(r.key) for r in RELATIONSHIPS if r.target == 41)
+            block = set_value(block, "display_when", quote(f":P{new}_VIEW_MODE='EDIT' and :P{new}_RD_REL in ({keys})"))
         if kind == "page_process":
             name = value(block, "process_name") or ""
+            if page == 41 and name == "VIDEO_START_CAPABILITY":
+                return set_value(block, "process_sql_clob", expression(create_capability(new)))
             if (
                 "NATIVE_CLOSE_WINDOW" in block
                 or name.startswith(("Delete ", "LINK_", "UNLINK_"))
@@ -547,6 +969,12 @@ def wrapper(section: str, page: int) -> str:
                 return ""
             if name == f"Save {entity}":
                 raw = decode(block, "process_sql_clob")
+                if page == 41:
+                    start = raw.index("  else\n    declare\n    l_pair json_object_t;")
+                    end = raw.index("\n  end if;\n  :P241_ROW_VERSION", start)
+                    old_metadata = next(line.strip() for line in raw[start:end].splitlines()
+                                        if "chess_admin_api.save_video" in line)
+                    raw = raw[:start] + "  else\n    " + video_form_save_block(new, old_metadata) + raw[end:]
                 before = ""
                 after = "case :P%d_RD_REL\n" % new
                 for r in RELATIONSHIPS:
@@ -578,7 +1006,10 @@ def wrapper(section: str, page: int) -> str:
                     + raw
                     + "\n"
                     f"if apex_error.have_errors_occurred then rollback to chess_relationship_create; return; end if;\n"
-                    f"if l_new then {after} else :P{new}_RD_NEW_VERSION:=:P{new}_RD_EXPECTED; end if;\n"
+                    f"if l_new then {after} else :P{new}_RD_NEW_VERSION:="
+                    + (f"coalesce(:P{new}_ORIGIN_NEW_VERSION,:P{new}_RD_EXPECTED); end if;\n" if page == 41
+                       else f":P{new}_RD_EXPECTED; end if;\n")
+                    +
                     f"exception when others then rollback to chess_relationship_create; if l_new then :P{new}_{entity.upper()}_ID:=null; end if; raise; end;"
                 )
                 block = set_value(block, "process_sql_clob", expression(raw))
@@ -591,6 +1022,11 @@ def wrapper(section: str, page: int) -> str:
             ("REL", "ID", "EXPECTED", "NONCE", "TOKEN", "NEW_VERSION"), 10
         )
     )
+    if page == 41:
+        clock = next(m[0] for m in re.finditer(BLOCK, section, re.S)
+                     if value(m[0], "name") == "P241_START_AT")
+        region = re.search(r"p_item_plug_id=>wwv_flow_imp.id\((\d+)\)", clock)[1]
+        extra += video_form_items(new, region, drawer=True)
     extra += process(
         new,
         40,
@@ -731,6 +1167,8 @@ def generate(source: str, prefix: str) -> str:
         start = source.index(anchor)
         end = source.index("prompt --application/", start + len(anchor))
         section = transform(source[start:end], page, prefix)
+        if page == 41:
+            section = linked_create(section, prefix)
         source = source[:start] + section + source[end:]
     for page in sorted({r.target for r in RELATIONSHIPS}):
         anchor = f"prompt --application/pages/page_{page:05d}\n"
@@ -739,7 +1177,7 @@ def generate(source: str, prefix: str) -> str:
         pages[page] = source[start:end]
     generated = (
         marker
-        + link_page()
+        + link_page(prefix)
         + "".join(wrapper(section, page) for page, section in pages.items())
     )
     generated += "prompt --application/shared_components/security/authorizations/relationship_drawers\nbegin\n"
@@ -760,7 +1198,7 @@ def generate(source: str, prefix: str) -> str:
 def alias_source() -> str:
     """Keep scalar aliases in a dedicated compact drawer without fake entity actions."""
     return """declare
- l_html clob := '<div class="chess-related">';
+ l_html clob := '<div class="chess-related" data-chess-render-version="'||:P11_ROW_VERSION||'">';
  l_nonce varchar2(64) := rawtohex(sys_guid()); l_token varchar2(4000); l_url varchar2(32767);
  l_edit boolean := apex_authorization.is_authorized('Edit entity 11');
  begin
@@ -768,7 +1206,7 @@ def alias_source() -> str:
  if l_edit then
  l_token:=apex_util.get_hash(p_values=>apex_t_varchar2(:APP_ID,:APP_SESSION,'opening_alias',:P11_OPENING_ID,:P11_ROW_VERSION,l_nonce),p_salted=>true);
  l_url:=apex_page.get_url(p_page=>121,p_clear_cache=>'121',p_items=>'P121_RD_REL,P121_RD_ID,P121_RD_EXPECTED,P121_RD_NONCE,P121_RD_TOKEN',p_triggering_element=>'#chess-related-opening_alias',p_values=>'opening_alias,'||:P11_OPENING_ID||','||:P11_ROW_VERSION||','||l_nonce||','||l_token);
- l_html:=l_html||'<div class="chess-related-header"><a class="t-Button" data-chess-drawer="opening_alias" data-token="'||apex_escape.html_attribute(l_token)||'" href="'||apex_escape.html_attribute(l_url)||'">Create Alias</a></div>';
+ l_html:=l_html||'<div class="chess-related-header"><a class="t-Button" data-chess-drawer="opening_alias" data-chess-action="create" data-token="'||apex_escape.html_attribute(l_token)||'" href="'||apex_escape.html_attribute(l_url)||'">Create Alias</a></div>';
  end if;
  for r in (select alias_name from orac_chess.chess_opening_alias_v where opening_id=:P11_OPENING_ID order by alias_name) loop
  l_html:=l_html||'<div class="chess-related-row">';

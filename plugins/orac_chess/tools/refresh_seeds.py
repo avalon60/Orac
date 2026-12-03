@@ -32,16 +32,16 @@ COLUMNS = {
     'chess_concept_opening_v': 'concept_id,opening_id',
     'chess_concept_gambit_v': 'concept_id,gambit_id',
     'chess_concept_variation_v': 'concept_id,variation_id',
-    'chess_video_concept_v': 'video_id,concept_id',
+    'chess_video_concept_v': 'video_id,concept_id,start_offset_seconds',
     'chess_video_v': 'video_id,platform,external_video_id,video_url,title,creator,description,duration_seconds,published_on',
     'chess_opening_alias_v': 'opening_id,alias_name',
     'chess_opening_eco_v': 'opening_id,eco_code',
     'chess_gambit_eco_v': 'gambit_id,eco_code',
     'chess_variation_eco_v': 'variation_id,eco_code',
     'chess_opening_gambit_v': 'opening_id,gambit_id',
-    'chess_video_opening_v': 'video_id,opening_id',
-    'chess_video_gambit_v': 'video_id,gambit_id',
-    'chess_video_variation_v': 'video_id,variation_id',
+    'chess_video_opening_v': 'video_id,opening_id,start_offset_seconds',
+    'chess_video_gambit_v': 'video_id,gambit_id,start_offset_seconds',
+    'chess_video_variation_v': 'video_id,variation_id,start_offset_seconds',
 }
 
 
@@ -277,7 +277,15 @@ def portable(raw: dict, previous: dict | None = None) -> dict:
     for row in raw['chess_video_v']:
         video = {k: row[k] for k in COLUMNS['chess_video_v'].split(',') if k != 'video_id'}
         for kind in ('OPENING', 'GAMBIT', 'VARIATION', 'CONCEPT'):
-            video[kind.lower() + '_keys'] = sorted(set(resolve(kind, i) for i in links('chess_video_' + kind.lower() + '_v', 'video_id', row['video_id'], kind.lower() + '_id')))
+            subject = kind.lower()
+            subject_rows = {
+                resolve(kind, pair[subject + '_id']): pair.get('start_offset_seconds')
+                for pair in raw[f'chess_video_{subject}_v'] if pair['video_id'] == row['video_id']
+            }
+            video[subject + '_keys'] = sorted(subject_rows)
+            offsets = {key: value for key, value in subject_rows.items() if value is not None}
+            if offsets:
+                video[subject + '_start_offsets'] = offsets
         videos.append(video)
     result = {'format': 1, 'content_sources': raw['chess_content_source_v'],
               'eco_codes': raw['chess_eco_code_v'], 'catalogue': {'entries': entries}, 'videos': videos}
@@ -397,9 +405,16 @@ def validate(snapshot: dict) -> dict:
             raise ValueError('Duplicate video identity')
         video_ids.add(identity)
         for kind in ('opening', 'gambit', 'variation', 'concept'):
-            for key in video.setdefault(kind + '_keys', []):
+            keys = video.setdefault(kind + '_keys', [])
+            for key in keys:
                 if key not in by_key or by_key[key]['kind'] != kind.upper():
                     raise ValueError(f'Invalid video {kind} reference: {key}')
+            offsets = video.get(kind + '_start_offsets', {})
+            if not isinstance(offsets, dict):
+                raise ValueError(f'Video {kind} start offsets must be an object')
+            for key, seconds in offsets.items():
+                if key not in keys or type(seconds) is not int or not 0 <= seconds <= 2147483647:
+                    raise ValueError(f'Invalid video {kind} start offset for {key}')
     snapshot['videos'] = sorted(snapshot['videos'], key=lambda r: (r['platform'], r['external_video_id']))
     return snapshot
 
@@ -477,6 +492,8 @@ def videos_sql(videos: list) -> str:
     declarations = '''  l_rows json_array_t;
   l_row json_object_t;
   l_links json_array_t;
+  l_offsets json_object_t;
+  l_seconds number;
   l_id number;
   l_version number;
   l_new_version number;
@@ -510,6 +527,7 @@ def videos_sql(videos: list) -> str:
 '''
     for kind in ('opening', 'gambit', 'variation', 'concept'):
         body += f'''    l_links := l_row.get_array('{kind}_keys');
+    l_offsets := l_row.get_object('{kind}_start_offsets');
     for j in 0..l_links.get_size-1 loop
       l_key := l_links.get_string(j);
       select max({kind}_id) into l_target from orac_chess.chess_catalogue_entry
@@ -520,7 +538,18 @@ def videos_sql(videos: list) -> str:
           select count(*) into l_count from orac_chess.chess_video_{kind}_v
           where video_id=l_id and {kind}_id=l_target;
           if l_count=0 then
-            orac_chess.chess_admin_api.link_video_{kind}(l_id,l_target,l_version,true,l_new_version);
+            l_seconds := null;
+            if l_offsets is not null then l_seconds := l_offsets.get_number(l_key); end if;
+            begin
+              orac_chess.chess_admin_api.link_video_{kind}(l_id,l_target,l_version,true,l_new_version,l_seconds);
+            exception
+              when others then
+                if sqlcode=-20017 then
+                  raise_application_error(-20017,'Video seed could not add a start to video '||
+                    l_id||' and {kind} key '||l_key||'. Check the saved platform and URL against the snapshot.');
+                end if;
+                raise;
+            end;
             l_version := l_new_version;
           end if;
         end;
@@ -621,12 +650,17 @@ def select_groups(snapshot: dict, previous: dict | None, only: list[str] | None)
         for video in merged['videos']:
             identity = video['platform'], video['external_video_id']
             retained_ids.add(identity)
-            video['concept_keys'] = copy.deepcopy(captured_videos.get(identity, {}).get('concept_keys', []))
+            captured_video = captured_videos.get(identity, {})
+            video['concept_keys'] = copy.deepcopy(captured_video.get('concept_keys', []))
+            video.pop('concept_start_offsets', None)
+            if captured_video.get('concept_start_offsets'):
+                video['concept_start_offsets'] = copy.deepcopy(captured_video['concept_start_offsets'])
         for identity, video in captured_videos.items():
             if identity not in retained_ids and video.get('concept_keys'):
                 added = copy.deepcopy(video)
                 for subject in ('opening', 'gambit', 'variation'):
                     added[subject + '_keys'] = []
+                    added.pop(subject + '_start_offsets', None)
                 merged['videos'].append(added)
         groups.add('videos')
     selected_kinds = {kind for group, kind in [('openings', 'OPENING'), ('gambits', 'GAMBIT'), ('variations', 'VARIATION'), ('concepts', 'CONCEPT')] if group in groups}

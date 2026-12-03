@@ -12,11 +12,16 @@
   <include file="controllers/08_admin_structure.xml" relativeToChangelogFile="true"/>
   <include file="controllers/08_content_source.xml" relativeToChangelogFile="true"/>
   <include file="controllers/08_admin_metadata.xml" relativeToChangelogFile="true"/>
+  <include file="../schema/table/chess_video_start_offsets.sql" relativeToChangelogFile="true"/>
   <include file="controllers/09_admin_views.xml" relativeToChangelogFile="true"/>
   <!-- The Java proof remains diagnostic history; production uses private PURE MLE. -->
   <include file="controllers/09_mle_runtime.xml" relativeToChangelogFile="true"/>
   <include file="controllers/13_eco_reference.xml" relativeToChangelogFile="true"/>
   <include file="controllers/10_admin_api.xml" relativeToChangelogFile="true"/>
+  <include file="../schema/view/chess_video_platform_v.sql" relativeToChangelogFile="true"/>
+  <include file="../schema/package_spec/chess_video_playback.sql" relativeToChangelogFile="true"/>
+  <include file="../schema/package_body/chess_video_playback.sql" relativeToChangelogFile="true"/>
+  <include file="../schema/grant/chess_video_playback.sql" relativeToChangelogFile="true"/>
   <include file="controllers/14_eco_relationships.xml" relativeToChangelogFile="true"/>
   <include file="controllers/11_admin_compile.xml" relativeToChangelogFile="true"/>
   <include file="controllers/17_continuation.xml" relativeToChangelogFile="true"/>

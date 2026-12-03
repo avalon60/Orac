@@ -148,11 +148,11 @@ begin
   insert into orac_chess.chess_image_variation values (l_image,l_child);
   insert into orac_chess.chess_video(platform,external_video_id,video_url,title)
     values ('acceptance',l_tag,'https://example.invalid','Acceptance') returning video_id into l_video;
-  insert into orac_chess.chess_video_variation values (l_video,l_child);
+  insert into orac_chess.chess_video_variation (video_id,variation_id) values (l_video,l_child);
 
   -- Classification changes preserve identity and every kind of opening link.
   insert into orac_chess.chess_opening_alias(opening_id,alias_name) values (l_opn1,'Alias ' || l_tag);
-  insert into orac_chess.chess_video_opening values (l_video,l_opn1);
+  insert into orac_chess.chess_video_opening (video_id,opening_id) values (l_video,l_opn1);
   insert into orac_chess.chess_concept_opening values (l_concept,l_opn1);
   insert into orac_chess.chess_image_opening values (l_image,l_opn1);
   insert into orac_chess.chess_commentary(opening_id,commentary_kind,title,content)

@@ -7,6 +7,6 @@
 
 --changeset clive:orac_chess_admin_chess_video_gambit_v context:plugin,prod labels:plugin stripComments:false runOnChange:true
 create or replace view orac_chess.chess_video_gambit_v as
-select video_id, gambit_id
+select video_id, gambit_id, start_offset_seconds
 from orac_chess.chess_video_gambit;
 --rollback drop view orac_chess.chess_video_gambit_v;

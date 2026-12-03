@@ -71,6 +71,16 @@ metadata, preserves existing video values, and adds missing opening, gambit, var
 missing video can be reinserted on a later seed rerun; deliberate video deletion
 must also remove it from the reviewed snapshot. Graph tombstones remain protected.
 
+Format 1 retains the four subject key lists. Optional `opening_start_offsets`,
+`gambit_start_offsets`, `variation_start_offsets` and `concept_start_offsets`
+map keys in the corresponding list to integer seconds from 0 through
+2,147,483,647. The exporter includes saved non-null starts. Replay applies them
+when inserting missing pairs and keeps the current value on existing pairs.
+If an existing video's saved URL cannot support a captured start on a
+missing pair, replay reports the video ID and subject key so the snapshot and
+saved URL can be reconciled. Historical snapshots without the maps continue to
+create pairs with null starts.
+
 All data is validated and rendered before writing: duplicate identities, missing
 references, cross-owner parents and dependency cycles refuse the refresh. JSON
 text is packaged as UTF-8-safe hex chunks into CLOBs, retaining Unicode, quotes,
@@ -82,8 +92,34 @@ The controller path is `pluginController.xml` → `08_content_source.xml` for
 publisher structure and existing-video backfill, then `13_eco_reference.xml` for
 ECO references. After the APIs and `17_continuation.xml`, the three immutable
 creator corrections run before the current `chess_content_source.sql` seed.
-Current catalogue/video SQL follows through `15_eco_seed_batches.xml` →
-`18_catalogue_sync.xml`. Historical bootstrap, starter, description and catalogue
+Controller `15_eco_seed_batches.xml` loads `18_catalogue_sync.xml`, the immutable
+27 November 2026 defining-line correction, then the current catalogue and video
+seeds. The correction preserves the existing main-line identities for Tennison,
+Diemer-Duhm, Belgrade and King's Knight, and adds their named continuations.
+The current seed creates the corrected trees on a clean install. The migration
+validates descendants before shortening an existing adopted line, and a
+conflicting stored PGN stops the changeset. See the [audit](opening-definition-audit.md).
+
+The next immutable changeset adds the Intercontinental Ballistic Missile Trap
+beneath the Tennison alternative move order before the current catalogue runs.
+It checks the stored parent and stops if another Tennison variation already
+uses the trap's name or PGN. The current seed uses the same stable key on a
+clean install.
+
+The broader reviewed definition migration uses a private writer to change roots
+that already have child variations. It retains old PGNs as complete branches
+and moves affected children with their IDs, moves and associations intact. If an
+existing child already has the exact defining PGN, that child becomes the
+principal line and the previous principal line becomes a branch. The writer
+validates each resulting tree within the same transaction. Existing variation
+IDs and stable keys remain attached to their original PGNs in a promotion.
+The following Pillsbury Attack changeset adopts the existing opening identity
+and fills its missing D55 principal. The current catalogue seed supplies the
+same opening and variation on a clean install.
+The writer has no consumer grants. Its rollback-only acceptance script is
+`db/acceptance/verify_definition_migration.sql`.
+
+Historical bootstrap, starter, description and catalogue
 release files remain unchanged on disk; their data includes are retired from
 active deployment. Existing Liquibase history remains intact. No checksum
 clearing is required.

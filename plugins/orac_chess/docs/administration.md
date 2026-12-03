@@ -19,6 +19,31 @@ narrower screens while preserving its proportions. The original image is
 maintained in `apex/static/orac-chess-explorer.jpg`; the application and read-only
 recovery exports embed the same bytes.
 
+## Export and restore Games
+
+From the repository root, use an approved saved SQLcl connection with read
+access to the Chess Games and opening views. For the verified DEV connection:
+
+```bash
+python plugins/orac_chess/tools/export_games.py \
+  --sqlcl-connection orac_apx_pub --expected-user ORAC_APX_PUB \
+  --expected-container FREEPDB1 --expected-database FREEPDB1 \
+  --output ~/Downloads/ins_games.sql
+```
+
+The exporter reads one consistent snapshot. It creates a private file with
+permissions `0600` and requires a new output path. Keep this file outside the
+repository because it contains the complete Games records.
+
+After installing the Chess plugin and catalogue in the intended destination,
+keep Chess writes offline and run `@ins_games.sql` from a fresh SQLcl session
+connected as `ORAC_CHESS`. The script resolves openings by exact name. It retains
+identical Games, inserts missing IDs, and rolls back the Games transaction if a
+row conflicts or a required opening cannot be resolved. It commits the Games
+transaction before advancing the identity generator in a separate DDL statement.
+If that statement fails, resolve the cause and rerun the file before reopening
+Chess to writes.
+
 ## Pages
 
 | Pages | Collection | Details |
@@ -109,6 +134,26 @@ report header, search the native drawer for an available video, then confirm **L
 selecting alone does not add an association. Save a new subject before adding
 videos. Wait for a video action to finish before saving the subject. The page
 blocks submission while the action is pending so Save uses its returned version.
+
+**Start at** appears in the link drawer and in linked video creation when the
+provider and URL support a start time. Enter `MM:SS` or `HH:MM:SS`. If the
+video has a duration, the entered start must be earlier than it.
+
+For an existing link, choose **Edit video** from its subject to open **Video
+details** for that association. If you open the video from the Videos
+catalogue, use **Association** to choose a linked Opening, Gambit, Variation
+or Concept. The **Start at** field is directly below **Video URL** when the
+selected association supports it. Enter `0:00:00` to save an explicit start
+at the beginning, or leave the displayed default untouched to preserve the
+original playback URL. Enter a blank value and choose **Save** to clear a
+saved start. **Cancel** discards unsaved changes.
+
+The title in **Related videos** opens the video at the subject's saved start.
+On the Video form, **Watch** opens playback for the selected relationship.
+The Videos catalogue opens the stored URL. If a proposed URL or platform cannot support a saved start, use **Clear start
+time** to clear the selected association’s start before saving. The server also requires
+you to clear starts on any other linked associations before saving the
+ineligible URL or platform.
 
 The Openings, Gambits, Variations, Games, Concepts, Commentary, Images and Content Sources reports
 provide matching Create buttons beside the report search bar and below the
@@ -494,8 +539,10 @@ and enforced again by the server. The Game form opens on **PGN**, with the curre
 Its **View** selector groups **PGN**, **Game details** and **ECO Codes**; **Save**,
 conditional **Delete** and **Cancel** remain visible for every selection. The preview
 uses unsaved text and never saves a game. The game's **Fill empty fields from PGN** action
-validates complete PGN and fills only empty White, Black, Event, Site, Result and
-ECO metadata. It never saves or overwrites populated fields. All Chess application dates use DD-Mon-YYYY with English month names (for example
+validates the complete PGN and fills only empty White, Black, Event, Site, Result
+and ECO fields. The form stays open with **Save** and **Cancel** available. Review
+the filled values, then choose **Save** to store the game or **Cancel** to leave
+the form. All Chess application dates use DD-Mon-YYYY with English month names (for example
 07-Nov-2026), including published dates, game dates and reports. On the Video form,
 Published On also accepts spaces between the day, month and year: ` 07  Nov 2026 `
 becomes `07-Nov-2026` when entry finishes or Save is submitted. Blank dates remain

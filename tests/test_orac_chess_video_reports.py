@@ -26,6 +26,18 @@ def page(source: str, number: int) -> str:
     )[0]
 
 
+@pytest.mark.parametrize("number", (41, 241))
+def test_video_start_client_state_uses_native_hidden_item_attributes(number: int) -> None:
+    """The form can post its client-updated context and dirty flag to APEX."""
+    for export in ("orac_chess_explorer.sql", "recovery/orac_chess_admin_readonly.sql"):
+        source = page((ROOT / "apex" / export).read_text(), number)
+        items = re.findall(r"create_page_item\(.*?\n\);", source, re.S)
+        for suffix in ("CONTEXT", "DIRTY"):
+            matching = [block for block in items if value(block, "name") == f"P{number}_START_{suffix}"]
+            assert len(matching) == 1
+            assert "'value_protected', 'N'" in matching[0]
+
+
 @pytest.mark.parametrize(
     "export", ("orac_chess_explorer.sql", "recovery/orac_chess_admin_readonly.sql")
 )
@@ -216,7 +228,7 @@ def test_parent_report_opens_selected_variation_in_authorised_native_editor(
     assert "p_dialog_chained=>'N'" in page(source, 31)
 
 
-@pytest.mark.parametrize("subject", ("opening", "gambit", "variation"))
+@pytest.mark.parametrize("subject", ("opening", "gambit", "variation", "concept"))
 def test_video_page_report_drawer_and_unlink_use_the_same_subject_type(subject: str) -> None:
     """A shared video keeps distinct report, link and unlink identities by subject type."""
     source = (ROOT / "apex/orac_chess_explorer.sql").read_text()
@@ -226,8 +238,13 @@ def test_video_page_report_drawer_and_unlink_use_the_same_subject_type(subject: 
         if value(block, "region_name") == f"chess-related-video_{subject}"
     )
     body = decode(report, "plug_source")
-    assert re.findall(r"chess_video_(opening|gambit|variation)_v", body) == [subject]
-    assert f"m.{subject}_id=t.{subject}_id where m.video_id=:P41_VIDEO_ID" in body
+    assert re.findall(r"chess_video_(opening|gambit|variation|concept)_v", body) == [subject]
+    assert f"m.{subject}_id=t.{subject}_id" in body
+    assert "where m.video_id=:P41_VIDEO_ID" in body
+    assert "playback_url(v.platform,v.video_url,m.start_offset_seconds)" in body
+    assert 'data-chess-offset' not in body
+    assert '<label>Start at' not in body
+    assert '>Watch</a>' in body
     assert f'data-chess-unlink="video_{subject}"' in body
     assert f"p_triggering_element=>'#chess-related-video_{subject}'" in body
     for number, name in [(41, "RELATIONSHIP_UNLINK"), (121, "Link selected record")]:
@@ -238,13 +255,62 @@ def test_video_page_report_drawer_and_unlink_use_the_same_subject_type(subject: 
             )
             if value(block, "process_name") == name
         )
-        match = re.search(
-            rf"when 'video_{subject}' then[^;]+", decode(process, "process_sql_clob")
-        )
-        assert match and f"chess_admin_api.link_video_{subject}(" in match[0]
+        process_sql = decode(process, "process_sql_clob")
+        match = re.search(rf"when 'video_{subject}' then(.*?)(?=when '|else raise)", process_sql, re.S)
+        assert match
+        if number == 41:
+            assert f"chess_admin_api.link_video_{subject}(" in match[0]
+        else:
+            assert f"link_video_{subject}(" in match[0]
+            assert "l_seconds" in match[0]
+            assert "set_video_link_offset" not in process_sql
     branch = next(
         branch for branch in videos.listing_query().split("\nunion all\n")
         if f":P122_SUBJECT_TYPE='{subject.upper()}'" in branch
     )
     assert f"chess_video_{subject}_v m" in branch
     assert f"m.{subject.upper()}_ID=to_number(:P122_SUBJECT_ID" in branch
+    assert "playback_url(v.platform,v.video_url,m.start_offset_seconds)" in branch
+
+
+@pytest.mark.parametrize("number", (41, 241))
+def test_video_maintenance_clock_order_signed_pair_and_atomic_save(number: int) -> None:
+    """Existing Video edits own the signed pair while reports remain reader controls."""
+    source = (ROOT / "apex/orac_chess_explorer.sql").read_text()
+    assert "RELATIONSHIP_SAVE_START" not in source
+    assert "data-chess-offset" not in source
+    export = page(source, number)
+    components = re.findall(r"create_page_item\(.*?\n\);", export, re.S)
+    items = {value(block, "name"): block for block in components}
+    url = items[f"P{number}_VIDEO_URL"]
+    clock = items[f"P{number}_START_AT"]
+    assert "p_item_sequence=>10" in url
+    assert "p_item_sequence=>11" in clock
+    assert "p_display_as=>'NATIVE_TEXT_FIELD'" in clock
+    selector = items.get(f"P{number}_START_ASSOCIATION")
+    if number == 41:
+        assert selector and "p_display_as=>'NATIVE_SELECT_LIST'" in selector
+        assert "p_item_sequence=>12" in selector
+        assert all(f"chess_video_{kind.lower()}_v" in selector for kind in ("OPENING", "GAMBIT", "VARIATION", "CONCEPT"))
+    else:
+        assert selector is None
+
+    processes = {
+        value(block, "process_name"): decode(block, "process_sql_clob")
+        for block in re.findall(r"create_page_process\(.*?\n\);", export, re.S)
+        if "p_process_sql_clob=>" in block
+    }
+    read = processes["READ_VIDEO_ASSOCIATION_START"]
+    save = processes["Save video"]
+    assert f"'{number}','VIDEO_OFFSET_EDIT'" in read and f"'{number}','VIDEO_OFFSET_EDIT'" in save
+    assert "is_authorized('Administration Rights')" in read
+    assert "l_current_subject_version" in read and "l_subject_version<>l_current_subject_version" in save
+    assert f":P{number}_START_DIRTY='Y'" in save
+    assert save.index("if l_clear_first then") < save.index("chess_admin_api.save_video(")
+    assert save.index("chess_admin_api.save_video(") < save.index("if l_changed and not l_clear_first then")
+    assert "l_version := l_new_video_version;" in save
+    assert "rollback to chess_video_form;" in save
+    if number == 241:
+        assert "l_subject_version<>:P241_RD_EXPECTED" in save
+        assert ":P241_ORIGIN_NEW_VERSION := l_new_subject_version;" in save
+        assert "coalesce(:P241_ORIGIN_NEW_VERSION,:P241_RD_EXPECTED)" in save

@@ -13,6 +13,7 @@ import xml.etree.ElementTree as ET
 import pytest
 
 from plugins.orac_chess.tools import refresh_seeds as refresh
+from plugins.orac_chess.tools.generate_comprehensive_catalogue import SOURCE, replay
 
 
 def snapshot() -> dict:
@@ -40,6 +41,128 @@ def decode(sql: str):
     """Decode the exact packaged UTF-8 SQL payload."""
     chunks = re.findall(r"append_payload\('([0-9a-f]+)'\)", sql)
     return json.loads(b''.join(bytes.fromhex(s) for s in chunks).decode())
+
+
+def test_defining_line_migration_payload_is_scoped_and_precedes_current_seed() -> None:
+    """Check the one-time migration's frozen entries and dependency order."""
+    name = 'chess_defining_lines_2026_11_27.sql'
+    migration = (refresh.SEEDS / name).read_text(encoding='utf-8')
+    changeset = next(line for line in migration.splitlines() if line.startswith('--changeset'))
+    assert 'runOnChange' not in changeset
+    assert 'runAlways' not in changeset
+    batches = [
+        json.loads(payload)
+        for payload in re.findall(r"correct_definition\(\s*q'~(\{.*?\})~'", migration, re.DOTALL)
+    ]
+    expected = {
+        'Tennison Gambit': ["Tennison Gambit via 1.Nf3", "Brigg's Trap"],
+        'Diemer-Duhm Gambit': ['Diemer-Duhm Gambit Accepted'],
+        'Belgrade Gambit': ['Modern Defense'],
+        "King's Knight Opening": ['Konstantinopolsky'],
+    }
+    actual = {}
+    for batch in batches:
+        owner, main, *children = batch['entries']
+        assert main['key'] == owner['key'] + '__main'
+        assert main['desired']['fields']['owner_key'] == owner['key']
+        assert all(child['desired']['fields']['parent_key'] == main['key'] for child in children)
+        assert all(entry['source_hash'] == refresh.digest(entry['desired']) for entry in batch['entries'])
+        owner_name = owner['desired']['fields']['name']
+        assert owner_name not in actual
+        actual[owner_name] = sorted(child['desired']['fields']['name'] for child in children)
+    assert actual == {owner: sorted(children) for owner, children in expected.items()}
+
+    controller = ET.parse(refresh.ROOT / 'db/liquibase/controllers/15_eco_seed_batches.xml').getroot()
+    includes = [Path(node.attrib['file']).name for node in controller]
+    assert includes.index('18_catalogue_sync.xml') < includes.index(name) < includes.index('chess_catalogue.sql')
+
+
+def test_icbm_trap_changeset_packages_only_the_new_variation() -> None:
+    """Verify the frozen child identity and the migration's install position."""
+    name = 'chess_icbm_trap_2026_11_27.sql'
+    migration = (refresh.SEEDS / name).read_text(encoding='utf-8')
+    changeset = next(line for line in migration.splitlines() if line.startswith('--changeset'))
+    assert 'runOnChange' not in changeset
+    assert 'runAlways' not in changeset
+    payload, = re.findall(r"\.apply_catalogue\(to_clob\(q'~(\{.*?\})~'\)", migration, re.DOTALL)
+    entry, = json.loads(payload)['entries']
+    owner = 'gambit_2aae0f2ba4612849b25c8ca8f65b26bc'
+    assert entry['kind'] == 'VARIATION'
+    assert entry['key'] == owner + '__icbm_trap'
+    assert entry['desired']['fields']['owner_key'] == owner
+    assert entry['desired']['fields']['parent_key'] == owner + '__alternative_move_order'
+    assert entry['source_hash'] == refresh.digest(entry['desired'])
+    current = json.loads(refresh.SNAPSHOT.read_text(encoding='utf-8'))['catalogue']
+    packaged = decode((refresh.SEEDS / 'chess_catalogue.sql').read_text(encoding='utf-8'))
+    assert packaged == current
+    assert [item for item in packaged['entries'] if item['key'] == entry['key']] == [entry]
+
+    controller = ET.parse(refresh.ROOT / 'db/liquibase/controllers/15_eco_seed_batches.xml').getroot()
+    includes = [Path(node.attrib['file']).name for node in controller]
+    assert includes.index('chess_defining_lines_2026_11_27.sql') < includes.index(name) < includes.index('chess_catalogue.sql')
+
+
+def test_reviewed_definition_migration_installs_private_writer_before_data() -> None:
+    """The managed install verifies the private package before running the data batch."""
+    controller = ET.parse(refresh.ROOT / 'db/liquibase/controllers/15_eco_seed_batches.xml').getroot()
+    paths = [node.attrib['file'] for node in controller]
+    order = (
+        '18_catalogue_sync.xml',
+        '../../schema/package_spec/chess_definition_migration_api.sql',
+        '../../schema/package_body/chess_definition_migration_api.sql',
+        '../../schema/post_install/chess_definition_migration_compile.sql',
+        '../../schema/seed_data/chess_reviewed_definitions_2026_11_27.sql',
+        '../../schema/seed_data/chess_catalogue.sql',
+    )
+    positions = [paths.index(path) for path in order]
+    assert positions == sorted(positions)
+    grant_sql = (refresh.ROOT / 'db/schema/grant').glob('*.sql')
+    assert all('chess_definition_migration_api' not in path.read_text().lower() for path in grant_sql)
+
+
+def test_reviewed_definitions_match_pinned_source_and_seed_graph() -> None:
+    """Check every reviewed definition and replay all portable variation edges."""
+    active = json.loads(refresh.SNAPSHOT.read_text(encoding='utf-8'))
+    variations = {
+        entry['key']: entry for entry in active['catalogue']['entries']
+        if entry['kind'] == 'VARIATION'
+    }
+    migration = (refresh.SEEDS / 'chess_reviewed_definitions_2026_11_27.sql').read_text(encoding='utf-8')
+    payloads = [json.loads(match) for match in re.findall(r"p_payload => to_clob\(q'~(\{.*?\})~'\)", migration)]
+    assert payloads
+    source = {path.name: path.read_text(encoding='utf-8').splitlines() for path in SOURCE.glob('?.tsv')}
+    for payload in payloads:
+        root, former = payload['entries']
+        assert variations[root['key']] == root
+        assert variations[former['key']] == former
+        assert former['desired']['fields']['parent_key'] == root['key']
+        for line in (root, former):
+            fields = line['desired']['fields']
+            match = re.search(r'\(([a-e]\.tsv):(\d+)\)', fields['annotation'])
+            assert match is not None
+            filename, number = match.groups()
+            eco, _, pgn = source[filename][int(number) - 1].split('\t')
+            assert fields['pgn'] == f'{pgn} *'
+            assert eco in line['desired']['relationships']['eco_codes']
+
+    fields = {key: entry['desired']['fields'] for key, entry in variations.items()}
+    pgns = [line['pgn'] for line in fields.values()]
+    assert all(line['starting_fen'] is None for line in fields.values())
+    histories = {key: parsed['moves'] for key, parsed in zip(fields, replay(pgns), strict=True)}
+    for key, line in fields.items():
+        parent_key = line['parent_key']
+        if parent_key is None:
+            assert line['line_kind'] == 'MAIN'
+            continue
+        assert fields[parent_key]['owner_key'] == line['owner_key']
+        parent_moves = histories[parent_key]
+        moves = histories[key]
+        ply = line['branch_ply']
+        assert parent_moves[:ply] == moves[:ply] and len(moves) > ply
+        if line['line_kind'] == 'CONTINUATION':
+            assert len(parent_moves) == ply
+        else:
+            assert len(parent_moves) > ply and parent_moves[ply] != moves[ply]
 
 
 def test_lossless_clob_and_deterministic_bytes() -> None:
@@ -302,3 +425,61 @@ def test_current_publisher_seed_preserves_curated_fields_and_versions() -> None:
     assert not re.search(r'\b(?:update|delete)\b', merge, re.I)
     assert 'updated_on' not in merge and 'row_version' not in merge
     assert 'when matched then update set t.description=s.description' in refresh.reference_sql('eco_code', [])
+
+
+def test_portable_video_offset_round_trip_is_additive() -> None:
+    """Keep explicit zero and maximum seconds on their stable subject pairs."""
+    data = snapshot()
+    data['videos'][0]['opening_start_offsets'] = {'opening': 0}
+    data['videos'][0]['variation_start_offsets'] = {'root': 2147483647}
+    rendered, _ = refresh.render(data)[refresh.SEEDS / 'chess_video.sql']
+    replayed = decode(rendered)
+    assert replayed[0]['opening_start_offsets'] == {'opening': 0}
+    assert replayed[0]['variation_start_offsets'] == {'root': 2147483647}
+    assert refresh.videos_sql(replayed) == rendered
+    for kind in ('opening', 'gambit', 'variation', 'concept'):
+        section = rendered.split(f"l_offsets := l_row.get_object('{kind}_start_offsets');", 1)[1]
+        assert section.index('if l_count=0 then') < section.index(f'chess_admin_api.link_video_{kind}(')
+        assert f'link_video_{kind}(l_id,l_target,l_version,true,l_new_version,l_seconds)' in section
+
+
+@pytest.mark.parametrize('offsets', [
+    {'missing': 0}, {'opening': False}, {'opening': 1.5}, {'opening': '2'},
+    {'opening': None}, {'opening': -1}, {'opening': 2147483648}, [62],
+])
+def test_portable_video_offset_requires_an_existing_key_and_bounded_integer(offsets) -> None:
+    """Reject invalid snapshots before generating executable SQL."""
+    data = snapshot()
+    data['videos'][0]['opening_start_offsets'] = offsets
+    with pytest.raises(ValueError, match='start offset'):
+        refresh.validate(data)
+
+
+def test_capture_maps_offsets_for_all_four_subject_kinds() -> None:
+    """Use stable catalogue keys and omit only null association times."""
+    raw = {name: [] for name in refresh.COLUMNS}
+    raw['chess_opening_v'] = [{
+        'opening_id': 1, 'name': 'Opening', 'opening_type': 'OPENING', 'parent_opening_id': None,
+    }]
+    raw['chess_gambit_v'] = [{'gambit_id': 2, 'name': 'Gambit'}]
+    raw['chess_variation_v'] = [{
+        'variation_id': 3, 'opening_id': 1, 'gambit_id': None, 'parent_variation_id': None,
+        'name': 'Line', 'line_kind': 'MAIN', 'pgn': '1. e4 *',
+    }]
+    raw['chess_concept_v'] = [{
+        'concept_id': 4, 'concept_code': 'EXAMPLE', 'name': 'Concept', 'category_code': 'OTHER',
+    }]
+    raw['chess_video_v'] = [{
+        'video_id': 10, 'platform': 'YouTube', 'external_video_id': 'abcdefghijk',
+        'video_url': 'https://youtu.be/abcdefghijk', 'title': 'Video', 'creator': None,
+        'description': None, 'duration_seconds': None, 'published_on': None,
+    }]
+    subjects = ('opening', 'gambit', 'variation', 'concept')
+    for index, kind in enumerate(subjects, 1):
+        raw[f'chess_video_{kind}_v'] = [{
+            'video_id': 10, f'{kind}_id': index, 'start_offset_seconds': (index-1)*62,
+        }]
+    captured = refresh.portable(raw)['videos'][0]
+    for index, kind in enumerate(subjects, 1):
+        key, = captured[f'{kind}_keys']
+        assert captured[f'{kind}_start_offsets'] == {key: (index-1)*62}

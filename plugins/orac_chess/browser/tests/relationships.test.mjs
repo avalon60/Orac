@@ -48,7 +48,7 @@ test('only matching open drawer adopts exact returned origin version',()=>{
     assert.equal(f.values.P11_ROW_VERSION,'4'); // consumed once
 });
 
-test('Video mutations target the selected relationship and renew all signed controls',()=>{
+test('Video drawer returns refresh their own report and unlink retains its refresh behaviour',()=>{
     const relationships = ['video_opening','video_gambit','video_variation'];
     const f = fixture(41,'video',relationships);
     const refreshesAt = version => relationships.map(relationship=>({
@@ -71,7 +71,8 @@ test('Video mutations target the selected relationship and renew all signed cont
         }
         assert.equal(f.refreshes.length,refreshStart);
         f.close(result);
-        assert.deepEqual(f.refreshes.slice(refreshStart),refreshesAt(version+1));
+        const originating = {name:`chess-related-${relationship}`, version:String(version+1)};
+        assert.deepEqual(f.refreshes.slice(refreshStart),[originating]);
 
         f.click('[data-chess-unlink]',{chessUnlink:relationship,target:'29',label:'Subject'});
         const request = f.requests.at(-1);
@@ -81,7 +82,7 @@ test('Video mutations target the selected relationship and renew all signed cont
         request.callbacks.complete();
         assert.equal(f.values.P41_ROW_VERSION,String(version+2));
         assert.deepEqual(f.refreshes.slice(refreshStart),[
-            ...refreshesAt(version+1),...refreshesAt(version+2)
+            originating,...refreshesAt(version+2)
         ]);
     }
 });
@@ -141,3 +142,51 @@ for (const [page, entity] of [[11,'opening'],[21,'gambit'],[51,'concept']]) {
         }
     });
 }
+
+test('a stale sibling refresh never opens an edit for a different pair', () => {
+    const f = fixture(41, 'video', ['video_opening', 'video_variation']);
+    const handlers = {};
+    const region = {
+        element: {
+            off: () => region.element,
+            one: (name, listener) => { handlers[name] = listener; }
+        },
+        refresh: () => {}
+    };
+    window.apex.region = () => region;
+    const original = {
+        dataset: {chessDrawer:'video_variation', chessAction:'edit:29'},
+        closest: () => ({dataset:{chessRenderVersion:'2'}})
+    };
+    let opened = null;
+    let candidates = [
+        {dataset:{chessAction:'edit:30'}, click: () => { opened = 30; }}
+    ];
+    const root = {
+        querySelectorAll: () => [{id:'chess-related-video_variation'}],
+        contains: () => true,
+        addEventListener: (name, listener, capture) => {
+            if (capture) handlers[name] = listener;
+        },
+        getElementById: () => ({
+            querySelector: () => ({dataset:{chessRenderVersion:f.values.P41_ROW_VERSION}}),
+            querySelectorAll: () => candidates
+        })
+    };
+    installRelationships({page:41, entity:'video'}, root);
+    const event = {
+        target: {closest: () => original},
+        preventDefault() {},
+        stopImmediatePropagation() {}
+    };
+    handlers.click(event);
+    handlers['apexafterrefresh.chessRelationshipReopen']();
+    assert.equal(opened, null);
+    candidates = [
+        ...candidates,
+        {dataset:{chessAction:'edit:29'}, click: () => { opened = 29; }}
+    ];
+    handlers.click(event);
+    handlers['apexafterrefresh.chessRelationshipReopen']();
+    assert.equal(opened, 29);
+});

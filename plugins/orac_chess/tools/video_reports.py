@@ -135,7 +135,7 @@ def transform(section: str, page: int) -> str:
 def listing_query() -> str:
     """Return four static allowlisted branches with no inherited relationships."""
     return "\nunion all\n".join(
-        f"select v.video_id,v.title,v.creator,v.duration_seconds,v.video_url from orac_chess.{mapping} m join orac_chess.chess_video_v v on v.video_id=m.video_id where :P122_SUBJECT_TYPE='{subject}' and m.{key}=to_number(:P122_SUBJECT_ID default null on conversion error)"
+        f"select v.video_id,v.title,v.creator,v.duration_seconds,orac_chess.chess_video_playback.playback_url(v.platform,v.video_url,m.start_offset_seconds) video_url from orac_chess.{mapping} m join orac_chess.chess_video_v v on v.video_id=m.video_id where :P122_SUBJECT_TYPE='{subject}' and m.{key}=to_number(:P122_SUBJECT_ID default null on conversion error)"
         for subject, (key, mapping) in SUBJECTS.items()
     )
 

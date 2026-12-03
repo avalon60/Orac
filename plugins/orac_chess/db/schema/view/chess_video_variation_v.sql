@@ -7,6 +7,6 @@
 
 --changeset clive:orac_chess_admin_chess_video_variation_v context:plugin,prod labels:plugin stripComments:false runOnChange:true
 create or replace view orac_chess.chess_video_variation_v as
-select video_id, variation_id
+select video_id, variation_id, start_offset_seconds
 from orac_chess.chess_video_variation;
 --rollback drop view orac_chess.chess_video_variation_v;

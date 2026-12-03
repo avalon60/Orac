@@ -23,6 +23,35 @@ def expression(value: str) -> str:
     return 'wwv_flow_string.join(wwv_flow_t_varchar2(\n' + ',\n'.join(quote(line) for line in value.splitlines()) + '))'
 
 
+def video_catalogue_links(section: str) -> str:
+    """Give the Videos report a playback title and a native View row action."""
+    view = r"f?p=&APP_ID.:41:&APP_SESSION.::&DEBUG.:41:P41_VIDEO_ID,P41_VIEW_MODE:\#VIDEO_ID#\,VIEW"
+    eye = '<span class="fa fa-eye" aria-hidden="true"></span><span class="u-VisuallyHidden">View video details</span>'
+
+    def worksheet(match: re.Match[str]) -> str:
+        block = match[0]
+        if "p_base_pk1=>'VIDEO_ID'" not in block:
+            return block
+        block = re.sub(r"\n,p_(?:show_detail_link|detail_link(?:_text)?)=>[^\n]+", "", block)
+        return block[:-3] + (
+            f"\n,p_show_detail_link=>'C'\n,p_detail_link=>{quote(view)}"
+            f"\n,p_detail_link_text=>{quote(eye)}\n);"
+        )
+
+    def column(match: re.Match[str]) -> str:
+        block = match[0]
+        if "p_db_column_name=>'TITLE'" not in block:
+            return block
+        block = re.sub(r"\n,p_column_link(?:text|_attr)?=>[^\n]+", "", block)
+        return block[:-3] + (
+            "\n,p_column_link=>'#VIDEO_URL#'\n,p_column_linktext=>'#TITLE#'"
+            "\n,p_column_link_attr=>'target=\"_blank\" rel=\"noopener noreferrer\"'\n);"
+        )
+
+    section = re.sub(r"wwv_flow_imp_page.create_worksheet\(.*?\n\);", worksheet, section, flags=re.S)
+    return re.sub(r"wwv_flow_imp_page.create_worksheet_column\(.*?\n\);", column, section, flags=re.S)
+
+
 def edit_check(page: int) -> str:
     """Return a session-salted render-context check, failing closed."""
     key = f'P{page}_{ENTITIES[page]}_ID'
@@ -198,12 +227,14 @@ def transform_page(section: str, page: int, prefix: str) -> str:
                 value = re.search(r",p_plug_source=>(.*?)(?=\n,p_)",text,re.S)
                 raw = ''.join(token[1:-1].replace("''", "'") for token in re.findall(r"'(?:[^']|'')*'",value[1]))
                 loop = re.search(r'  for r in \(select .*? loop',raw)[0]
+                loop = loop.replace('select v.*', 'select v.title,v.creator,'
+                                    'orac_chess.chess_video_playback.playback_url('
+                                    'v.platform,v.video_url,m.start_offset_seconds) video_url')
                 branch = f"""  -- ENTITY_READ_VIDEOS
   if nvl(:P{page}_VIEW_MODE,'VIEW') <> 'EDIT' then
     l_html := '<ul class="t-LinksList">';
 {loop}
       l_html := l_html || '<li><strong>' || case when regexp_like(r.video_url,'^https?://','i') then '<a target="_blank" rel="noopener noreferrer" href="' || apex_escape.html_attribute(r.video_url) || '">' || apex_escape.html(r.title) || '</a>' else apex_escape.html(r.title) end || '</strong> ' || apex_escape.html(r.creator);
-      if regexp_like(r.video_url,'^https?://','i') then l_html := l_html || ' <a target="_blank" rel="noopener noreferrer" href="' || apex_escape.html_attribute(r.video_url) || '">Watch</a>'; end if;
       l_html := l_html || '</li>';
     end loop;
     return l_html || '</ul>';
@@ -390,6 +421,8 @@ def generate(source: str, prefix: str) -> str:
             linktext = 'Edit' if mode == 'EDIT' else label
             return text[:-3] + f"\n,p_column_link=>'{link}'\n,p_column_linktext=>'{linktext}'" + attrs + '\n);'
         parts[index+1] = re.sub(r'wwv_flow_imp_page.create_worksheet_column\(.*?\n\);',column,parts[index+1],flags=re.S)
+        if page == 40:
+            parts[index+1] = video_catalogue_links(parts[index+1])
         parts[index+1] = navigation_keys(parts[index+1], page)
     source = ''.join(parts)
     def legacy(match: re.Match[str]) -> str:

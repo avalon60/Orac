@@ -2,6 +2,13 @@
 <databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.30.xsd">
   <include file="../../schema/view/chess_opening_v_strategy.sql" relativeToChangelogFile="true"/>
   <include file="18_catalogue_sync.xml" relativeToChangelogFile="true"/>
+  <include file="../../schema/seed_data/chess_defining_lines_2026_11_27.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/seed_data/chess_icbm_trap_2026_11_27.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/package_spec/chess_definition_migration_api.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/package_body/chess_definition_migration_api.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/post_install/chess_definition_migration_compile.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/seed_data/chess_reviewed_definitions_2026_11_27.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/seed_data/chess_pillsbury_definition_2026_11_27.sql" relativeToChangelogFile="true"/>
   <!-- Current complete desired state; historical changeset files remain immutable. -->
   <include file="../../schema/seed_data/chess_catalogue.sql" relativeToChangelogFile="true"/>
   <include file="../../schema/seed_data/chess_video.sql" relativeToChangelogFile="true"/>
