@@ -232,6 +232,35 @@ wwv_flow_imp_shared.create_list_item(
 ,p_list_item_link_target=>'f?p=&APP_ID.:120:&APP_SESSION.::&DEBUG.:::'
 ,p_list_item_current_type=>'TARGET_PAGE'
 );
+-- BEGIN CHESS.COM NAVIGATION
+wwv_flow_imp_shared.create_list_item(
+ p_id=>wwv_flow_imp.id(98350000000013001)
+,p_list_item_display_sequence=>120
+,p_list_item_link_text=>'Preferences'
+,p_list_item_link_target=>'f?p=&APP_ID.:130:&APP_SESSION.::&DEBUG.:::'
+,p_list_item_current_type=>'TARGET_PAGE'
+,p_list_item_disp_cond_type=>'EXPRESSION'
+,p_list_item_disp_condition=>'apex_authorization.is_authorized(''Administration Rights'')'
+);
+wwv_flow_imp_shared.create_list_item(
+ p_id=>wwv_flow_imp.id(98350000000013101)
+,p_list_item_display_sequence=>130
+,p_list_item_link_text=>'Chess.com'
+,p_list_item_link_target=>'f?p=&APP_ID.:131:&APP_SESSION.::&DEBUG.:::'
+,p_list_item_current_type=>'TARGET_PAGE'
+,p_list_item_disp_cond_type=>'EXPRESSION'
+,p_list_item_disp_condition=>'apex_authorization.is_authorized(''Administration Rights'') and orac_chess.chess_sync_api.configured = 1'
+);
+wwv_flow_imp_shared.create_list_item(
+ p_id=>wwv_flow_imp.id(98350000000013102)
+,p_list_item_display_sequence=>130
+,p_list_item_link_text=>'Chess.com'
+,p_list_item_link_target=>'#chess-com-unconfigured'
+,p_list_item_current_type=>'NEVER'
+,p_list_item_disp_cond_type=>'EXPRESSION'
+,p_list_item_disp_condition=>'apex_authorization.is_authorized(''Administration Rights'') and orac_chess.chess_sync_api.configured = 0'
+);
+-- END CHESS.COM NAVIGATION
 end;
 /
 prompt --application/shared_components/navigation/lists/navigation_bar
@@ -19893,6 +19922,19 @@ wwv_flow_imp_shared.create_security_scheme(
 );
 end;
 /
+-- BEGIN CHESS.COM AUTHORIZATION
+begin
+wwv_flow_imp_shared.create_security_scheme(
+ p_id=>wwv_flow_imp.id(98350000000013100)
+,p_name=>'Chess.com Configured'
+,p_scheme_type=>'NATIVE_FUNCTION_BODY'
+,p_attribute_01=>'return apex_authorization.is_authorized(''Administration Rights'') and orac_chess.chess_sync_api.configured = 1;'
+,p_error_message=>'Save your Chess.com username in Preferences first.'
+,p_caching=>'NOCACHE'
+);
+end;
+/
+-- END CHESS.COM AUTHORIZATION
 prompt --application/shared_components/security/authorizations/edit_relationship_entity_211
 begin
 wwv_flow_imp_shared.create_security_scheme(
@@ -20125,6 +20167,29 @@ wwv_flow_imp_shared.create_flow_process(
 );
 end;
 /
+-- BEGIN CHESS.COM REPLAY
+begin
+wwv_flow_imp_shared.create_flow_process(
+ p_id=>wwv_flow_imp.id(98350000000013107)
+,p_process_sequence=>20
+,p_process_point=>'ON_DEMAND'
+,p_process_type=>'NATIVE_PLSQL'
+,p_process_name=>'CHESS_SYNC_REPLAY'
+,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'declare',
+'  l_run varchar2(32);',
+'begin',
+'  l_run := orac_chess.chess_sync_api.replay(apex_application.g_x01,apex_application.g_x02);',
+'  apex_json.open_object;',
+'  apex_json.write(''runId'',l_run);',
+'  apex_json.close_object;',
+'end;'))
+,p_process_clob_language=>'PLSQL'
+,p_error_display_location=>'INLINE_IN_NOTIFICATION'
+);
+end;
+/
+-- END CHESS.COM REPLAY
 prompt --application/shared_components/logic/application_items/orac_launch_plugin_navigation_url
 begin
 wwv_flow_imp_shared.create_flow_item(
@@ -20289,6 +20354,22 @@ wwv_flow_imp_shared.create_app_setting(
 ,p_comments=>'Host-owned installation receipt marker. Managed by the Orac installer.'
 ,p_version_scn=>49845236
 );
+-- BEGIN CHESS.COM SETTINGS
+wwv_flow_imp_shared.create_app_setting(
+ p_id=>wwv_flow_imp.id(98350000000013103)
+,p_name=>'CHESS_SYNC_OPERATOR_CONTACT'
+,p_value=>null
+,p_is_required=>'N'
+,p_comments=>'Operator email for Chess.com public API requests.'
+);
+wwv_flow_imp_shared.create_app_setting(
+ p_id=>wwv_flow_imp.id(98350000000013104)
+,p_name=>'CHESS_SYNC_WALLET'
+,p_value=>null
+,p_is_required=>'N'
+,p_comments=>'Optional operator-approved Oracle auto-login wallet directory.'
+);
+-- END CHESS.COM SETTINGS
 end;
 /
 prompt --application/shared_components/navigation/tabs/standard
@@ -20636,6 +20717,41 @@ wwv_flow_imp_page.create_page_da_action(
 '  }',
 '});'))
 );
+-- BEGIN CHESS.COM DISABLED MENU
+wwv_flow_imp_page.create_page_da_event(
+ p_id=>wwv_flow_imp.id(98350000000013105)
+,p_name=>'Disable unconfigured Chess.com navigation'
+,p_event_sequence=>95
+,p_bind_type=>'bind'
+,p_execution_type=>'IMMEDIATE'
+,p_bind_event_type=>'ready'
+);
+wwv_flow_imp_page.create_page_da_action(
+ p_id=>wwv_flow_imp.id(98350000000013106)
+,p_event_id=>wwv_flow_imp.id(98350000000013105)
+,p_event_result=>'TRUE'
+,p_action_sequence=>10
+,p_execute_on_page_init=>'Y'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
+,p_attribute_01=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'const disabledLink = document.querySelector(''#t_TreeNav a[href="#chess-com-unconfigured"]'');',
+'if (disabledLink) {',
+'    disabledLink.setAttribute(''aria-disabled'', ''true'');',
+'    disabledLink.style.opacity = ''.6'';',
+'    disabledLink.style.cursor = ''default'';',
+'    disabledLink.removeAttribute(''href'');',
+'    if (!disabledLink.hasAttribute(''role'')) { disabledLink.setAttribute(''role'', ''link''); }',
+'    const blockNavigation = function (event) {',
+'        if (event.type === ''click'' || event.key === ''Enter'' || event.key === '' '') {',
+'            event.preventDefault();',
+'            event.stopImmediatePropagation();',
+'        }',
+'    };',
+'    disabledLink.addEventListener(''click'', blockNavigation, true);',
+'    disabledLink.addEventListener(''keydown'', blockNavigation, true);',
+'}'))
+);
+-- END CHESS.COM DISABLED MENU
 end;
 /
 prompt --application/pages/page_00001
@@ -31735,6 +31851,661 @@ wwv_flow_imp_page.create_page_process(
 );
 end;
 /
+-- BEGIN CHESS.COM PAGES
+prompt --application/pages/page_00130
+begin
+wwv_flow_imp_page.create_page(
+ p_id=>130
+,p_name=>'Preferences'
+,p_alias=>'PREFERENCES'
+,p_step_title=>'Preferences'
+,p_autocomplete_on_off=>'OFF'
+,p_required_role=>wwv_flow_imp.id(21969436581161538)
+,p_protection_level=>'C'
+
+);
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(9835000000013010)
+,p_plug_name=>'Chess.com preferences'
+,p_plug_template=>4072358936313175081
+,p_plug_display_sequence=>10
+
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(9835000000013011)
+,p_name=>'P130_USERNAME'
+,p_item_sequence=>110
+,p_item_plug_id=>wwv_flow_imp.id(9835000000013010)
+,p_prompt=>'Chess.com username'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_item_template_options=>'#DEFAULT#'
+,p_cMaxlength=>25
+,p_inline_help_text=>'Clear the username to disconnect Chess.com. Your imported games are kept.'
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(9835000000013012)
+,p_name=>'P130_RAPID'
+,p_item_sequence=>120
+,p_item_plug_id=>wwv_flow_imp.id(9835000000013010)
+,p_prompt=>'Rapid'
+,p_display_as=>'NATIVE_YES_NO'
+,p_field_template=>1609122147107268652
+,p_item_template_options=>'#DEFAULT#'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('use_defaults','Y')).to_clob
+
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(9835000000013013)
+,p_name=>'P130_BLITZ'
+,p_item_sequence=>130
+,p_item_plug_id=>wwv_flow_imp.id(9835000000013010)
+,p_prompt=>'Blitz'
+,p_display_as=>'NATIVE_YES_NO'
+,p_field_template=>1609122147107268652
+,p_item_template_options=>'#DEFAULT#'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('use_defaults','Y')).to_clob
+
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(9835000000013014)
+,p_name=>'P130_BULLET'
+,p_item_sequence=>140
+,p_item_plug_id=>wwv_flow_imp.id(9835000000013010)
+,p_prompt=>'Bullet'
+,p_display_as=>'NATIVE_YES_NO'
+,p_field_template=>1609122147107268652
+,p_item_template_options=>'#DEFAULT#'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('use_defaults','Y')).to_clob
+
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(9835000000013015)
+,p_name=>'P130_DAILY'
+,p_item_sequence=>150
+,p_item_plug_id=>wwv_flow_imp.id(9835000000013010)
+,p_prompt=>'Daily'
+,p_display_as=>'NATIVE_YES_NO'
+,p_field_template=>1609122147107268652
+,p_item_template_options=>'#DEFAULT#'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2('use_defaults','Y')).to_clob
+
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(9835000000013016)
+,p_name=>'P130_VERSION'
+,p_item_sequence=>160
+,p_item_plug_id=>wwv_flow_imp.id(9835000000013010)
+,p_prompt=>''
+,p_display_as=>'NATIVE_HIDDEN'
+,p_item_template_options=>'#DEFAULT#'
+
+);
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(9835000000013017)
+,p_button_sequence=>170
+,p_button_plug_id=>wwv_flow_imp.id(9835000000013010)
+,p_button_name=>'SAVE'
+,p_button_action=>'SUBMIT'
+,p_button_template_options=>'#DEFAULT#'
+,p_button_template_id=>4072362960822175091
+,p_button_image_alt=>'Save preferences'
+,p_button_position=>'NEXT'
+
+);
+wwv_flow_imp_page.create_page_process(
+ p_id=>wwv_flow_imp.id(9835000000013018)
+,p_process_sequence=>180
+,p_process_point=>'BEFORE_HEADER'
+,p_process_type=>'NATIVE_PLSQL'
+,p_process_name=>'Load preferences'
+,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'declare',
+'  l_prefs json_object_t := json_object_t.parse(orac_chess.chess_sync_api.preferences);',
+'begin',
+'  if :REQUEST is null then',
+'    :P130_USERNAME := l_prefs.get_string(''username'');',
+'    :P130_RAPID := l_prefs.get_string(''rapid'');',
+'    :P130_BLITZ := l_prefs.get_string(''blitz'');',
+'    :P130_BULLET := l_prefs.get_string(''bullet'');',
+'    :P130_DAILY := l_prefs.get_string(''daily'');',
+'    :P130_VERSION := l_prefs.get_number(''version'');',
+'  end if;',
+'end;'))
+,p_process_clob_language=>'PLSQL'
+,p_error_display_location=>'INLINE_IN_NOTIFICATION'
+
+);
+wwv_flow_imp_page.create_page_process(
+ p_id=>wwv_flow_imp.id(9835000000013019)
+,p_process_sequence=>190
+,p_process_point=>'AFTER_SUBMIT'
+,p_process_type=>'NATIVE_PLSQL'
+,p_process_name=>'Save preferences'
+,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'begin',
+'  orac_chess.chess_sync_api.save_preferences(:P130_USERNAME,:P130_RAPID,:P130_BLITZ,',
+'    :P130_BULLET,:P130_DAILY,:P130_VERSION);',
+'end;'))
+,p_process_clob_language=>'PLSQL'
+,p_error_display_location=>'INLINE_IN_NOTIFICATION'
+,p_process_when=>'SAVE'
+,p_process_when_type=>'REQUEST_EQUALS_CONDITION'
+);
+wwv_flow_imp_page.create_page_branch(
+ p_id=>wwv_flow_imp.id(9835000000013020)
+,p_branch_name=>'Reload status'
+,p_branch_action=>'f?p=&APP_ID.:130:&APP_SESSION.::&DEBUG.:130:'
+,p_branch_point=>'AFTER_PROCESSING'
+,p_branch_type=>'REDIRECT_URL'
+,p_branch_sequence=>10
+,p_branch_condition_type=>'REQUEST_IN_CONDITION'
+,p_branch_condition=>'SAVE'
+);
+end;
+/
+prompt --application/pages/page_00131
+begin
+wwv_flow_imp_page.create_page(
+ p_id=>131
+,p_name=>'Chess.com'
+,p_alias=>'CHESS-COM'
+,p_step_title=>'Chess.com'
+,p_autocomplete_on_off=>'OFF'
+,p_required_role=>wwv_flow_imp.id(98350000000013100)
+,p_protection_level=>'C'
+,p_javascript_code=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'apex.jQuery(function () {',
+'    const report = document.getElementById(''chess-sync-progress'');',
+'    if (!report) {',
+'        return;',
+'    }',
+'',
+'    const field = (name) => report.querySelector(''[data-sync="'' + name + ''"]'');',
+'    const setText = (name, value) => {',
+'        if (field(name).textContent !== value) {',
+'            field(name).textContent = value;',
+'        }',
+'    };',
+'    const states = {',
+'        QUEUED: [''Queued'', ''pending''],',
+'        DISPATCHING: [''Dispatching'', ''pending''],',
+'        SUBMITTED: [''Submitted'', ''pending''],',
+'        RUNNING: [''Running'', ''pending''],',
+'        SUCCEEDED: [''Succeeded'', ''success''],',
+'        PARTIAL: [''Partially completed'', ''warning''],',
+'        FAILED: [''Failed'', ''error'']',
+'    };',
+'    const active = new Set([''QUEUED'', ''DISPATCHING'', ''SUBMITTED'', ''RUNNING'']);',
+'    const metrics = [''archivesProcessed'', ''retrieved'', ''imported'', ''skipped'', ''excluded'', ''failed''];',
+'    const numberFormat = new Intl.NumberFormat();',
+'    const dateFormat = new Intl.DateTimeFormat(undefined, {dateStyle: ''medium'', timeStyle: ''short''});',
+'    const monthFormat = new Intl.DateTimeFormat(undefined, {month: ''long'', year: ''numeric'', timeZone: ''UTC''});',
+'    const actions = new Set([''VALIDATE'', ''SYNC'']);',
+'    const buttons = [''chess-sync-validate'', ''chess-sync-submit'']',
+'        .map((id) => document.getElementById(id)).filter(Boolean);',
+'    const reconnect = field(''reconnect'');',
+'    const retryDelays = [3000, 6000, 12000, 24000, 30000];',
+'    let previousState = null;',
+'    let hasSnapshot = false;',
+'    let connectionLost = false;',
+'    let previousRun = null;',
+'    let failures = 0;',
+'    let scheduledPoll = null;',
+'    let pendingRequest = null;',
+'    let reloading = false;',
+'',
+'    function setActionsDisabled(disabled) {',
+'        for (const button of buttons) {',
+'            button.disabled = disabled;',
+'        }',
+'    }',
+'',
+'    function monthLabel(value) {',
+'        return /^\d{4}-(0[1-9]|1[0-2])$/.test(value) ?',
+'            monthFormat.format(new Date(value + ''-01T00:00:00Z'')) : value;',
+'    }',
+'',
+'    function validStatus(result) {',
+'        const knownState = (state) => typeof state === ''string'' && Object.hasOwn(states, state);',
+'        const optionalText = (value) => value == null || typeof value === ''string'';',
+'        const optionalCount = (value) => value == null || Number.isSafeInteger(value) && value >= 0;',
+'        const object = (value) => value !== null && typeof value === ''object'' && !Array.isArray(value);',
+'        return object(result) && Number.isSafeInteger(result.preferencesVersion) &&',
+'            (result.state === null && result.action === null ||',
+'                knownState(result.state) && actions.has(result.action)) &&',
+'            optionalText(result.lastSuccess) &&',
+'            (result.activity === null || object(result.activity) && knownState(result.activity.state) &&',
+'                actions.has(result.activity.action) && optionalText(result.activity.reason) &&',
+'                (!active.has(result.activity.state) || typeof result.activity.stage === ''string'') &&',
+'                optionalCount(result.activity.archiveTotal) && optionalCount(result.activity.archivePosition)) &&',
+'            (result.sync === null || object(result.sync) && knownState(result.sync.state) &&',
+'                optionalText(result.sync.reason) && metrics.every((name) => optionalCount(result.sync[name])) &&',
+'                Array.isArray(result.sync.months) && result.sync.months.every((item) =>',
+'                    object(item) && typeof item.month === ''string'' && typeof item.reason === ''string'')) &&',
+'            Array.isArray(result.history) && result.history.every((item) => object(item) &&',
+'                knownState(item.state) && typeof item.createdAt === ''string'' &&',
+'                (item.durationSeconds == null ||',
+'                    Number.isFinite(item.durationSeconds) && item.durationSeconds >= 0));',
+'    }',
+'',
+'    function dateLabel(value) {',
+'        const date = new Date(value);',
+'        return Number.isNaN(date.getTime()) ? value : dateFormat.format(date);',
+'    }',
+'',
+'    function durationLabel(seconds) {',
+'        const total = Math.max(0, Math.round(seconds));',
+'        const hours = Math.floor(total / 3600);',
+'        const minutes = Math.floor(total % 3600 / 60);',
+'        return (hours ? hours + ''h '' : '''') + (hours || minutes ? minutes + ''m '' : '''') + total % 60 + ''s'';',
+'    }',
+'',
+'    function render(result) {',
+'        const sync = result.sync;',
+'        const [label, tone] = states[sync?.state] ?? [''No sync yet'', ''neutral''];',
+'        setText(''state'', label);',
+'        field(''state'').dataset.tone = tone;',
+'        for (const name of metrics) {',
+'            setText(name, sync?.[name] == null ? ''--'' : numberFormat.format(sync[name]));',
+'        }',
+'        setText(''lastSuccess'', result.lastSuccess ? dateLabel(result.lastSuccess) : ''No completed sync yet'');',
+'        setText(''reason'', sync?.reason ?? '''');',
+'',
+'        const activity = result.activity;',
+'        const isActive = active.has(activity?.state);',
+'        const actionLabel = activity?.action === ''VALIDATE'' ? ''Validation'' : ''Sync'';',
+'        let activityText = '''';',
+'        const archive = isActive && activity.action === ''SYNC'' &&',
+'            /^Processing (\d{4}-(?:0[1-9]|1[0-2]))$/.exec(activity.stage);',
+'        const archiveTotal = activity?.archiveTotal;',
+'        const archivePosition = activity?.archivePosition;',
+'        const knownProgress = archive && archivePosition >= 1 && archivePosition <= archiveTotal;',
+'        if (archive) {',
+'            activityText = ''Processing '' + monthLabel(archive[1]) +',
+'                (knownProgress ? '' (archive '' + numberFormat.format(archivePosition) +',
+'                    '' of '' + numberFormat.format(archiveTotal) + '')'' : '''');',
+'        } else if (isActive) {',
+'            activityText = actionLabel + '': '' + activity.stage;',
+'        } else if (activity?.action === ''VALIDATE'' || (!sync && activity?.action === ''SYNC'')) {',
+'            const activityState = states[activity.state]?.[0];',
+'            if (activityState) {',
+'                activityText = actionLabel + '': '' + activityState +',
+'                    (activity.reason ? '' - '' + activity.reason : '''');',
+'            }',
+'        }',
+'        setText(''activity'', activityText);',
+'        field(''activity'').hidden = !activityText;',
+'        const progress = field(''progress'');',
+'        progress.hidden = !isActive;',
+'        if (knownProgress) {',
+'            progress.max = archiveTotal;',
+'            progress.value = archivePosition - 1;',
+'        } else {',
+'            progress.removeAttribute(''value'');',
+'            progress.removeAttribute(''max'');',
+'        }',
+'',
+'        const months = field(''months'');',
+'        months.replaceChildren();',
+'        for (const affected of sync?.months ?? []) {',
+'            const month = document.createElement(''li'');',
+'            month.textContent = monthLabel(affected.month) + '': '' + affected.reason +',
+'                (affected.retryable === ''Y'' ? '' Retry available.'' : '''');',
+'            months.append(month);',
+'        }',
+'        months.hidden = !months.childElementCount;',
+'',
+'        const history = field(''history'');',
+'        const entries = field(''historyEntries'');',
+'        entries.replaceChildren();',
+'        for (const attempt of result.history ?? []) {',
+'            const entry = document.createElement(''li'');',
+'            const outcome = states[attempt.state]?.[0] ?? '''';',
+'            entry.textContent = dateLabel(attempt.createdAt) + '' - '' + outcome +',
+'                (attempt.durationSeconds == null ? '''' : '' ('' + durationLabel(attempt.durationSeconds) + '')'');',
+'            entries.append(entry);',
+'        }',
+'        history.hidden = !entries.childElementCount;',
+'    }',
+'',
+'    function schedule(delay) {',
+'        scheduledPoll = window.setTimeout(function () {',
+'            scheduledPoll = null;',
+'            poll();',
+'        }, delay);',
+'    }',
+'',
+'    function reportFailure(kind, code, retryable) {',
+'        if (!connectionLost) {',
+'            apex.debug.warn(''Chess.com status unavailable'', kind, code, previousRun);',
+'        }',
+'        connectionLost = true;',
+'        failures += 1;',
+'        const retryDelay = retryable ? retryDelays[failures - 1] : undefined;',
+'        const status = !hasSnapshot ? ''Status unavailable.'' : ''Status may be out of date.'';',
+'        setText(''freshness'', status + (retryDelay == null ?',
+'            '' Reconnect to try again.'' : '' Reconnecting...''));',
+'        reconnect.hidden = retryDelay != null;',
+'        reconnect.disabled = false;',
+'        if (retryDelay != null) {',
+'            schedule(retryDelay);',
+'        } else {',
+'            apex.debug.warn(''Chess.com status retries paused'', kind, code, previousRun);',
+'        }',
+'    }',
+'',
+'    function poll() {',
+'        if (pendingRequest || scheduledPoll !== null || reloading) {',
+'            return;',
+'        }',
+'        reconnect.disabled = true;',
+'        let request;',
+'        try {',
+'            request = apex.server.process(''CHESS_SYNC_STATUS'', {}, {dataType: ''json'', error: function () {}});',
+'        } catch {',
+'            reportFailure(''request could not start'', 0, true);',
+'            return;',
+'        }',
+'        pendingRequest = request;',
+'        let timedOut = false;',
+'        const watchdog = window.setTimeout(function () {',
+'            if (pendingRequest === request) {',
+'                timedOut = true;',
+'                try {',
+'                    request.abort();',
+'                } catch {',
+'                    // Keep the in-flight guard until APEX reports the outcome.',
+'                    apex.debug.warn(''Chess.com status request could not be cancelled'', previousRun);',
+'                    connectionLost = true;',
+'                    setText(''freshness'', hasSnapshot ?',
+'                        ''Status may be out of date. Waiting for the status request to finish.'' :',
+'                        ''Status unavailable. Waiting for the status request to finish.'');',
+'                    return;',
+'                }',
+'                if (finish()) {',
+'                    reportFailure(''timeout'', 0, true);',
+'                }',
+'            }',
+'        }, 15000);',
+'',
+'        function finish() {',
+'            if (pendingRequest !== request) {',
+'                return false;',
+'            }',
+'            window.clearTimeout(watchdog);',
+'            pendingRequest = null;',
+'            return true;',
+'        }',
+'',
+'        request.done(function (result) {',
+'            if (!finish()) {',
+'                return;',
+'            }',
+'            if (!validStatus(result)) {',
+'                reportFailure(''invalid response'', 0, true);',
+'                return;',
+'            }',
+'',
+'            const run = typeof result.runId === ''string'' && /^[0-9A-F]{32}$/.test(result.runId) ?',
+'                result.runId : null;',
+'            if (connectionLost) {',
+'                apex.debug.info(''Chess.com status restored'', run);',
+'            }',
+'            if (previousState !== result.state || previousRun !== run) {',
+'                apex.debug.info(''Chess.com status state'', result.state, run);',
+'            }',
+'            failures = 0;',
+'            hasSnapshot = true;',
+'            connectionLost = false;',
+'            setText(''freshness'', '''');',
+'            reconnect.hidden = true;',
+'            render(result);',
+'            const ownerActive = active.has(result.state);',
+'            const refreshPage = !ownerActive && (active.has(previousState) ||',
+'                String(result.preferencesVersion) !== report.dataset.preferencesVersion);',
+'            previousState = result.state;',
+'            previousRun = run;',
+'            setActionsDisabled(ownerActive || refreshPage);',
+'            if (ownerActive) {',
+'                schedule(3000);',
+'            } else if (refreshPage) {',
+'                reloading = true;',
+'                window.location.reload();',
+'            }',
+'        }).fail(function (xhr, textStatus) {',
+'            if (!finish()) {',
+'                return;',
+'            }',
+'            const code = Number.isInteger(xhr?.status) ? xhr.status : 0;',
+'            const kind = timedOut || textStatus === ''timeout'' ? ''timeout'' :',
+'                textStatus === ''parsererror'' ? ''invalid response'' :',
+'                textStatus === ''APEX'' ? ''APEX error'' : ''request failure'';',
+'            reportFailure(kind, code, code < 400 || [408, 425, 429].includes(code) || code >= 500);',
+'        });',
+'    }',
+'',
+'    function reconnectStatus() {',
+'        if (scheduledPoll !== null) {',
+'            window.clearTimeout(scheduledPoll);',
+'            scheduledPoll = null;',
+'        }',
+'        poll();',
+'    }',
+'',
+'    reconnect.addEventListener(''click'', function () {',
+'        failures = 0;',
+'        reconnectStatus();',
+'    });',
+'    window.addEventListener(''pageshow'', function (event) {',
+'        if (event.persisted) {',
+'            failures = 0;',
+'            reloading = false;',
+'            setActionsDisabled(true);',
+'            reconnectStatus();',
+'        }',
+'    });',
+'    setActionsDisabled(true);',
+'    poll();',
+'});'))
+,p_inline_css=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'#chess-sync-progress {container-type:inline-size;}',
+'#chess-sync-progress .chess-sync-account,',
+'#chess-sync-progress .chess-sync-heading {display:flex; align-items:center; flex-wrap:wrap; gap:.5rem 1rem;}',
+'#chess-sync-progress .chess-sync-account {padding-bottom:1rem; margin-bottom:1rem; border-bottom:1px solid var(--ut-component-border-color);}',
+'#chess-sync-progress .chess-sync-account strong {overflow-wrap:anywhere;}',
+'#chess-sync-progress .chess-sync-heading h2 {margin:0; font-size:1.375rem;}',
+'#chess-sync-progress .chess-sync-badge {padding:.2rem .65rem; border:1px solid currentColor; border-radius:1rem; font-size:.8125rem; font-weight:600;}',
+'#chess-sync-progress [data-tone="success"] {background-color:var(--ut-palette-success); color:var(--ut-palette-success-contrast); border-color:var(--ut-palette-success);}',
+'#chess-sync-progress [data-tone="warning"] {background-color:var(--ut-palette-warning); color:var(--ut-palette-warning-contrast); border-color:var(--ut-palette-warning);}',
+'#chess-sync-progress [data-tone="error"] {background-color:var(--ut-palette-danger); color:var(--ut-palette-danger-contrast); border-color:var(--ut-palette-danger);}',
+'#chess-sync-progress [data-tone="pending"] {background-color:var(--ut-palette-info); color:var(--ut-palette-info-contrast); border-color:var(--ut-palette-info);}',
+'#chess-sync-progress progress {width:100%; height:.625rem; accent-color:var(--ut-palette-primary);}',
+'#chess-sync-progress .chess-sync-freshness {display:flex; align-items:center; flex-wrap:wrap; gap:.5rem;}',
+'#chess-sync-progress [data-sync="freshness"]:empty {display:none;}',
+'#chess-sync-progress .chess-sync-metrics {display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:.75rem; margin:1rem 0;}',
+'#chess-sync-progress .chess-sync-metrics > div {display:grid; grid-template-rows:auto 1fr; gap:.25rem; padding:.875rem; border:1px solid var(--ut-component-border-color); border-radius:var(--ut-component-border-radius,.375rem);}',
+'#chess-sync-progress .chess-sync-metrics dt {grid-row:2; font-size:.875rem;}',
+'#chess-sync-progress .chess-sync-metrics dd {grid-row:1; display:flex; flex-wrap:wrap; align-items:center; gap:.375rem; margin:0; font-size:1.625rem; font-weight:700; line-height:1.25; overflow-wrap:anywhere; font-variant-numeric:tabular-nums;}',
+'#chess-sync-progress .chess-sync-metrics .fa {font-size:1rem;}',
+'#chess-sync-progress p {margin:.5rem 0;}',
+'#chess-sync-progress p:empty {display:none;}',
+'#chess-sync-progress ul {margin:.5rem 0; padding-inline-start:1.5rem;}',
+'#chess-sync-progress details {margin-top:.75rem;}',
+'#chess-sync-progress summary {cursor:pointer;}',
+'@container (max-width:960px) {',
+'  #chess-sync-progress .chess-sync-metrics {grid-template-columns:repeat(3,minmax(0,1fr));}',
+'}',
+'@container (max-width:520px) {',
+'  #chess-sync-progress .chess-sync-metrics {grid-template-columns:repeat(2,minmax(0,1fr));}',
+'}'))
+);
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(9835000000013110)
+,p_plug_name=>'Chess.com account and sync status'
+,p_plug_template=>4072358936313175081
+,p_plug_display_sequence=>10
+,p_function_body_language=>'PLSQL'
+,p_region_template_options=>'#DEFAULT#:t-Region--removeHeader'
+,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'declare',
+'  l_prefs json_object_t := json_object_t.parse(orac_chess.chess_sync_api.preferences);',
+'  l_html clob;',
+'  l_url varchar2(2048) := l_prefs.get_string(''profileUrl'');',
+'  l_display_name varchar2(300 char) := l_prefs.get_string(''displayName'');',
+'',
+'  function metric(p_label varchar2,p_field varchar2,p_icon varchar2) return varchar2 is',
+'  begin',
+'    return ''<div><dt>''||p_label||''</dt><dd><span class="fa ''||p_icon||',
+'      ''" aria-hidden="true"></span><span data-sync="''||p_field||''">--</span></dd></div>'';',
+'  end;',
+'begin',
+'  l_html := ''<div id="chess-sync-progress" data-preferences-version="''||',
+'    to_char(l_prefs.get_number(''version''),''TM9'')||''"><div class="chess-sync-account"><strong>''||',
+'    apex_escape.html(coalesce(l_prefs.get_string(''canonicalName''),l_prefs.get_string(''username'')))||',
+'    ''</strong>'';',
+'  if l_display_name is not null and lower(l_display_name) <> lower(l_prefs.get_string(''canonicalName'')) then',
+'    l_html := l_html||''<span>''||apex_escape.html(l_display_name)||''</span>'';',
+'  end if;',
+'  if l_prefs.get_string(''validated'')=''Y'' then',
+'    l_html := l_html||''<span class="chess-sync-badge" data-tone="success">''||',
+'      ''<span class="fa fa-check" aria-hidden="true"></span> Validated</span>'';',
+'    if l_url is not null then',
+'      l_html := l_html||''<a href="''||apex_escape.html_attribute(l_url)||',
+'        ''">Chess.com profile <span class="fa fa-external-link" aria-hidden="true"></span></a>'';',
+'    end if;',
+'  else',
+'    l_html := l_html||''<span class="chess-sync-badge">Awaiting validation</span>'';',
+'  end if;',
+'  return l_html||''</div><section aria-labelledby="chess-sync-heading"><div class="chess-sync-heading">''||',
+'    ''<h2 id="chess-sync-heading">Game sync</h2>''||',
+'    ''<span class="chess-sync-badge" data-sync="state" role="status">Loading status</span></div>''||',
+'    ''<p data-sync="activity" role="status" hidden></p>''||',
+'    ''<progress data-sync="progress" aria-label="Chess.com request in progress" hidden></progress>''||',
+'    ''<div class="chess-sync-freshness">''||',
+'    ''<span class="chess-sync-badge" data-tone="warning" data-sync="freshness" role="status"></span>''||',
+'    ''<button type="button" class="t-Button t-Button--small" data-sync="reconnect" hidden>Reconnect</button></div>''||',
+'    ''<dl class="chess-sync-metrics">''||',
+'    metric(''Archives processed'',''archivesProcessed'',''fa-archive'')||',
+'    metric(''Retrieved'',''retrieved'',''fa-download'')||',
+'    metric(''Imported'',''imported'',''fa-check-circle'')||',
+'    metric(''Duplicates skipped'',''skipped'',''fa-copy'')||',
+'    metric(''Excluded'',''excluded'',''fa-filter'')||',
+'    metric(''Failed games'',''failed'',''fa-exclamation-circle'')||',
+'    ''</dl><p><strong>Last fully successful sync</strong> <span data-sync="lastSuccess">--</span></p>''||',
+'    ''<p data-sync="reason"></p><ul data-sync="months" hidden></ul>''||',
+'    ''<details data-sync="history" hidden><summary>Previous sync attempts</summary>''||',
+'    ''<ul data-sync="historyEntries"></ul></details></section></div>'';',
+'end;'))
+,p_plug_source_type=>'NATIVE_DYNAMIC_CONTENT'
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(9835000000013111)
+,p_name=>'P131_SUBMISSION_KEY'
+,p_item_sequence=>110
+,p_item_plug_id=>wwv_flow_imp.id(9835000000013110)
+,p_prompt=>''
+,p_display_as=>'NATIVE_HIDDEN'
+,p_item_template_options=>'#DEFAULT#'
+
+);
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(9835000000013112)
+,p_button_sequence=>120
+,p_button_plug_id=>wwv_flow_imp.id(9835000000013110)
+,p_button_name=>'VALIDATE'
+,p_button_static_id=>'chess-sync-validate'
+,p_button_action=>'SUBMIT'
+,p_button_template_options=>'#DEFAULT#'
+,p_button_template_id=>4072362960822175091
+,p_button_image_alt=>'Validate username'
+,p_button_position=>'NEXT'
+
+);
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(9835000000013113)
+,p_button_sequence=>130
+,p_button_plug_id=>wwv_flow_imp.id(9835000000013110)
+,p_button_name=>'SYNC'
+,p_button_static_id=>'chess-sync-submit'
+,p_button_is_hot=>'Y'
+,p_button_action=>'SUBMIT'
+,p_button_template_options=>'#DEFAULT#'
+,p_button_template_id=>4072362960822175091
+,p_button_image_alt=>'Sync now'
+,p_button_position=>'NEXT'
+,p_button_condition_type=>'PLSQL_EXPRESSION'
+,p_button_condition=>'json_value(orac_chess.chess_sync_api.preferences,''$.validated'')=''Y''
+  and (''Y'' in (json_value(orac_chess.chess_sync_api.preferences,''$.rapid''),
+  json_value(orac_chess.chess_sync_api.preferences,''$.blitz''),
+  json_value(orac_chess.chess_sync_api.preferences,''$.bullet''),
+  json_value(orac_chess.chess_sync_api.preferences,''$.daily'')))'
+);
+wwv_flow_imp_page.create_page_process(
+ p_id=>wwv_flow_imp.id(9835000000013114)
+,p_process_sequence=>140
+,p_process_point=>'BEFORE_HEADER'
+,p_process_type=>'NATIVE_PLSQL'
+,p_process_name=>'Prepare submission key'
+,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'begin',
+'  :P131_SUBMISSION_KEY := rawtohex(sys_guid());',
+'end;'))
+,p_process_clob_language=>'PLSQL'
+,p_error_display_location=>'INLINE_IN_NOTIFICATION'
+
+);
+wwv_flow_imp_page.create_page_process(
+ p_id=>wwv_flow_imp.id(9835000000013115)
+,p_process_sequence=>150
+,p_process_point=>'AFTER_SUBMIT'
+,p_process_type=>'NATIVE_PLSQL'
+,p_process_name=>'Submit background request'
+,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'declare',
+'  l_run varchar2(32);',
+'begin',
+'  if orac_chess.chess_sync_api.configured <> 1 then',
+'    raise_application_error(-20178,''Save your Chess.com username in Preferences first.'');',
+'  end if;',
+'  l_run := orac_chess.chess_sync_api.submit(:REQUEST,:P131_SUBMISSION_KEY);',
+'end;'))
+,p_process_clob_language=>'PLSQL'
+,p_error_display_location=>'INLINE_IN_NOTIFICATION'
+,p_process_when=>'VALIDATE,SYNC'
+,p_process_when_type=>'REQUEST_IN_CONDITION'
+);
+wwv_flow_imp_page.create_page_process(
+ p_id=>wwv_flow_imp.id(9835000000013116)
+,p_process_sequence=>160
+,p_process_point=>'ON_DEMAND'
+,p_process_type=>'NATIVE_PLSQL'
+,p_process_name=>'CHESS_SYNC_STATUS'
+,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'begin',
+'  apex_util.prn(orac_chess.chess_sync_api.status,p_escape=>false);',
+'exception',
+'  when others then',
+'    apex_debug.error(''CHESS_SYNC_STATUS failed (SQLCODE %s): %s'',',
+'      sqlcode, dbms_utility.format_error_backtrace);',
+'    raise_application_error(-20178,''Chess.com status is temporarily unavailable.'');',
+'end;'))
+,p_process_clob_language=>'PLSQL'
+,p_error_display_location=>'INLINE_IN_NOTIFICATION'
+
+);
+wwv_flow_imp_page.create_page_branch(
+ p_id=>wwv_flow_imp.id(9835000000013117)
+,p_branch_name=>'Reload status'
+,p_branch_action=>'f?p=&APP_ID.:131:&APP_SESSION.::&DEBUG.:131:'
+,p_branch_point=>'AFTER_PROCESSING'
+,p_branch_type=>'REDIRECT_URL'
+,p_branch_sequence=>10
+,p_branch_condition_type=>'REQUEST_IN_CONDITION'
+,p_branch_condition=>'VALIDATE,SYNC'
+);
+end;
+/
+-- END CHESS.COM PAGES
 prompt --application/pages/page_00121
 begin
 wwv_flow_imp_page.create_page(

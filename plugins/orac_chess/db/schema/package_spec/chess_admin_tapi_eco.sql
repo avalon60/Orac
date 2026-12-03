@@ -44,6 +44,8 @@ create or replace package orac_chess.chess_admin_tapi authid definer as
   -- Insert when p_id is null; otherwise require the observed version. Return the new version.
   procedure save_game(p_id in out number, p_expected_version in number, p_white_player in varchar2, p_black_player in varchar2, p_event_name in varchar2, p_site in varchar2, p_game_date in date, p_result_code in varchar2, p_eco_code in varchar2, p_opening_id in number, p_pgn in clob, p_source_url in varchar2, p_commentary in clob, p_new_version out number);
   -- Require the observed version and reject referenced rows; caller owns commit/rollback.
+  function import_provider_game(p_owner varchar2, p_key varchar2, p_pgn clob, p_source_url varchar2) return boolean;
+
   procedure delete_game(p_id number, p_expected_version number);
   -- Insert when p_id is null; otherwise require the observed version. Return the new version.
   procedure save_variation(p_id in out number, p_expected_version in number, p_opening_id in number, p_gambit_id in number, p_parent_variation_id in number, p_branch_ply in number, p_name in varchar2, p_line_kind in varchar2, p_pgn in clob, p_starting_fen in varchar2, p_annotation in clob, p_new_version out number);

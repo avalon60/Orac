@@ -23,6 +23,8 @@ import tempfile
 from typing import TYPE_CHECKING, Any, Callable, Literal, Protocol
 from xml.etree import ElementTree
 
+from packaging.version import InvalidVersion, Version
+
 if TYPE_CHECKING:
     from model.plugin_routing.models import PluginManifest
 
@@ -40,13 +42,62 @@ PROTECTED_ORAC_SCHEMAS = (
     "orac_plugin",
 )
 
-# Host-approved owner privileges, keyed by both registered plugin and schema.
-# Plugin SQL/manifests cannot request extra system privileges. These grants are
-# reconciled on every deployment; failed payloads retain them for repair. Never
-# revoke rights here: DDL commits and pre-existing grants have no provenance.
+_CHESS_SYNC_OWNER = ("orac_chess", "ORAC_CHESS")
+_CHESS_SYNC_RELEASE = Version("0.4.0")
+# Host-approved privileges by plugin and schema, with optional release floors.
+# Release-specific rights use their own exact reconciliation and removal checks.
 _PLUGIN_SCHEMA_EXTRA_PRIVILEGES = {
-    ("orac_chess", "ORAC_CHESS"): ("create mle",),
+    _CHESS_SYNC_OWNER: {"create mle": None, "create job": _CHESS_SYNC_RELEASE},
 }
+# A port-specific, perpetual grant to one database principal. A lookalike
+# denial, date-bounded grant, or inverted principal is never removable.
+_CHESS_ACE_MATCH = """host = 'api.chess.com' and lower_port = 443 and upper_port = 443
+          and principal = 'ORAC_CHESS' and principal_type = 'DATABASE'
+          and privilege = 'HTTP' and grant_type = 'GRANT' and inverted_principal = 'NO'
+          and start_date is null and end_date is null"""
+_CHESS_ACE = """host => 'api.chess.com', lower_port => 443, upper_port => 443,
+      ace => xs$ace_type(privilege_list => xs$name_list('http'),
+                           principal_name => 'ORAC_CHESS', principal_type => xs_acl.ptype_db)"""
+_CHESS_ACCESS_DESCRIPTION = (
+    "Managed ORAC_CHESS access comprises direct CREATE JOB and HTTP to "
+    "api.chess.com:443. Verified permissions remain in place for retry."
+)
+_CHESS_ACCESS_LOCK_SQL = """
+  select ora_hash('orac.plugin.chess.http-ace', 1073741823) into l_count from dual;
+  if dbms_lock.request(
+       id => l_count,
+       lockmode => dbms_lock.x_mode, timeout => 10, release_on_commit => false
+     ) not in (0, 4) then
+    raise_application_error(-20079, 'Chess access reconciliation is already in progress.');
+  end if;
+"""
+_CHESS_ACCESS_UNLOCK_SQL = """
+  select ora_hash('orac.plugin.chess.http-ace', 1073741823) into l_count from dual;
+  l_count := dbms_lock.release(id => l_count);
+"""
+
+
+def chess_sync_access_required(manifest: PluginManifest) -> bool:
+    """Return whether the validated Chess package carries the managed sync feature.
+
+    Args:
+        manifest: Validated package manifest for the candidate being deployed.
+
+    Raises:
+        PluginDatabaseValidationError: The Chess release cannot be interpreted.
+    """
+    if manifest.plugin_id != _CHESS_SYNC_OWNER[0] or not any(
+        schema.schema_name.upper() == _CHESS_SYNC_OWNER[1]
+        for schema in manifest.database_schemas
+    ):
+        return False
+    try:
+        release = Version(manifest.version)
+    except InvalidVersion as exc:
+        raise PluginDatabaseValidationError(
+            "Chess database provisioning requires a valid plugin release."
+        ) from exc
+    return release >= _CHESS_SYNC_RELEASE
 
 
 PLUGIN_BRIDGE_API_CATALOG = {
@@ -158,6 +209,16 @@ class PluginDatabaseDeploymentError(RuntimeError):
 
 class PluginDatabaseValidationError(PluginDatabaseDeploymentError):
     """Raised when plugin database payload validation fails."""
+
+
+@dataclass(frozen=True)
+class ChessAceAdoption:
+    """Host-approved inventory identity for adopting the fixed Chess HTTP grant."""
+
+    database_identity: str
+    plugin_registry_id: int
+    schema_ownership_id: int
+    approval_reference: str
 
 
 def validate_plugin_bridge_api_catalog(
@@ -436,14 +497,28 @@ class DockerPluginDatabaseRunner:
         self._command_runner = command_runner or subprocess.run
         self._logger = logger
 
-    def provision_schemas(self, manifest: PluginManifest) -> None:
+    def provision_schemas(
+        self,
+        manifest: PluginManifest,
+        *,
+        chess_existing_ace_authorization: ChessAceAdoption | None = None,
+    ) -> None:
         """Provision dedicated users with current-registration ownership receipts.
 
         Existing users require an exact receipt and dictionary incarnation.
         A crash between CREATE USER and the receipt fails closed on retry.
+
+        Args:
+            manifest: Validated plugin package manifest.
+            chess_existing_ace_authorization: Host-only approved inventory
+                entry adopting the exact pre-existing Chess HTTP ACE.
         """
         validate_declared_database_schemas(manifest)
-        sql = _schema_provisioning_sql(manifest, oracle_pdb=self._oracle_pdb)
+        sql = _schema_provisioning_sql(
+            manifest,
+            oracle_pdb=self._oracle_pdb,
+            chess_existing_ace_authorization=chess_existing_ace_authorization,
+        )
         command = [
             self._docker_bin,
             "exec",
@@ -459,6 +534,8 @@ class DockerPluginDatabaseRunner:
             raise PluginDatabaseDeploymentError(
                 "Plugin schema provisioning did not confirm ownership receipts."
             )
+        if chess_sync_access_required(manifest) and hasattr(self._logger, "log_info"):
+            self._logger.log_info(_CHESS_ACCESS_DESCRIPTION)
 
     @property
     def administrative_target(self) -> tuple[str, str]:
@@ -983,6 +1060,7 @@ class PluginDatabaseDeployer:
                 f"Required plugin database payload is missing: {schema_payload_path}",
             )
 
+        chess_access_verified = False
         try:
             self._log_info(
                 f"Validating plugin database payload for '{manifest.plugin_id}'."
@@ -1002,6 +1080,7 @@ class PluginDatabaseDeployer:
                 admin_runner=self._runner_for_manifest(manifest), logger=self._logger
             )
             provisioner.ensure_schemas(manifest)
+            chess_access_verified = chess_sync_access_required(manifest)
             if self._is_already_deployed(
                 manifest,
                 payload_checksum,
@@ -1039,19 +1118,25 @@ class PluginDatabaseDeployer:
                     f"'{manifest.plugin_id}'."
                 )
         except PluginDatabaseValidationError as exc:
+            message = str(exc)
+            if chess_access_verified:
+                message = f"{message} {_CHESS_ACCESS_DESCRIPTION}"
             self._log_warning(
                 "Plugin database validation failed for "
-                f"'{manifest.plugin_id}': {exc}"
+                f"'{manifest.plugin_id}': {message}"
             )
             return self._disabled_result(
                 manifest,
                 "validation_failed",
-                str(exc),
+                message,
             )
         except PluginDatabaseDeploymentError as exc:
+            message = str(exc)
+            if chess_access_verified:
+                message = f"{message} {_CHESS_ACCESS_DESCRIPTION}"
             self._log_warning(
                 "Plugin database deployment failed for "
-                f"'{manifest.plugin_id}': {exc}"
+                f"'{manifest.plugin_id}': {message}"
             )
             if not manifest.database_required:
                 return PluginDatabaseDeploymentResult(
@@ -1060,13 +1145,13 @@ class PluginDatabaseDeployer:
                     eligible=True,
                     message=(
                         "Optional plugin database deployment failed; plugin remains eligible: "
-                        f"{exc}"
+                        f"{message}"
                     ),
                 )
             return self._disabled_result(
                 manifest,
                 "deployment_failed",
-                str(exc),
+                message,
             )
 
         return PluginDatabaseDeploymentResult(
@@ -1264,6 +1349,66 @@ class PluginDatabaseDeployer:
             self._logger.log_warning(message)
 
 
+def _chess_ace_inventory_sql() -> str:
+    """Read the fixed receipt evidence independently of the installed release."""
+    return f"""
+  select json_value(l_receipt.provisioning_evidence, '$.chess_com_http_ace')
+    into l_chess_authority from dual;
+  l_chess_managed := case
+    when l_chess_authority = 'HOST_PROVISIONED'
+      or l_chess_authority like 'AUTHORISED_ADOPTION:%' then 1 else 0 end;
+  select count(*) into l_chess_ace_present from dba_host_aces
+   where {_CHESS_ACE_MATCH};
+  if l_chess_ace_present > 1 or (l_chess_ace_present = 1 and
+      (l_chess_managed = 0 or l_receipt.disposition <> 'OWNED')) then
+    raise_application_error(-20079, 'Unmanaged or reconnected Chess network access blocks cleanup.');
+  end if;
+  select count(*) into l_count from (
+    select principal from dba_host_aces where principal = 'ORAC_CHESS'
+      and case when {_CHESS_ACE_MATCH} then 0 else 1 end = 1
+    union all select principal from dba_wallet_aces where principal = 'ORAC_CHESS'
+  );
+  if l_count <> 0 then
+    raise_application_error(-20079, 'Unrelated Chess host or wallet entries block cleanup.');
+  end if;
+"""
+
+
+def _chess_ace_cleanup_sql() -> str:
+    """Remove only the fixed positive ACE recorded in the durable removal scope."""
+    return f"""
+    if l_chess_managed = 1 then
+      select count(*) into l_count
+        from json_table(l_operation.resource_inventory, '$.database.schemas[*]'
+          columns (receipt_id number path '$.receipt_id',
+                   schema_name varchar2(128) path '$.schema_name',
+                   host varchar2(256) path '$.managed_host_ace.host',
+                   lower_port number path '$.managed_host_ace.lower_port',
+                   upper_port number path '$.managed_host_ace.upper_port',
+                   principal varchar2(128) path '$.managed_host_ace.principal',
+                   privilege varchar2(20) path '$.managed_host_ace.privilege',
+                   expected_disposition varchar2(20) path '$.managed_host_ace.expected_disposition')) inventory
+       where inventory.receipt_id = l_receipt.schema_ownership_id
+         and schema_name = 'ORAC_CHESS' and host = 'api.chess.com'
+         and lower_port = 443 and upper_port = 443 and principal = 'ORAC_CHESS'
+         and privilege = 'HTTP' and expected_disposition = 'REMOVE';
+      if l_count <> 1 then
+        raise_application_error(-20079, 'Chess HTTP grant is absent from authorized removal inventory.');
+      end if;
+      assert_incarnation('ORAC_CHESS', l_receipt);
+      select count(*) into l_count from dba_host_aces where {_CHESS_ACE_MATCH};
+      if l_count = 1 then
+        dbms_network_acl_admin.remove_host_ace({_CHESS_ACE}, remove_empty_acl => false);
+      end if;
+      select count(*) into l_count from dba_host_aces where {_CHESS_ACE_MATCH};
+      if l_count <> 0 then
+        raise_application_error(-20079, 'Chess HTTP grant persists after cleanup.');
+      end if;
+      commit;
+    end if;
+"""
+
+
 def _schema_removal_sql(
     manifest: PluginManifest,
     *,
@@ -1307,8 +1452,13 @@ def _schema_removal_sql(
     expected_database = _sql_literal(database_identity) if database_identity else "null"
     disposition = "RETAINED" if keep_schema else "DROPPED"
     statements: list[str] = []
+    chess_owner_declared = any(
+        (manifest.plugin_id, _schema_identifier(schema.schema_name)) == _CHESS_SYNC_OWNER
+        for schema in manifest.database_schemas
+    )
     for schema in manifest.database_schemas:
         name = _schema_identifier(schema.schema_name)
+        chess_owner = (manifest.plugin_id, name) == _CHESS_SYNC_OWNER
         if name in {"SYS", "SYSTEM", "PDBADMIN", "PUBLIC"} or name.startswith(
             ("C##", "APEX_", "FLOWS_", "ORDS_")
         ):
@@ -1334,6 +1484,7 @@ def _schema_removal_sql(
   end if;
   if l_present = 1 and l_receipt.disposition = 'OWNED' then
     -- Every DDL commits implicitly. Revalidate incarnation before each call.
+    {_chess_ace_cleanup_sql() if chess_owner else ""}
     assert_incarnation('{name}', l_receipt);
     execute immediate 'alter user {name} account lock';
     assert_resources('{name}');
@@ -1381,6 +1532,13 @@ def _schema_removal_sql(
     if l_present <> 0 then
       raise_application_error(-20079, 'Unreceipted existing schema cannot be adopted or removed.');
     end if;
+    {'''select count(*) into l_count from (
+      select principal from dba_host_aces where principal = 'ORAC_CHESS'
+      union all select principal from dba_wallet_aces where principal = 'ORAC_CHESS'
+    );
+    if l_count <> 0 then
+      raise_application_error(-20079, 'Unreceipted Chess network access blocks cleanup.');
+    end if;''' if chess_owner else ""}
     {f'''select count(*) into l_count
       from json_table(l_operation.resource_inventory, '$.database.schemas[*]'
         columns (schema_name varchar2(128) path '$.schema_name',
@@ -1400,6 +1558,7 @@ def _schema_removal_sql(
    where plugin_registry_id = {plugin_registry_id} and plugin_id = {plugin}
      and database_identity = l_database_identity and schema_name = '{name}'
      and (disposition = 'OWNED' or removal_id = {operation});
+  {_chess_ace_inventory_sql() if chess_owner else "l_chess_managed := 0;"}
   select count(*) into l_present from dba_users where username = '{name}';
   if l_present = 1 then
     if l_receipt.disposition = 'DROPPED' then
@@ -1439,6 +1598,13 @@ def _schema_removal_sql(
   l_item.put('database_user_created_on', to_char(l_receipt.database_user_created_on, 'YYYY-MM-DD"T"HH24:MI:SS'));
   l_item.put('disposition', l_receipt.disposition);
   l_item.put('present', l_present);
+  {'''if l_chess_managed = 1 then
+    l_item.put('managed_host_ace', json_object_t('{
+      "host":"api.chess.com","lower_port":443,"upper_port":443,
+      "principal":"ORAC_CHESS","privilege":"HTTP","expected_disposition":"REMOVE"
+    }'));
+    l_item.put('managed_host_ace_present', l_chess_ace_present);
+  end if;''' if chess_owner else ""}
   l_schemas.append(l_item);
   {cleanup}
   end if;
@@ -1455,7 +1621,8 @@ def _schema_removal_sql(
                 schema_name,
             ), privileges in _PLUGIN_SCHEMA_EXTRA_PRIVILEGES.items()
             if plugin_id == manifest.plugin_id
-            for privilege in privileges
+            for privilege, release in privileges.items()
+            if release is None
         )
         or "1 = 0"
     )
@@ -1468,6 +1635,9 @@ declare
   l_database_identity varchar2(256 char);
   l_count number;
   l_present number;
+  l_chess_managed number := 0;
+  l_chess_ace_present number := 0;
+  l_chess_authority varchar2(256);
   l_receipt orac_api.plugin_schema_ownership_v%rowtype;
   l_operation orac_api.plugin_removals_v%rowtype;
   l_result json_object_t := json_object_t();
@@ -1503,15 +1673,21 @@ declare
       union all select count(*) from dba_scheduler_jobs where owner = p_name
       union all select count(*) from dba_scheduler_programs where owner = p_name
       union all select count(*) from dba_scheduler_schedules where owner = p_name
+      union all select count(*) from dba_scheduler_chains where owner = p_name
+      union all select count(*) from dba_scheduler_running_jobs where owner = p_name
+      union all select count(*) from dba_credentials where owner = p_name
       union all select count(*) from dba_jobs where schema_user = p_name or log_user = p_name
       union all select count(*) from dba_queue_tables where owner = p_name
       union all select count(*) from dba_db_links where owner = p_name
       union all select count(*) from dba_host_aces where principal = p_name
+        and case when l_chess_managed = 1 and ({_CHESS_ACE_MATCH}) then 0 else 1 end = 1
       union all select count(*) from dba_wallet_aces where principal = p_name
       union all select count(*) from dba_proxies where proxy = p_name or client = p_name
       union all select count(*) from dba_role_privs where grantee = p_name
       union all select count(*) from dba_sys_privs where grantee = p_name
-        and ((privilege not in ({allowed_privileges}) and not ({approved_extra_privileges}))
+        and ((privilege not in ({allowed_privileges}) and not ({approved_extra_privileges})
+              and not (l_chess_managed = 1 and p_name = 'ORAC_CHESS' and privilege = 'CREATE JOB'
+                       and common = 'NO' and inherited = 'NO'))
              or admin_option <> 'NO')
       union all select count(*) from dba_col_privs where owner = p_name or grantee = p_name
       union all select count(*) from dba_tab_privs where owner = p_name and grantee <> p_name
@@ -1530,6 +1706,7 @@ begin
     into l_database_identity from v$pdbs
    where con_id = to_number(sys_context('userenv', 'con_id'))
      and name = '{pdb}' and open_mode = 'READ WRITE';
+  {_CHESS_ACCESS_LOCK_SQL if chess_owner_declared else ""}
   if {expected_database} is not null and l_database_identity <> {expected_database} then
     raise_application_error(-20079, 'Database identity changed.');
   end if;
@@ -1575,6 +1752,7 @@ begin
   end loop;
   l_result.put('deployments', l_deployments);
   dbms_output.put_line('ORAC_PLUGIN_SCHEMA_INVENTORY:' || l_result.to_string());
+  {_CHESS_ACCESS_UNLOCK_SQL if chess_owner_declared else ""}
 end;
 /
 {"prompt ORAC_PLUGIN_SCHEMA_CLEANUP_OK" if mutate else ""}
@@ -1582,10 +1760,19 @@ exit success
 """
 
 
-def _schema_provisioning_sql(manifest: PluginManifest, *, oracle_pdb: str) -> str:
+def _schema_provisioning_sql(
+    manifest: PluginManifest,
+    *,
+    oracle_pdb: str,
+    chess_existing_ace_authorization: ChessAceAdoption | None = None,
+) -> str:
     """Wrap receipt-guarded provisioning blocks in the administrative runner."""
     pdb = _schema_identifier(oracle_pdb)
-    blocks = _schema_provisioning_blocks(manifest, oracle_pdb=pdb)
+    blocks = _schema_provisioning_blocks(
+        manifest,
+        oracle_pdb=pdb,
+        chess_existing_ace_authorization=chess_existing_ace_authorization,
+    )
     return "\n".join(
         [
             "whenever sqlerror exit failure rollback",
@@ -1600,8 +1787,162 @@ def _schema_provisioning_sql(manifest: PluginManifest, *, oracle_pdb: str) -> st
     )
 
 
+def _chess_sync_policy_procedure() -> str:
+    """Build read-only policy checks used before account creation or ACE changes."""
+    return f"""
+  procedure assert_chess_policy(
+    p_authority varchar2, p_adoption boolean, p_exact_aces out number
+  ) is
+    l_count number;
+    l_exact_order number;
+  begin
+    select count(*), min(ace_order) into p_exact_aces, l_exact_order
+      from dba_host_aces where {_CHESS_ACE_MATCH};
+    if p_exact_aces > 1 or (p_exact_aces = 1 and p_authority is null and not p_adoption) then
+      raise_application_error(-20079, 'Existing Chess ACE requires explicit ownership reconciliation.');
+    end if;
+    if p_adoption and p_exact_aces <> 1 then
+      raise_application_error(-20079, 'Chess ACE adoption requires the exact authorised entry.');
+    end if;
+    if p_authority is not null and p_authority <> 'HOST_PROVISIONED'
+        and p_authority not like 'AUTHORISED_ADOPTION:%' then
+      raise_application_error(-20079, 'Chess ACE has unrecognised provisioning evidence.');
+    end if;
+    select count(*) into l_count from dba_sys_privs
+     where grantee = 'ORAC_CHESS' and privilege = 'CREATE JOB'
+       and (admin_option <> 'NO' or common <> 'NO' or inherited <> 'NO');
+    if l_count <> 0 then
+      raise_application_error(-20079, 'Chess CREATE JOB is not an exact local non-admin grant.');
+    end if;
+    select count(*) into l_count from dba_host_acls
+     where host = 'api.chess.com' and lower_port is not null
+       and 443 between lower_port and upper_port
+       and (lower_port <> 443 or upper_port <> 443);
+    if l_count <> 0 then
+      raise_application_error(-20079, 'Overlapping Chess host ACL port range requires reconciliation.');
+    end if;
+    select count(*) into l_count from dba_host_aces
+     where host = 'api.chess.com' and lower_port = 443 and upper_port = 443
+       and principal = 'ORAC_CHESS' and privilege = 'HTTP'
+       and case when {_CHESS_ACE_MATCH} then 0 else 1 end = 1;
+    if l_count <> 0 then
+      raise_application_error(-20079, 'Existing Chess HTTP rule differs from the fixed grant.');
+    end if;
+    -- The exact host and port have priority over domain and unbounded scopes.
+    -- A deny before the matching ACE (or an appended ACE) can still win.
+    select count(*) into l_count from dba_host_aces
+     where host = 'api.chess.com' and lower_port = 443 and upper_port = 443
+       and (l_exact_order is null or ace_order <= l_exact_order)
+       and privilege in ('HTTP', 'CONNECT') and grant_type = 'DENY'
+       and (inverted_principal = 'YES' or principal in ('PUBLIC', 'ORAC_CHESS')
+            or principal in (
+              select granted_role from dba_role_privs
+                start with grantee in ('ORAC_CHESS', 'PUBLIC')
+                connect by nocycle prior granted_role = grantee
+            ));
+    if l_count <> 0 then
+      raise_application_error(-20079, 'Chess HTTP conflicts with a preceding network policy.');
+    end if;
+  end;
+"""
+
+
+_CHESS_CORE_RECEIPT_PREFLIGHT = """
+  select count(*) into l_count from dba_objects
+   where owner = 'ORAC_API' and status = 'VALID'
+     and (object_name = 'PLUGIN_SCHEMA_OWNERSHIP_TAPI' and object_type in ('PACKAGE', 'PACKAGE BODY')
+       or object_name = 'PLG_SCHOWN_BU' and object_type = 'TRIGGER');
+  if l_count <> 3 then
+    raise_application_error(-20079, 'Required Chess Core ownership objects are missing or invalid.');
+  end if;
+  select count(*) into l_count from dba_triggers
+   where owner = 'ORAC_API' and trigger_name = 'PLG_SCHOWN_BU' and status = 'ENABLED';
+  if l_count <> 1 then
+    raise_application_error(-20079, 'Required Chess Core ownership trigger is disabled.');
+  end if;
+"""
+
+
+def _chess_sync_provisioning_sql(adoption: ChessAceAdoption | None) -> str:
+    """Build fixed access reconciliation for the current Chess schema receipt."""
+    authorization = _sql_literal(adoption.approval_reference) if adoption else "null"
+    verify_adoption_scope = ""
+    if adoption is not None:
+        verify_adoption_scope = f"""
+    if l_database_identity <> {_sql_literal(adoption.database_identity)}
+       or l_registry_id <> {adoption.plugin_registry_id}
+       or l_receipt.schema_ownership_id <> {adoption.schema_ownership_id} then
+      raise_application_error(-20079, 'Chess ACE adoption differs from the authorised inventory.');
+    end if;
+"""
+    return f"""
+  declare
+    l_exact_aces number;
+    l_authority varchar2(256);
+    l_job_grants number;
+    l_acl_transaction varchar2(100);
+  begin
+    select * into l_receipt from orac_api.plugin_schema_ownership_v
+     where plugin_id = 'orac_chess' and plugin_registry_id = l_registry_id
+       and database_identity = l_database_identity and schema_name = 'ORAC_CHESS'
+       and database_user_id = l_user_id and database_user_created_on = l_created
+       and disposition = 'OWNED' for update;
+    {verify_adoption_scope}
+    select json_value(l_receipt.provisioning_evidence, '$.chess_com_http_ace')
+      into l_authority from dual;
+    assert_chess_policy(l_authority, {authorization} is not null, l_exact_aces);
+    if l_exact_aces = 0 then
+      -- Check that the Oracle call leaves our transaction open. If it commits
+      -- unexpectedly, fail with no ownership evidence for the resulting ACE.
+      l_acl_transaction := dbms_transaction.local_transaction_id(create_transaction => true);
+      dbms_network_acl_admin.append_host_ace({_CHESS_ACE});
+      if nvl(dbms_transaction.local_transaction_id, '-') <> l_acl_transaction then
+        raise_application_error(-20079, 'Chess HTTP transaction changed during the ACL append.');
+      end if;
+      select count(*) into l_exact_aces from dba_host_aces where {_CHESS_ACE_MATCH};
+      if l_exact_aces <> 1 then
+        raise_application_error(-20079, 'Chess HTTP grant verification failed.');
+      end if;
+    end if;
+    if l_authority is null then
+      orac_api.plugin_schema_ownership_tapi.record_chess_http_ace(
+        l_receipt.schema_ownership_id, l_database_identity, l_user_id, l_created, {authorization});
+    end if;
+    -- Commit a newly appended ACE and its ownership receipt together, before
+    -- the implicit commit when CREATE JOB is granted.
+    commit;
+    select count(*) into l_job_grants from dba_sys_privs
+     where grantee = 'ORAC_CHESS' and privilege = 'CREATE JOB'
+       and admin_option = 'NO' and common = 'NO' and inherited = 'NO';
+    if l_job_grants = 0 then
+      execute immediate 'grant create job to ORAC_CHESS';
+      select count(*) into l_job_grants from dba_sys_privs
+       where grantee = 'ORAC_CHESS' and privilege = 'CREATE JOB'
+         and admin_option = 'NO' and common = 'NO' and inherited = 'NO';
+    end if;
+    if l_job_grants <> 1 then
+      raise_application_error(-20079, 'Chess CREATE JOB grant verification failed.');
+    end if;
+    dbms_output.put_line('Managed Chess access verified: CREATE JOB and api.chess.com:443 HTTP.');
+  exception
+    when others then
+      rollback;
+      select count(*) into l_exact_aces from dba_host_aces where {_CHESS_ACE_MATCH};
+      select count(*) into l_job_grants from dba_sys_privs
+       where grantee = 'ORAC_CHESS' and privilege = 'CREATE JOB'
+         and admin_option = 'NO' and common = 'NO' and inherited = 'NO';
+      dbms_output.put_line('Chess access after failure: exact HTTP ACE count=' || l_exact_aces ||
+                           ', exact CREATE JOB count=' || l_job_grants || '.');
+      raise;
+  end;
+"""
+
+
 def _schema_provisioning_blocks(
-    manifest: PluginManifest, *, oracle_pdb: str
+    manifest: PluginManifest,
+    *,
+    oracle_pdb: str,
+    chess_existing_ace_authorization: ChessAceAdoption | None = None,
 ) -> list[str]:
     """Build administrative provisioning with dictionary-backed ownership.
 
@@ -1612,9 +1953,29 @@ def _schema_provisioning_blocks(
     validate_plugin_bridge_api_catalog()
     pdb = _schema_identifier(oracle_pdb)
     plugin = _sql_literal(manifest.plugin_id)
+    chess_sync = chess_sync_access_required(manifest)
+    adoption = chess_existing_ace_authorization
+    if adoption is not None and (
+        not chess_sync
+        or not isinstance(adoption, ChessAceAdoption)
+        or not isinstance(adoption.database_identity, str)
+        or not adoption.database_identity
+        or len(adoption.database_identity) > 256
+        or any(character in adoption.database_identity for character in "\r\n")
+        or type(adoption.plugin_registry_id) is not int
+        or adoption.plugin_registry_id <= 0
+        or type(adoption.schema_ownership_id) is not int
+        or adoption.schema_ownership_id <= 0
+        or not isinstance(adoption.approval_reference, str)
+        or not re.fullmatch(
+            r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}", adoption.approval_reference
+        )
+    ):
+        raise PluginDatabaseValidationError("Invalid fixed Chess ACE adoption reference.")
     blocks: list[str] = []
     for schema in manifest.database_schemas:
         name = _schema_identifier(schema.schema_name)
+        provision_chess_sync = chess_sync and name == _CHESS_SYNC_OWNER[1]
         if name in {"SYS", "SYSTEM", "PDBADMIN", "PUBLIC"} or name.startswith(
             ("C##", "APEX_", "FLOWS_", "ORDS_")
         ):
@@ -1627,8 +1988,12 @@ def _schema_provisioning_blocks(
                 f"execute immediate 'grant {privilege} to {name}';"
                 for privilege in (
                     *PluginDatabaseSchemaProvisioner._SCHEMA_GRANTS,
-                    *_PLUGIN_SCHEMA_EXTRA_PRIVILEGES.get(
-                        (manifest.plugin_id, name), ()
+                    *(
+                        privilege
+                        for privilege, release in _PLUGIN_SCHEMA_EXTRA_PRIVILEGES.get(
+                            (manifest.plugin_id, name), {}
+                        ).items()
+                        if release is None
                     ),
                 )
             ],
@@ -1655,6 +2020,7 @@ declare
   l_created date;
   l_count number;
   l_receipt orac_api.plugin_schema_ownership_v%rowtype;
+  {_chess_sync_policy_procedure() if provision_chess_sync else ""}
 begin
   if sys_context('userenv', 'session_user') <> 'SYS' then
     raise_application_error(-20078, 'Privileged host provisioning is required.');
@@ -1663,6 +2029,7 @@ begin
     into l_database_identity from v$pdbs
    where con_id = to_number(sys_context('userenv', 'con_id'))
      and name = '{pdb}' and open_mode = 'READ WRITE';
+  {_CHESS_ACCESS_LOCK_SQL if provision_chess_sync else ""}
   select plugin_registry_id into l_registry_id
     from orac_code.plugin_registry_v
    where plugin_id = {plugin} and removal_id is null;
@@ -1675,8 +2042,12 @@ begin
   if l_count <> 1 then
     raise_application_error(-20079, 'Current registration does not declare this schema.');
   end if;
+  {_CHESS_CORE_RECEIPT_PREFLIGHT if provision_chess_sync else ""}
   select count(*) into l_count from dba_users where username = '{name}';
   if l_count = 0 then
+    {"""raise_application_error(-20079, 'Chess ACE adoption requires an existing receipted schema.');"""
+      if provision_chess_sync and adoption is not None else ""}
+    {"assert_chess_policy(null, false, l_count);" if provision_chess_sync and adoption is None else ""}
     select count(*) into l_count from orac_api.plugin_schema_ownership_v
      where database_identity = l_database_identity and schema_name = '{name}'
        and disposition in ('OWNED', 'RETAINED');
@@ -1711,7 +2082,9 @@ begin
       raise_application_error(-20079, 'Existing schema has no matching current ownership receipt.');
     end if;
   end if;
+  {_chess_sync_provisioning_sql(adoption) if provision_chess_sync else ""}
   {chr(10).join(grants)}
+  {_CHESS_ACCESS_UNLOCK_SQL if provision_chess_sync else ""}
 end;
 """)
     return blocks

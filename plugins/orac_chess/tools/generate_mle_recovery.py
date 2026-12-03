@@ -51,8 +51,8 @@ def generate(root: Path) -> dict[Path, str]:
     assets: dict[Path, str] = {}
     unavailable = "    raise_application_error(-20020,'Chess PGN maintenance is unavailable: runtime withdrawn.');\n  end;\n"
     validation = (root / 'db/schema/package_body/chess_validation_api.sql').read_text()
-    for name, following in [('pgn_header', '  procedure lock_control'), ('validate_pgn', '  procedure validate_branch'), ('validate_branch', '  procedure validate_continuation'), ('validate_continuation', '  procedure validate_variation_tree'), ('validate_variation_tree', '  procedure validate_image_structure')]:
-        start = validation.index('  ' + ('function' if name == 'pgn_header' else 'procedure') + ' ' + name + '(')
+    for name, following in [('pgn_header', '  function import_headers'), ('import_headers', '  procedure lock_control'), ('validate_pgn', '  procedure validate_branch'), ('validate_branch', '  procedure validate_continuation'), ('validate_continuation', '  procedure validate_variation_tree'), ('validate_variation_tree', '  procedure validate_image_structure')]:
+        start = validation.index('  ' + ('function' if name in ('pgn_header', 'import_headers') else 'procedure') + ' ' + name + '(')
         end = validation.index(following, start)
         declaration = validation[start:validation.index(' is\n', start) + 4]
         validation = validation[:start] + declaration + '  begin\n' + unavailable + validation[end:]
@@ -64,7 +64,19 @@ def generate(root: Path) -> dict[Path, str]:
         source = source_path.read_text()
         source = re.sub(r'    chess_admin_tapi\.(?:save|delete)_\w+\([^\n]+\);', unavailable.strip().removesuffix('end;').rstrip(), source)
         assets[target / f'chess_{entity}_api.sql'] = source
+    worker = (root / 'db/schema/package_body/chess_sync_worker.sql').read_text()
+    worker = worker[:worker.index('  c_month_index')] + (
+        '  procedure execute_run(p_run_id varchar2, p_nonce varchar2) is\n'
+        '  begin\n' + unavailable + 'end chess_sync_worker;\n/\n'
+    )
+    assets[target / 'chess_sync_worker.sql'] = worker
     source = strip_variation_edit_links((root / 'apex/orac_chess_explorer.sql').read_text())
+    source = re.sub(
+        r'-- BEGIN CHESS\.COM [^\n]*\n.*?-- END CHESS\.COM [^\n]*\n',
+        '',
+        source,
+        flags=re.S,
+    )
     # Withdrawal must describe the actual read-only writer state on the home page.
     source = source.replace(
         'Maintain openings, gambits, games, variations and their instructional material. PGN is validated before saving.',
@@ -127,6 +139,11 @@ begin
   end if;
 end;
 /
+begin
+  orac_chess.chess_sync_dispatch_api.withdraw;
+end;
+/
+@@chess_sync_worker.sql
 @@chess_game_api.sql
 @@chess_variation_api.sql
 @@chess_validation_api.sql
@@ -137,11 +154,13 @@ declare
   l_count number;
 begin
   select count(*) into l_count from all_objects where owner='ORAC_CHESS'
-  and object_name in ('CHESS_VALIDATION_API','CHESS_ADMIN_TAPI','CHESS_GAME_API','CHESS_VARIATION_API')
+  and object_name in ('CHESS_VALIDATION_API','CHESS_ADMIN_TAPI','CHESS_GAME_API',
+    'CHESS_VARIATION_API','CHESS_SYNC_WORKER')
   and status<>'VALID';
   if l_count<>0 then raise_application_error(-20020,'Recovery API compilation failed; MLE retained'); end if;
 end;
 /
+drop function orac_chess.chess_mle_game_metadata;
 drop function orac_chess.chess_mle_header;
 drop function orac_chess.chess_mle_continuation;
 drop function orac_chess.chess_mle_branch;

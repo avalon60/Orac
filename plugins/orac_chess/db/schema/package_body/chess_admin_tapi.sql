@@ -442,7 +442,9 @@ create or replace package body orac_chess.chess_admin_tapi as
       insert into chess_game (white_player, black_player, event_name, site, game_date, result_code, eco_code, opening_id, pgn, source_url, commentary)
       values (p_white_player, p_black_player, p_event_name, p_site, p_game_date, p_result_code, p_eco_code, p_opening_id, p_pgn, p_source_url, p_commentary) returning game_id,row_version into p_id,p_new_version;
     else
-      select row_version into l_version from chess_game where game_id=p_id for update;
+      select row_version into l_version from chess_game
+      where game_id=p_id and (import_owner is null or import_owner=chess_request_owner)
+      for update;
       chess_validation_api.require_version(l_version,p_expected_version);
       update chess_game set white_player=p_white_player, black_player=p_black_player, event_name=p_event_name, site=p_site, game_date=p_game_date, result_code=p_result_code, eco_code=p_eco_code, opening_id=p_opening_id, pgn=p_pgn, source_url=p_source_url, commentary=p_commentary, row_version=row_version+1
       where game_id=p_id returning row_version into p_new_version;
@@ -472,7 +474,9 @@ create or replace package body orac_chess.chess_admin_tapi as
   begin
     savepoint chess_admin_delete;
     chess_validation_api.lock_control;
-    select row_version into l_version from chess_game where game_id=p_id for update;
+    select row_version into l_version from chess_game
+      where game_id=p_id and (import_owner is null or import_owner=chess_request_owner)
+      for update;
     chess_validation_api.require_version(l_version,p_expected_version);
     delete from chess_game where game_id=p_id;
   exception

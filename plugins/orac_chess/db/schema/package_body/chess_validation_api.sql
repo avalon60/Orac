@@ -17,6 +17,31 @@ create or replace package body orac_chess.chess_validation_api as
         raise_application_error(-20020,'Chess validation runtime is unavailable.');
     end;
   end;
+  function import_headers(p_pgn clob) return game_headers is
+    l_json varchar2(32767);
+    l_info json_object_t;
+    l_headers game_headers;
+  begin
+    begin
+      l_json := chess_mle_game_metadata(p_pgn);
+    exception
+      when others then
+        raise_application_error(-20020,'Chess validation runtime is unavailable.');
+    end;
+    if l_json is null then
+      raise_application_error(-20167,'The game PGN is invalid.');
+    end if;
+    l_info := json_object_t.parse(l_json);
+    l_headers.white_player := l_info.get_string('white');
+    l_headers.black_player := l_info.get_string('black');
+    l_headers.event_name := l_info.get_string('event');
+    l_headers.site := l_info.get_string('site');
+    l_headers.game_date := to_date(l_info.get_string('date') default null on conversion error,'FXYYYY.MM.DD');
+    l_headers.eco_code := l_info.get_string('eco');
+    l_headers.result_code := l_info.get_string('result');
+    return l_headers;
+  end;
+
   procedure lock_control is
     l_id number;
   begin

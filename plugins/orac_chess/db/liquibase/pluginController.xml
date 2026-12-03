@@ -34,4 +34,5 @@
   <include file="controllers/15_eco_seed_batches.xml" relativeToChangelogFile="true"/>
   <include file="controllers/16_query_reference.xml" relativeToChangelogFile="true"/>
   <include file="controllers/19_query_explanations.xml" relativeToChangelogFile="true"/>
+  <include file="controllers/20_chess_sync.xml" relativeToChangelogFile="true"/>
 </databaseChangeLog>

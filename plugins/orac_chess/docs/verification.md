@@ -3219,3 +3219,59 @@ signed against the old version. The shared browser module now refreshes the
 association regions whenever the origin version advances. Same-version
 returns only refresh the originating region. Focused tests confirm that
 refresh requests use the new version and mutations target a single association.
+
+## Chess.com status polling incident
+
+On 3 December 2026 the tablet stopped updating during the first Chess.com
+synchronisation. The last visible state was Running, archive December 2025,
+with three archives processed and 127 games imported. The browser displayed
+“Status could not be loaded. Reload to check the latest result.”
+
+Oracle Scheduler and the persisted run record agree that the job started at
+20:35:30 UTC and succeeded at 20:36:24 UTC. It processed 15 archives and imported
+all 163 retrieved games, with zero duplicates, exclusions or failures. The
+Games table contained 163 account-owned provider rows with 163 distinct provider
+keys. The tablet still displayed the earlier snapshot at 20:40. A fresh check confirmed
+there were no active runs.
+
+The APEX workspace activity log shows page 131 status callbacks from 20:35:31
+through 20:36:15 UTC. Logged calls took approximately 13–38 ms, with no recorded
+application error. No incident error appeared in the inspected ORDS container
+output, and neither an ORDS access log nor a browser request trace was available
+for the failing request. The evidence therefore does not distinguish an
+unlogged server/ORDS response problem from a transport, session or client
+JSON-parsing failure. The recorded callback timings give no evidence of a
+sustained database lock. Browser inspection in a later session yielded no
+retained incident console entries.
+
+Page 131 had a reproducible recovery defect. Its AJAX failure callback showed
+the error and scheduled no further status check. An isolated failed request
+could therefore leave a stale Running display indefinitely even after the
+independent Scheduler job completed. The normal polling path scheduled its next
+request only after a successful active response. The browser status callback
+reads the run through the authenticated, owner-scoped API. Submission and job
+dispatch are separate operations.
+
+### Corrective change verification
+
+On DEV the managed migration added the nullable archive total and position
+columns. The API, worker, dispatch and transport package bodies were valid
+after deployment. Application 10030 imported successfully. The incident run
+still showed 15 processed archives and 163 imports. Its new progress fields
+remain null because the older worker did not record them.
+
+The focused sync and schema suites passed 21 tests. The browser harness runs the
+exported page script with timed and rejected callbacks to check serial polling,
+bounded backoff, recovery, retained KPIs, in-page reconnect, terminal shutdown,
+button gating, cached navigation and archive progress. The managed migration
+does not change the validated active-owner and submission-key constraints.
+The deterministic Oracle fixture also contains assertions for distinct archive
+totals and cached months that do not increment the processed counter. The
+extended fixture and browser fault injection against deployed APEX have yet to
+be run.
+
+Signed-in DEV browser acceptance confirmed the deployed status endpoint renders
+the persisted Succeeded outcome with 15 archives processed and 163 games
+retrieved and imported. The reconnect scenarios passed in the exported-script
+harness. Browser automation did not provide request fault injection for the
+signed-in session.

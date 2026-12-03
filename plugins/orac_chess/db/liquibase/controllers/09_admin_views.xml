@@ -6,6 +6,10 @@
   <include file="../../schema/view/chess_concept_opening_v.sql" relativeToChangelogFile="true"/>
   <include file="../../schema/view/chess_concept_variation_v.sql" relativeToChangelogFile="true"/>
   <include file="../../schema/view/chess_gambit_v.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/alter_table/chess_game_provider.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/constraint_other/chs_gam_provider_ck.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/constraint_uc/chs_gam_provider_uk.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/function/chess_request_owner.sql" relativeToChangelogFile="true"/>
   <include file="../../schema/view/chess_game_v.sql" relativeToChangelogFile="true"/>
   <include file="../../schema/view/chess_image_v.sql" relativeToChangelogFile="true"/>
   <include file="../../schema/view/chess_image_gambit_v.sql" relativeToChangelogFile="true"/>

@@ -488,6 +488,22 @@ create or replace package body orac_chess.chess_admin_tapi as
       end if;
       raise;
   end;
+  procedure insert_game(
+    p_white_player varchar2, p_black_player varchar2, p_event_name varchar2, p_site varchar2,
+    p_game_date date, p_result_code varchar2, p_eco_code varchar2, p_opening_id number,
+    p_pgn clob, p_source_url varchar2, p_commentary clob, p_owner varchar2, p_key varchar2,
+    p_id out number, p_version out number
+  ) is
+  begin
+    insert into chess_game(
+      white_player,black_player,event_name,site,game_date,result_code,eco_code,opening_id,pgn,
+      source_url,commentary,import_owner,provider_key
+    ) values (
+      p_white_player,p_black_player,p_event_name,p_site,p_game_date,p_result_code,p_eco_code,
+      p_opening_id,p_pgn,p_source_url,p_commentary,p_owner,p_key
+    ) returning game_id,row_version into p_id,p_version;
+  end;
+
   procedure save_game(p_id in out number, p_expected_version in number, p_white_player in varchar2, p_black_player in varchar2, p_event_name in varchar2, p_site in varchar2, p_game_date in date, p_result_code in varchar2, p_eco_code in varchar2, p_opening_id in number, p_pgn in clob, p_source_url in varchar2, p_commentary in clob, p_new_version out number) is
     l_version number;
   begin
@@ -497,10 +513,12 @@ create or replace package body orac_chess.chess_admin_tapi as
     chess_validation_api.validate_url(p_source_url);
     if p_id is null
     then
-      insert into chess_game (white_player, black_player, event_name, site, game_date, result_code, eco_code, opening_id, pgn, source_url, commentary)
-      values (p_white_player, p_black_player, p_event_name, p_site, p_game_date, p_result_code, p_eco_code, p_opening_id, p_pgn, p_source_url, p_commentary) returning game_id,row_version into p_id,p_new_version;
+      insert_game(p_white_player,p_black_player,p_event_name,p_site,p_game_date,p_result_code,
+        p_eco_code,p_opening_id,p_pgn,p_source_url,p_commentary,null,null,p_id,p_new_version);
     else
-      select row_version into l_version from chess_game where game_id=p_id for update;
+      select row_version into l_version from chess_game
+      where game_id=p_id and (import_owner is null or import_owner=chess_request_owner)
+      for update;
       chess_validation_api.require_version(l_version,p_expected_version);
       update chess_game set white_player=p_white_player, black_player=p_black_player, event_name=p_event_name, site=p_site, game_date=p_game_date, result_code=p_result_code, eco_code=p_eco_code, opening_id=p_opening_id, pgn=p_pgn, source_url=p_source_url, commentary=p_commentary, row_version=row_version+1
       where game_id=p_id returning row_version into p_new_version;
@@ -525,12 +543,55 @@ create or replace package body orac_chess.chess_admin_tapi as
       end if;
       raise;
   end;
+  function import_provider_game(p_owner varchar2, p_key varchar2, p_pgn clob, p_source_url varchar2) return boolean is
+    l_game_id number;
+    l_version number;
+    l_count number;
+    l_headers chess_validation_api.game_headers;
+    l_eco varchar2(3);
+    l_opening_id number;
+  begin
+    savepoint chess_provider_import;
+    chess_validation_api.lock_control;
+    select count(*) into l_count
+      from chess_game
+     where (import_owner = p_owner and provider_key = p_key)
+        or (import_owner is null and provider_key is null and
+            (source_url = 'https://www.chess.com/game/' || p_key or source_url=p_source_url));
+    if l_count <> 0 then return false; end if;
+
+    l_headers := chess_validation_api.import_headers(p_pgn);
+    if l_headers.result_code is null or l_headers.result_code not in ('1-0','0-1','1/2-1/2')
+       or l_headers.white_player is null or l_headers.black_player is null then
+      raise_application_error(-20167,'The game PGN lacks completed-game metadata.');
+    end if;
+    chess_validation_api.validate_url(p_source_url);
+    select max(eco_code) into l_eco
+      from chess_eco_code where eco_code=l_headers.eco_code;
+    select case when count(*)=1 then min(opening_id) end into l_opening_id
+      from chess_opening_eco where eco_code=l_eco;
+
+    insert_game(l_headers.white_player,l_headers.black_player,l_headers.event_name,l_headers.site,
+      l_headers.game_date,l_headers.result_code,l_eco,l_opening_id,p_pgn,p_source_url,null,
+      p_owner,p_key,l_game_id,l_version);
+    return true;
+  exception
+    when dup_val_on_index then
+      rollback to chess_provider_import;
+      return false;
+    when others then
+      rollback to chess_provider_import;
+      raise;
+  end;
+
   procedure delete_game(p_id number, p_expected_version number) is
     l_version number;
   begin
     savepoint chess_admin_delete;
     chess_validation_api.lock_control;
-    select row_version into l_version from chess_game where game_id=p_id for update;
+    select row_version into l_version from chess_game
+      where game_id=p_id and (import_owner is null or import_owner=chess_request_owner)
+      for update;
     chess_validation_api.require_version(l_version,p_expected_version);
     delete from chess_game where game_id=p_id;
   exception

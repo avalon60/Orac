@@ -55,6 +55,7 @@ imports (
         ("branch", "p_parent clob, p_child clob, p_ply number, p_fen varchar2", "validateBranch"),
         ("continuation", "p_parent clob, p_child clob, p_ply number, p_fen varchar2", "validateContinuation"),
         ("header", "p_pgn clob, p_name varchar2", "pgnHeader"),
+        ("game_metadata", "p_pgn clob", "pgnGameMetadata"),
     ]:
         assets[root / f"db/schema/function/chess_mle_{name}.sql"] = header + f"""
 --changeset clive:orac_chess_mle_{name}_call context:plugin,prod labels:plugin runOnChange:true runAlways:true stripComments:false endDelimiter:/

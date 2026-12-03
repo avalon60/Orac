@@ -38,6 +38,49 @@ create or replace package body orac_api.plugin_schema_ownership_tapi as
     returning schema_ownership_id, row_version into p_row.schema_ownership_id, p_row.row_version;
   end ins;
 
+  procedure record_chess_http_ace(p_schema_ownership_id in number,
+    p_database_identity in varchar2, p_database_user_id in number,
+    p_database_user_created_on in timestamp, p_adoption_reference in varchar2 default null) is
+    l_provenance varchar2(256) := 'HOST_PROVISIONED';
+  begin
+    assert_provisioning_actor;
+    if p_adoption_reference is not null
+    then
+      if not regexp_like(p_adoption_reference, '^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$', 'c')
+      then
+        raise_application_error(-20079, 'Invalid approved Chess ACE adoption reference.');
+      end if;
+      l_provenance := 'AUTHORISED_ADOPTION:' || p_adoption_reference;
+    end if;
+    update orac_api.plugin_schema_ownership_v receipt
+       set provisioning_evidence = json_transform(
+         provisioning_evidence, set '$.chess_com_http_ace' = l_provenance)
+     where schema_ownership_id = p_schema_ownership_id
+       and plugin_id = 'orac_chess' and schema_name = 'ORAC_CHESS'
+       and database_identity = p_database_identity
+       and database_user_id = p_database_user_id
+       and database_user_created_on = p_database_user_created_on
+       and disposition = 'OWNED' and removal_id is null
+       and not json_exists(provisioning_evidence, '$.chess_com_http_ace')
+       and not exists (
+         select 1 from orac_api.plugin_removals_v removal
+          where removal.plugin_registry_id = receipt.plugin_registry_id
+            and removal.plugin_id = receipt.plugin_id and removal.completed_on is null
+       )
+       and exists (
+         select 1 from orac_api.plugin_registry_v plugin,
+              json_table(plugin.database_schemas_summary, '$[*]'
+                columns (schema_name varchar2(128) path '$')) declared
+          where plugin.plugin_registry_id = receipt.plugin_registry_id
+            and plugin.plugin_id = receipt.plugin_id
+            and upper(declared.schema_name) = receipt.schema_name
+       );
+    if sql%rowcount <> 1
+    then
+      raise_application_error(-20079, 'A current Chess schema receipt is required to record ACE evidence.');
+    end if;
+  end record_chess_http_ace;
+
   procedure record_disposition(p_schema_ownership_id in number, p_removal_id in varchar2,
     p_disposition in varchar2) is
     l_receipt orac_api.plugin_schema_ownership_v%rowtype;
