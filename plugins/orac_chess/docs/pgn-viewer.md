@@ -4,8 +4,11 @@ The Orac Chess Explorer application (`10030`, alias `ORAC_CHESS_ADMIN`,
 workspace `ORAC`, parsing schema `ORAC_APX_PUB`) includes a read-only browser move
 viewer. Opening page 11, Gambit page 21 and the Gambit Details drawer on page 22
 show the subject's principal lines and child variations. On Opening, Gambit and Variation pages, select **PGN Viewer** in the region display
-selector to see the board in its own region selection. Gambit also groups
-Synopsis, Variations and Linked openings, with related videos remaining visible.
+selector to see the board in its own region selection. On Opening and Gambit,
+select **Videos** to see videos linked directly to the current opening or gambit.
+In **Variations**, each row shows its own **Videos** count and opens
+**Linked videos** when that count is positive. Gambit's **Linked openings** has
+its own tab.
 The read-only Gambit Details drawer has its own titled viewer region. The Variation drawer opens on **Variation details**; its **View** selector also offers **Variation details** and **ECO Codes**, each with a dedicated display. The Opening includes
 lines belonging to its linked gambits. Existing maintenance controls, ECO
 links and disclosures remain alongside the viewer. Variation drawer 31 previews

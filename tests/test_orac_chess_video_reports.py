@@ -83,6 +83,36 @@ def test_every_supported_report_has_numeric_videos_and_direct_grouped_counts(
     }
 
 
+@pytest.mark.parametrize(
+    "export", ("orac_chess_explorer.sql", "recovery/orac_chess_admin_readonly.sql")
+)
+@pytest.mark.parametrize(
+    ("number", "subject"),
+    ((11, "Opening"), (21, "Gambit"), (211, "Opening"), (221, "Gambit")),
+)
+def test_parent_videos_has_its_own_selector_tab(
+    export: str, number: int, subject: str
+) -> None:
+    """Parent forms expose Videos as a tab while drawer copies stay hidden."""
+    source = (ROOT / "apex" / export).read_text()
+    regions = {
+        value(block, "plug_name"): block
+        for block in re.findall(r"create_page_plug\(.*?\n\);", page(source, number), re.S)
+    }
+    related = regions["Videos"]
+    assert value(related, "region_name") == f"chess-related-{subject.lower()}_video"
+    assert "p_parent_plug_id=>" not in related
+    assert (value(related, "include_in_reg_disp_sel_yn") == "Y") == (number < 200)
+    assert (value(related, "plug_display_condition_type") == "NEVER") == (number > 200)
+
+    tabs = [f"{subject} Synopsis", "Variations"]
+    if subject == "Gambit":
+        tabs.append("Linked openings")
+    for name in tabs:
+        assert value(regions[name], "include_in_reg_disp_sel_yn") == "Y"
+        assert "p_parent_plug_id=>" not in regions[name]
+
+
 def test_query_wrapper_preserves_filters_binds_columns_and_direct_entity_mapping() -> (
     None
 ):
