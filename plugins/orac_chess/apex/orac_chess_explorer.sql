@@ -19752,6 +19752,7 @@ wwv_flow_imp_page.create_worksheet_column(
 wwv_flow_imp_page.create_worksheet_column(
  p_id=>wwv_flow_imp.id(98720000000000021)
 ,p_db_column_name=>'SIDE_PIECE'
+,p_column_label=>'Side icon'
 ,p_display_order=>910
 ,p_column_identifier=>'H'
 ,p_column_type=>'STRING'
