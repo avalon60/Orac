@@ -83,5 +83,6 @@ resources/downloads/apex/*.zip
 /.agents/skills/vikunja-ticket-interviewer/
 /.agents/skills/maintain-vikunja-targets/
 /.agents/skills/vikunja-implement/
+/.agents/skills/orac-integration-closure/
 /web/.agents/skills/application-surface-onboarding/
 # END AVALON CODEX SDK GENERATED FILES
