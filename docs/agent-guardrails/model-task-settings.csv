@@ -1,0 +1,10 @@
+profile,role,model,reasoning,enabled
+balanced,planner,gpt-6.1-sol,low,true
+balanced,implementer,gpt-6.1-sol,medium,true
+balanced,reviewer,gpt-6.1-sol,low,false
+economy,planner,gpt-6.1-terra,high,true
+economy,implementer,gpt-6.1-terra,medium,true
+economy,reviewer,gpt-6.1-terra,medium,false
+critical,planner,gpt-6-astra,low,true
+critical,implementer,gpt-6.1-sol,low,true
+critical,reviewer,gpt-6-astra,low,true

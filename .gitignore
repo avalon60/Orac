@@ -71,10 +71,18 @@ resources/downloads/apex/*.zip
 /.agents/skills/database-change-implementation/
 /.agents/skills/database-domain-onboarding/
 /.agents/skills/dependency-checks/
+/.agents/skills/model-task-orchestration/
 /.agents/skills/oracle-sqlcl/
+/.agents/skills/specification-interview/
+/.agents/skills/utplsql-authoring/
 /.agents/skills/plugin-documentation/
 /.agents/skills/plugin-structure-validation/
 /.agents/skills/plsql-code-review/
 /.agents/skills/python-code-review/
+/.agents/skills/apex-application-id-allocation/
+/.agents/skills/vikunja-ticket-interviewer/
+/.agents/skills/maintain-vikunja-targets/
+/.agents/skills/vikunja-implement/
+/.agents/skills/orac-integration-closure/
 /web/.agents/skills/application-surface-onboarding/
 # END AVALON CODEX SDK GENERATED FILES
