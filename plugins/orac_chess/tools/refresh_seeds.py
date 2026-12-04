@@ -26,7 +26,7 @@ COLUMNS = {
     'chess_content_source_v': 'creator,author,notes',
     'chess_eco_code_v': 'eco_code,description',
     'chess_opening_v': 'opening_id,name,opening_type,description,strategy,parent_opening_id',
-    'chess_gambit_v': 'gambit_id,name,description,strategy',
+    'chess_gambit_v': 'gambit_id,name,description,strategy,gambit_side',
     'chess_variation_v': 'variation_id,opening_id,gambit_id,parent_variation_id,branch_ply,name,line_kind,pgn,starting_fen,annotation',
     'chess_concept_v': 'concept_id,concept_code,name,category_code,description,learning_order,difficulty_code',
     'chess_concept_opening_v': 'concept_id,opening_id',
@@ -262,6 +262,8 @@ def portable(raw: dict, previous: dict | None = None) -> dict:
                 fields.update(opening_type=row['opening_type'], parent_key=resolve(kind, row['parent_opening_id']))
                 relationships['aliases'] = links('chess_opening_alias_v', id_column, identity, 'alias_name')
             elif kind == 'GAMBIT':
+                if row['gambit_side'] is not None:
+                    fields['gambit_side'] = row['gambit_side']
                 relationships['opening_keys'] = [resolve('OPENING', i) for i in links('chess_opening_gambit_v', id_column, identity, 'opening_id')]
             elif kind == 'CONCEPT':
                 fields.update({k: row.get(k) for k in ('concept_code', 'category_code', 'description', 'learning_order', 'difficulty_code')})
@@ -327,6 +329,8 @@ def validate(snapshot: dict) -> dict:
         desired = entry['desired']
         fields = desired['fields']
         scalar(fields['name'], 'entity name', 200, True)
+        if entry['kind'] == 'GAMBIT' and 'gambit_side' in fields and fields['gambit_side'] not in ('W', 'B'):
+            raise ValueError(f'Gambit {key} requires a reviewed W/B offering side')
         dependencies = [fields.get('parent_key'), fields.get('owner_key')]
         for subject in ('opening', 'gambit', 'variation'):
             dependencies += desired['relationships'].get(subject + '_keys', [])

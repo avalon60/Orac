@@ -193,9 +193,10 @@ create or replace package body orac_chess.chess_catalogue_api as
         for e in (select alias_name value from orac_chess.chess_opening_alias_v where opening_id=p_id order by alias_name) loop l_values.append(e.value); end loop;
         l_sets.put('aliases',sorted_values(l_values));
       elsif p_kind='GAMBIT' then
-        select gambit_id,name,description,strategy,row_version into l_gambit from orac_chess.chess_gambit_v where gambit_id=p_id;
+        select gambit_id,name,description,strategy,row_version,gambit_side into l_gambit from orac_chess.chess_gambit_v where gambit_id=p_id;
         p_version:=l_gambit.row_version;
         l_fields.put('name',l_gambit.name); l_fields.put('description',l_gambit.description); l_fields.put('strategy',l_gambit.strategy);
+        l_fields.put('gambit_side',l_gambit.gambit_side);
         l_values:=json_array_t();
         for e in (select eco_code value from orac_chess.chess_gambit_eco_v where gambit_id=p_id order by eco_code) loop l_values.append(e.value); end loop;
         l_sets.put('eco_codes',sorted_values(l_values)); l_values:=json_array_t();
@@ -301,6 +302,9 @@ create or replace package body orac_chess.chess_catalogue_api as
         if l_overrides.has('fields.'||l_name) or
           (not (l_name='strategy' and l_kind in ('OPENING','GAMBIT')
              and not l_previous_fields.has('strategy') and l_fields.get_clob('strategy') is null)
+           and not (l_name='gambit_side' and l_kind='GAMBIT'
+             and l_previous_fields.get_string('gambit_side') is null
+             and l_fields.get_string('gambit_side') is null)
            and not equal_json(l_fields.get(l_name),l_previous_fields.get(l_name))) then
           l_overrides.put('fields.'||l_name,true);
           if l_kind='VARIATION' and l_name in ('pgn','line_kind','branch_ply','starting_fen','parent_key','owner_kind','owner_key') then l_coupled:=true; end if;
@@ -537,7 +541,13 @@ create or replace package body orac_chess.chess_catalogue_api as
         orac_chess.chess_admin_api.save_opening(l_id,l_version,l_fields.get_string('name'),l_fields.get_string('opening_type'),l_description,l_strategy,l_parent,l_next);
       elsif l_kind='GAMBIT' then
         l_description:=l_fields.get_clob('description');
-        orac_chess.chess_admin_api.save_gambit_with_eco(l_id,l_version,l_fields.get_string('name'),l_description,l_strategy,selection(l_sets.get_array('eco_codes')),l_next);
+        if l_fields.get_string('gambit_side') is null then
+          -- Sparse historical and unclassified current rows use the legacy writer.
+          orac_chess.chess_admin_api.save_gambit_with_eco(l_id,l_version,l_fields.get_string('name'),l_description,l_strategy,selection(l_sets.get_array('eco_codes')),l_next);
+        else
+          orac_chess.chess_admin_api.save_gambit_with_eco(l_id,l_version,l_fields.get_string('name'),l_description,
+            l_strategy,l_fields.get_string('gambit_side'),selection(l_sets.get_array('eco_codes')),l_next);
+        end if;
       elsif l_kind='CONCEPT' then
         l_description:=l_fields.get_clob('description');
         orac_chess.chess_admin_api.save_concept(l_id,l_version,l_fields.get_string('concept_code'),l_fields.get_string('name'),
@@ -734,11 +744,18 @@ create or replace package body orac_chess.chess_catalogue_api as
         for n in 1..l_keys.count loop
           l_name:=l_keys(n);
           l_supported:=(l_kind='OPENING' and l_name in ('name','description','strategy','opening_type','parent_key'))
-            or (l_kind='GAMBIT' and l_name in ('name','description','strategy'))
+            or (l_kind='GAMBIT' and l_name in ('name','description','strategy','gambit_side'))
             or (l_kind='CONCEPT' and l_name in ('concept_code','name','category_code','description','learning_order','difficulty_code'))
             or (l_kind='VARIATION' and l_name in ('name','annotation','pgn','line_kind','branch_ply','starting_fen','owner_kind','owner_key','parent_key'));
           if not l_supported then conflict(l_name,'Field is not supported by the public writer'); l_fields.remove(l_name); end if;
         end loop;
+        if l_kind='GAMBIT' and l_fields.has('gambit_side') then
+          if not l_fields.get('gambit_side').is_string()
+             or l_fields.get_string('gambit_side') is null
+             or l_fields.get_string('gambit_side') not in ('W','B') then
+            raise_application_error(-20014,'Invalid catalogue gambit offering side');
+          end if;
+        end if;
         l_keys:=l_sets.get_keys;
         for n in 1..l_keys.count loop
           l_name:=l_keys(n);
@@ -830,13 +847,24 @@ create or replace package body orac_chess.chess_catalogue_api as
         end if;
         if not l_has_old then
           l_applied:=treat(l_current.clone as json_object_t); l_adopted:=l_adopted+1;
+          if l_kind='GAMBIT' and l_current.get_object('fields').get_string('gambit_side') is not null then
+            -- A sparse first adoption still observes a pre-existing local side.
+            l_overrides.put('fields.gambit_side',true);
+          end if;
           if l_kind in ('OPENING','GAMBIT') and l_current.get_object('fields').get_clob('strategy') is null then
             declare l_fields json_object_t:=l_applied.get_object('fields');
             begin l_fields.remove('strategy'); l_applied.put('fields',l_fields); end;
           end if;
         end if;
+        if l_kind='GAMBIT' and l_current.get_object('fields').get_string('gambit_side') is not null
+          and not equal_json(l_current.get_object('fields').get('gambit_side'),
+                             l_applied.get_object('fields').get('gambit_side')) then
+          -- Detect local edits even when the source does not include a side.
+          l_overrides.put('fields.gambit_side',true);
+        end if;
         if l_ownership='ADOPTED' then
-          -- Scalar fields remain protected forever; pre-adoption edges remain user-owned.
+          -- Adopted scalars are protected except for incremental seed fields.
+          -- Pre-adoption edges remain user-owned.
           declare
             l_fields json_object_t:=l_desired.get_object('fields');
             l_sets json_object_t:=l_current.get_object('relationships');
@@ -844,9 +872,9 @@ create or replace package body orac_chess.chess_catalogue_api as
             l_values json_array_t;
           begin
             for n in 1..l_keys.count loop
-              if l_keys(n)!='strategy' or
+              if l_keys(n)!='gambit_side' and (l_keys(n)!='strategy' or
                 (not l_applied.get_object('fields').has('strategy')
-                 and l_current.get_object('fields').get_clob('strategy') is not null)
+                 and l_current.get_object('fields').get_clob('strategy') is not null))
               then l_overrides.put('fields.'||l_keys(n),true); end if;
             end loop;
             if not l_has_old then

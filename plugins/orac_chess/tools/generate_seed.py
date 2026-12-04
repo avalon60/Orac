@@ -289,6 +289,11 @@ def catalogue(rows: list[dict[str, object]], opening: bool) -> list[dict[str, ob
             item["aliases"] = names(row, "aliases")
         else:
             item["opening_names"] = names(row, "opening_names")
+            if "gambit_side" in row:
+                side = field(row, "gambit_side", 1, True)
+                if side not in ("W", "B"):
+                    fail(row, "gambit_side", "expected W or B")
+                item["gambit_side"] = side
         result.append(item)
     if opening:
         parents = {item["name"]: item["parent_opening_name"] for item in result}
@@ -308,7 +313,7 @@ def catalogue(rows: list[dict[str, object]], opening: bool) -> list[dict[str, ob
 def load_batch(batch: Path) -> dict[str, object]:
     """Validate a complete batch, leaving existing database name resolution to APIs."""
     openings = catalogue(read_csv(batch / "openings.csv", OPENING_COLUMNS, ("mainline_eco_codes",)), True)
-    gambits = catalogue(read_csv(batch / "gambits.csv", GAMBIT_COLUMNS, ("eco_codes", "mainline_eco_codes")), False)
+    gambits = catalogue(read_csv(batch / "gambits.csv", GAMBIT_COLUMNS, ("eco_codes", "mainline_eco_codes", "gambit_side")), False)
     videos = []
     seen = set()
     for row in read_csv(batch / "videos.csv", VIDEO_REQUIRED, VIDEO_OPTIONAL):
@@ -369,7 +374,8 @@ def generate(batch: Path) -> str:
         raise ValueError(
             "batch directory must contain only lowercase ASCII letters, digits and underscores"
         )
-    data = json.dumps(load_batch(batch), ensure_ascii=False, separators=(",", ":"))
+    loaded = load_batch(batch)
+    data = json.dumps(loaded, ensure_ascii=False, separators=(",", ":"))
     eco_aware = is_eco_aware(batch)
     assignments = "".join(
         f"  l_payload := l_payload || to_clob(utl_i18n.raw_to_char(hextoraw('{data[i:i+400].encode('utf-8').hex()}'), 'AL32UTF8'));\n"
@@ -379,7 +385,19 @@ def generate(batch: Path) -> str:
     if (batch / "variations.csv").exists():
         template_name = "seed_runtime_branches.sql"
     template = (ROOT / "tools" / template_name).read_text(encoding="utf-8")
-    if any(len(video['external_video_id']) > 255 for video in load_batch(batch)['videos']):
+    if any("gambit_side" in gambit for gambit in loaded["gambits"]):
+        # Published batches are byte-stable. Side-aware batches use the validated
+        # writer while retaining each historical template's relationship handling.
+        template = template.replace(
+            "save_gambit(l_id,null,txt(l_row,'name'),l_description,l_next);",
+            "save_gambit(l_id,null,txt(l_row,'name'),l_description,null,txt(l_row,'gambit_side'),l_next);",
+        )
+        template = template.replace(
+            "l_description,\n              eco_selection(l_row,'eco_codes'),l_next);",
+            "l_description,null,txt(l_row,'gambit_side'),\n"
+            "              eco_selection(l_row,'eco_codes'),l_next);",
+        )
+    if any(len(video['external_video_id']) > 255 for video in loaded['videos']):
         template = template.replace('l_external varchar2(255)', 'l_external varchar2(2048)')
     return template.replace("@BATCH@", batch.name).replace(
         "-- @PAYLOAD@", assignments.rstrip()

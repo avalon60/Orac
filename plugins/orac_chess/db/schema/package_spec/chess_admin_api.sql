@@ -19,6 +19,7 @@ create or replace package orac_chess.chess_admin_api authid definer as
   procedure save_gambit(p_id in out number, p_expected_version in number, p_name in varchar2, p_description in clob, p_new_version out number);
   -- Explicit nullable strategy: null clears; legacy overload preserves existing strategy.
   procedure save_gambit(p_id in out number, p_expected_version in number, p_name in varchar2, p_description in clob, p_strategy in clob, p_new_version out number);
+  procedure save_gambit(p_id in out number, p_expected_version in number, p_name in varchar2, p_description in clob, p_strategy in clob, p_gambit_side in varchar2, p_new_version out number);
   -- Require the observed version and reject referenced rows; caller owns commit/rollback.
   procedure delete_gambit(p_id number, p_expected_version number);
   -- Insert when p_id is null; otherwise require the observed version. Return the new version.

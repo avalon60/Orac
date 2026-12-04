@@ -95,7 +95,7 @@ test('ICBM Trap continues the Tennison alternative and ends with the queen captu
  const trap=byKey.get(key+'__icbm_trap');
  const parent=byKey.get(key+'__alternative_move_order');
  const main=byKey.get(key+'__main');
- assert.equal(trap.fields.name,'Intercontinental Ballistic Missile Trap');
+ assert.equal(trap.fields.name,'Intercontinental Ballistic Missile (ICBM) Trap');
  assert.equal(trap.fields.owner_key,key);
  assert.equal(trap.fields.parent_key,key+'__alternative_move_order');
  assert.equal(trap.fields.line_kind,'CONTINUATION');

@@ -31,6 +31,7 @@ export class PgnViewer {
         this.container = container;
         this.destroyed = false;
         this.orientation = 'w';
+        this.legacyOrientation = 'w';
         this.ply = 0;
         this.game = null;
         this.root = element('section', undefined, 'orac-pgn-viewer');
@@ -87,13 +88,15 @@ export class PgnViewer {
     }
 
     /** Load a complete PGN, clearing any previous position on failure. */
-    loadPgn(pgn, startingFen = null) {
+    loadPgn(pgn, startingFen = null, initialOrientation = null) {
         if (this.destroyed) return false;
         this.clear();
         try {
             if (!pgn || !pgn.trim()) { this.status.textContent = 'No PGN available.'; return false; }
             this.game = parsePgn(pgn, startingFen);
-            this.board = new Chessboard(this.boardHost, {position:this.game.initialFen, assetsUrl:assets,
+            this.explicitOrientation = initialOrientation === 'w' || initialOrientation === 'b';
+            this.orientation = this.explicitOrientation ? initialOrientation : this.legacyOrientation;
+            this.board = new Chessboard(this.boardHost, {position:this.game.initialFen, orientation:this.orientation, assetsUrl:assets,
                 assetsCache:false, style:{animationDuration:0, pieces:{file:new URL('./pieces.svg', import.meta.url).href}}, extensions:[{class:Markers, props:{autoMarkers:null}}]});
             for (const move of this.game.moves) {
                 const button = element('button', `${move.number}${move.color === 'w' ? '.' : '...'} ${move.san}`);
@@ -137,11 +140,15 @@ export class PgnViewer {
     flip() {
         if (this.destroyed) return;
         this.orientation = this.orientation === 'w' ? 'b' : 'w';
+        if (!this.explicitOrientation) this.legacyOrientation = this.orientation;
         this.update();
     }
     reset() {
         if (this.destroyed) return;
-        this.orientation = 'w';
+        if (!this.explicitOrientation) {
+            this.orientation = 'w';
+            this.legacyOrientation = 'w';
+        }
         this.first();
     }
     /** Render the full position and the last move markers. */

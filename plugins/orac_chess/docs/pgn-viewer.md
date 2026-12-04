@@ -28,8 +28,19 @@ Choose a line, then use **Previous** and **Next** to step one half-move at a
 time. These buttons have 48 CSS pixel minimum touch targets. **First** and
 **Last** sit in a separate row. The board and controls stack in narrow regions,
 and long move lists scroll independently. You can also select a move directly.
-**Flip** keeps the current move and changes the orientation. **Reset** restores
-the initial position and White orientation.
+**Flip** keeps the current move and changes the orientation. Gambit replay starts
+with the offering side at the bottom when it has been classified. The same position and moves are shown in
+either orientation. Once you flip a gambit board, navigation and **Reset** keep
+your chosen orientation. **Reset** returns to the initial position. In other
+viewers and when the gambit side is unknown, **Reset** also returns White to
+the bottom. A new unknown gambit uses the last manual orientation from an
+unknown load in that viewer, starting with White.
+
+Related gambit lines inherit the parent gambit's side. A future variation-side
+feature should specify classification and precedence independently. Albin and
+Falkbeer can reverse the offering side of a White parent gambit, and Mutkin can
+reverse the offering side of the Black Benko Gambit. Ordinary continuations may
+have no new offer.
 
 With focus on the viewer or one of its buttons, press Left or Right to step,
 Home to jump to the initial position, or End to jump to the last move. The PGN

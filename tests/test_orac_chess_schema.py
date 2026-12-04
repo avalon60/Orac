@@ -93,7 +93,12 @@ class OracChessSchemaTests(unittest.TestCase):
             change_ids.extend(re.findall(r"^--changeset\s+(\S+)", content, re.M))
             current_seed = path.name in {'chess_content_source.sql', 'chess_eco_code.sql', 'chess_catalogue.sql', 'chess_video.sql'}
             if not current_seed and path.parent.name not in {"comment", "view", "package_spec", "package_body", "grant", "post_install", "annotation", "mle_module", "mle_env", "function"}:
-                self.assertNotIn("runOnChange:true", content, path)
+                changes = re.split(r"^--changeset ([^\n]+)\n", content, flags=re.M)[1:]
+                for header, body in zip(changes[::2], changes[1::2], strict=True):
+                    statement = re.sub(r"^--[^\n]*(?:\n|$)", "", body, flags=re.M).strip()
+                    if re.fullmatch(r"comment on (?:column|table) [^;]+;", statement, re.I):
+                        continue
+                    self.assertNotIn("runOnChange:true", header, path)
         self.assertEqual(len(change_ids), len(set(change_ids)))
         validate_schema_payload(self.SCHEMA, manifest=manifest)
 

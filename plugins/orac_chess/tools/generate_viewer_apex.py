@@ -18,7 +18,7 @@ import sys
 # CLI execution and importlib-based checks share the plugin namespace.
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from orac_chess.tools.entity_navigation import generate as generate_entity_navigation
-from orac_chess.tools.relationship_drawers import generate as generate_relationship_drawers
+from orac_chess.tools.relationship_drawers import generate as generate_relationship_drawers, set_value
 from orac_chess.tools.video_reports import generate as generate_video_reports
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -61,7 +61,7 @@ def assets() -> dict[str, bytes]:
     return {f'{prefix}/{name}': data for name, data in asset_sources().items()}
 
 
-def static_files() -> str:
+def static_files(first_id: int = 98600000000000000) -> str:
     """Encode byte-identical browser resources as application static files."""
     output = []
     for index, (name, data) in enumerate(assets().items()):
@@ -70,7 +70,7 @@ def static_files() -> str:
         encoded = data.hex().upper()
         for chunk, start in enumerate(range(0, len(encoded), 2000), 1):
             output.append(f'wwv_flow_imp.g_varchar2_table({chunk}) := {sql_string(encoded[start:start + 2000])};')
-        output += ['wwv_flow_imp_shared.create_app_static_file(', f' p_id=>wwv_flow_imp.id({98600000000000000 + index})', f',p_file_name=>{sql_string(name)}', f',p_mime_type=>{sql_string(mime)}', ",p_file_charset=>'utf-8'", ',p_file_content=>wwv_flow_imp.varchar2_to_blob(wwv_flow_imp.g_varchar2_table)', ');', 'end;', '/']
+        output += ['wwv_flow_imp_shared.create_app_static_file(', f' p_id=>wwv_flow_imp.id({first_id + index})', f',p_file_name=>{sql_string(name)}', f',p_mime_type=>{sql_string(mime)}', ",p_file_charset=>'utf-8'", ',p_file_content=>wwv_flow_imp.varchar2_to_blob(wwv_flow_imp.g_varchar2_table)', ');', 'end;', '/']
     return '\n'.join(output) + '\n'
 
 
@@ -82,8 +82,16 @@ def callback(page: int) -> str:
         ownership = f'({ownership} or v.gambit_id in (select gambit_id from orac_chess.chess_opening_gambit_v where opening_id=:{item}))'
     if page == 31:
         ownership = f'(v.variation_id=:{item} or (apex_application.g_x01=\'PARENT\' and ((v.opening_id=:P31_OPENING_ID and v.gambit_id is null) or (v.gambit_id=:P31_GAMBIT_ID and v.opening_id is null))))'
+    gambit_page = page in (21, 22, 221)
+    orientation_variable = '\n  l_orientation varchar2(1);' if gambit_page else ''
+    orientation_query = (
+        f"\n    select lower(gambit_side) into l_orientation from orac_chess.chess_gambit_v"
+        f" where gambit_id=:{item};"
+        if gambit_page else ''
+    )
+    orientation_json = "\n    apex_json.write('initialOrientation',l_orientation);" if gambit_page else ''
     return f"""declare
-  l_id number;
+  l_id number;{orientation_variable}
   l_offset number := 0;
   l_root number;
   l_fen varchar2(4000);
@@ -124,14 +132,14 @@ begin
   else
     select v.name,v.pgn,v.parent_variation_id,v.line_kind,v.branch_ply
       into l_name,l_pgn,l_parent,l_kind,l_ply from orac_chess.chess_variation_v v
-      where v.variation_id=l_id and {ownership};
+      where v.variation_id=l_id and {ownership};{orientation_query}
     select variation_id,starting_fen into l_root,l_fen from orac_chess.chess_variation_v
       where parent_variation_id is null
       start with variation_id=l_id connect by nocycle prior parent_variation_id=variation_id;
     apex_json.open_object;
     apex_json.write('id',l_id); apex_json.write('name',l_name); apex_json.write('pgn',l_pgn);
     apex_json.write('parentId',l_parent); apex_json.write('kind',l_kind); apex_json.write('branchPly',l_ply);
-    apex_json.write('rootId',l_root); apex_json.write('startingFen',l_fen);
+    apex_json.write('rootId',l_root); apex_json.write('startingFen',l_fen);{orientation_json}
     apex_json.close_object;
   end if;
 exception when others then
@@ -306,8 +314,52 @@ def replace_section(source: str, name: str, rendered: str, anchor: str) -> str:
     return before + begin + rendered + end + after
 
 
+def reconcile_builder_viewers(source: str) -> str:
+    """Update viewer assets and gambit routes in a full Builder export in place."""
+    prefix = asset_prefix()
+    active = set(re.findall(r'#APP_FILES#pgn/([a-f0-9]{16})/browser/bootstrap\.mjs', source))
+    for digest in active:
+        source = re.sub(
+            rf'^prompt --application/shared_components/files/pgn_{digest}_.*?(?=^prompt --application/)',
+            '',
+            source,
+            flags=re.M | re.S,
+        )
+    source = replace_section(
+        source, 'STATIC_FILES', static_files(98730000000000000),
+        'prompt --application/shared_components/user_interface/themes\n',
+    )
+    source = re.sub(r'#APP_FILES#pgn/[a-f0-9]{16}/browser/',
+                    f'#APP_FILES#{prefix}/browser/', source)
+
+    for page in (21, 22, 221):
+        anchor = f'prompt --application/pages/page_{page:05d}\n'
+        start = source.index(anchor)
+        end = source.index('prompt --application/', start + len(anchor))
+        section = source[start:end]
+        if page == 221:
+            section = section.replace('data-orac-pgn data-page="21"',
+                                      'data-orac-pgn data-page="221"')
+
+        processes = re.findall(r'wwv_flow_imp_page.create_page_process\(.*?\n\);', section, re.S)
+        callbacks = [process for process in processes if ",p_process_name=>'PGN_VIEWER'\n" in process]
+        if len(callbacks) != 1:
+            raise ValueError(f'Expected one PGN viewer callback on page {page}, found {len(callbacks)}')
+        original, = callbacks
+        section = section.replace(original, set_value(original, 'process_sql_clob', sql_lines(callback(page))))
+        source = source[:start] + section + source[end:]
+    return source
+
+
 def generate(source: str) -> str:
     """Generate only marked viewer sections, preserving all existing page features."""
+    builder_files = 'prompt --application/shared_components/files/pgn_' in source
+    generated_sections = re.search(r'^-- BEGIN (?:GENERATED PGN PAGE_\d+|RELATIONSHIP DRAWERS)$',
+                                   source, re.M)
+    if builder_files and not generated_sections:
+        # Builder exports already contain the physical drawers and their metadata.
+        # Historical static-file prompts can also survive in generator-owned exports.
+        return reconcile_builder_viewers(source)
     source = replace_section(source, 'STATIC_FILES', static_files(), 'prompt --application/shared_components/user_interface/themes\n')
     for page in PAGES:
         anchor = f'prompt --application/pages/page_{page:05d}\n'
@@ -344,6 +396,11 @@ def generate(source: str) -> str:
             source = source[:match.start()] + source[match.end():]
         else:
             static_seen.add(match[1])
+    source = re.sub(
+        r'pgn/[a-f0-9]{16}/browser/pieces\.svg##SIDE_PIECE!ATTR#',
+        f'{asset_prefix()}/browser/pieces.svg##SIDE_PIECE!ATTR#',
+        source,
+    )
     source = generate_entity_navigation(source, asset_prefix())
     source = generate_relationship_drawers(source, asset_prefix())
     return generate_video_reports(source)

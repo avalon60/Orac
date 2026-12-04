@@ -47,7 +47,7 @@ export function mount(container) {
             }
             select.value=String(data.id);
             principal=data.rootId;
-            if (!viewer.loadPgn(data.pgn,data.startingFen)) {message.textContent='The selected line is unavailable.'; return;}
+            if (!viewer.loadPgn(data.pgn,data.startingFen,data.initialOrientation)) {message.textContent='The selected line is unavailable.'; return;}
             if(data.parentId) viewer.goToMove(data.branchPly);
             message.textContent=data.name+(data.parentId ? ` — ${data.kind.toLowerCase()} at half-move ${data.branchPly}` : ' — principal line');
             back.disabled=String(data.id) === String(principal);

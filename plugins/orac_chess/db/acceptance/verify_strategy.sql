@@ -99,7 +99,7 @@ begin
   -- Both gambit overload families retain the same preservation/clearing contract.
   declare l_gambit number; l_gversion number; l_gnext number; l_value clob; l_flag varchar2(1); l_length number;
   begin
-    orac_chess.chess_admin_api.save_gambit(l_gambit,null,l_name,'Gambit description','Gambit strategy',l_gversion);
+    orac_chess.chess_admin_api.save_gambit(l_gambit,null,l_name,'Gambit description','Gambit strategy','W',l_gversion);
     orac_chess.chess_admin_api.save_gambit(l_gambit,l_gversion,l_name,'Gambit description',l_gnext);
     select strategy into l_value from orac_chess.chess_gambit_v where gambit_id=l_gambit;
     require(dbms_lob.compare(l_value,to_clob('Gambit strategy'))=0,'Legacy gambit erased strategy');

@@ -76,7 +76,7 @@ begin
   if user<>'SYSTEM' or sys_context('userenv','con_name')<>'FREEPDB1' then raise_application_error(-20998,'Wrong approved DEV target'); end if;
   savepoint maintenance_fixtures;
   orac_chess.chess_admin_api.save_opening(l_opening,null,l_prefix,'OPENING',null,null,l_version);
-  orac_chess.chess_admin_api.save_gambit(l_gambit,null,l_prefix,null,l_version);
+  orac_chess.chess_admin_api.save_gambit(l_gambit,null,l_prefix,null,null,'W',l_version);
   orac_chess.chess_admin_api.save_concept(l_concept,null,l_prefix,l_prefix,'OTHER',null,l_version);
   orac_chess.chess_variation_api.save_variation(l_variation,null,l_opening,null,null,null,l_prefix,'MAIN',to_clob('1.e4 e5 *'),null,null,l_version);
   dbms_lob.createtemporary(l_blob,true);

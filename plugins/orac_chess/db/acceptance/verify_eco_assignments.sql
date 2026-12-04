@@ -49,7 +49,7 @@ begin
     and status='ENABLED' and validated='VALIDATED';
   expect_count(l_count,4,'Catalogue foreign keys are enabled and validated');
   orac_chess.chess_admin_api.save_opening_with_eco(l_opening,null,l_name,'OPENING',null,null,'C25:C29',l_opening_version);
-  orac_chess.chess_admin_api.save_gambit_with_eco(l_gambit,null,l_name,null,'C25:C29',l_gambit_version);
+  orac_chess.chess_admin_api.save_gambit_with_eco(l_gambit,null,l_name,null,null,'W','C25:C29',l_gambit_version);
   orac_chess.chess_variation_api.save_variation_with_eco(l_variation,null,l_opening,null,null,null,l_name,'MAIN',to_clob('1.e4 *'),null,null,'C29',l_variation_version);
   orac_chess.chess_admin_api.save_opening(l_opening,l_opening_version,l_name,'OPENING',null,null,l_new_version);
   l_opening_version := l_new_version;

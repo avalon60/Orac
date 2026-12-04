@@ -18,7 +18,7 @@ const viewers=[];
 globalThis.TestViewer=class {
  constructor(){this.loaded=[];this.destroyed=false;viewers.push(this);}
  clear(){this.cleared=(this.cleared||0)+1;}
- loadPgn(pgn,fen){this.loaded.push(pgn);(this.fens ??= []).push(fen);return true;}
+ loadPgn(pgn,fen,orientation){this.loaded.push(pgn);(this.fens ??= []).push(fen);(this.orientations ??= []).push(orientation);return true;}
  goToMove(ply){(this.positions ??= []).push(ply);}
  destroy(){this.destroyed=true;}
 };
@@ -103,18 +103,35 @@ test('Explorer pages group principal and children and validate complete selected
  }
 });
 
+test('Gambit drawer submits its persisted page item and passes the selected orientation',async()=>{
+ const container=new Node('div');container.dataset.page='221';
+ const handle=mount(container),viewer=viewers.at(-1);
+ const list=pending.at(-1);
+ assert.equal(list.args.pageItems,'#P221_GAMBIT_ID');
+ list.callbacks.success({lines:[{id:42,name:'Root'}],more:false});await settle();
+ const line=pending.at(-1);
+ assert.equal(line.args.pageItems,'#P221_GAMBIT_ID');
+ assert.equal(line.args.x01,'LINE');
+ assert.equal(line.args.x02,42);
+ line.callbacks.success({id:42,rootId:42,name:'Root',pgn:'1. e4 e5 *',initialOrientation:'b'});
+ await settle();
+ assert.deepEqual(viewer.orientations,['b']);
+ handle.destroy();
+});
+
 test('Tennison explorer switches between the defining line, transposition and trap',async()=>{
  const snapshot=JSON.parse(readFileSync(new URL('../seed/current.json',import.meta.url),'utf8'));
  const owner='gambit_2aae0f2ba4612849b25c8ca8f65b26bc';
  const byKey=new Map(snapshot.catalogue.entries.map(entry=>[entry.key,entry.desired.fields]));
  const main=byKey.get(owner+'__main');
- const keys=['__main','__alternative_move_order','__briggs_trap','__icbm_trap'];
- const lines=keys.map((suffix,index)=>{
-  const line=byKey.get(owner+suffix);
+ const keys=[owner+'__main',owner+'__alternative_move_order',owner+'__briggs_trap',
+  owner+'__icbm_trap'];
+ const lines=keys.map((key,index)=>{
+  const line=byKey.get(key);
   return {
    id:index+1,name:line.name,pgn:line.pgn,kind:line.line_kind,branchPly:line.branch_ply,
-   parentId:line.parent_key ? keys.indexOf(line.parent_key.slice(owner.length))+1 : null,
-   parentName:line.parent_key ? byKey.get(line.parent_key).name : null,rootId:1,
+   parentId:line.parent_key ? keys.indexOf(line.parent_key)+1 : null,
+   parentName:line.parent_key ? byKey.get(line.parent_key)?.name : null,rootId:1,
   };
  });
  const container=new Node('div');container.dataset.page='21';const handle=mount(container),viewer=viewers.at(-1);

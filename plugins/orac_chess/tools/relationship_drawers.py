@@ -879,6 +879,8 @@ def wrapper(section: str, page: int) -> str:
     section = re.sub(rf"\bP{page}_", f"P{new}_", section)
     section = section.replace(f"''{page}''", f"''{new}''")
     section = section.replace(f"pageId:{page},", f"pageId:{new},")
+    if page == 21:
+        section = section.replace('data-page="21"', 'data-page="221"')
     # Remove view-only additions before assigning clone identities, so existing
     # wrapper components retain their deterministic IDs.
     section = re.sub(
@@ -899,11 +901,14 @@ def wrapper(section: str, page: int) -> str:
     # Clone the native refresh action without renumbering existing drawer components.
     refresh_ids = re.findall(definition, refresh[0]) if refresh else []
     form_only_ids = {str(BASE + page * 100 + offset) for offset in (47, 48, 49, 50)} if page == 41 else set()
+    stable_form_ids = {"98720000000000210": "98720000000000221"} if page == 21 else {}
     definitions = [identity for identity in re.findall(definition, section)
-                   if identity not in refresh_ids and identity not in form_only_ids]
+                   if identity not in refresh_ids and identity not in form_only_ids
+                   and identity not in stable_form_ids]
     mapping = {
         old: str(BASE + new * 10000 + index) for index, old in enumerate(definitions)
     }
+    mapping.update(stable_form_ids)
     mapping.update({identity: str(int(identity) + (new - page) * 10) for identity in refresh_ids})
     section = re.sub(
         r"wwv_flow_imp.id\((\d+)\)",

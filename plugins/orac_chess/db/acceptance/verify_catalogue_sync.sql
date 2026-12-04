@@ -107,7 +107,8 @@ declare
       "desired": {
         "fields": {
           "name": "__SYNC_ACCEPT_GAMBIT",
-          "description": "Source gambit"
+          "description": "Source gambit",
+          "gambit_side": "W"
         },
         "relationships": {
           "eco_codes": [

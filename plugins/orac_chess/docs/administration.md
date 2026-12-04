@@ -909,3 +909,16 @@ Regenerate with `python3 plugins/orac_chess/tools/generate_viewer_apex.py`, then
 retains the same read-only video access while preserving withdrawn-runtime
 Variation/Game maintenance restrictions. This change creates no database
 objects and requires no schema migration.
+
+
+### Gambit side
+
+In the **Side** field, choose the colour making the offer. **Unknown** is
+available for new gambits and unresolved records. To change a classified side,
+choose **White** or **Black**. It applies to both the
+main Gambit form and the linked-record drawer. Existing records show their
+saved side when opened.
+
+The Gambits report uses **Side** for searching, filtering, sorting, grouping
+and downloads. The pawn is decorative. A classified gambit opens with its offering side at
+the bottom. An unknown side keeps the viewer’s manual orientation.

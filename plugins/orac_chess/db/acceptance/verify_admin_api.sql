@@ -135,7 +135,7 @@ begin
     orac_chess.chess_admin_api.save_opening(l_opening,l_version,l_prefix,'INVALID',null,null,l_version);
     raise_application_error(-20999,'Invalid opening type accepted');
   exception when others then expected(-20014,sqlcode,'Opening classification enforced'); end;
-  orac_chess.chess_admin_api.save_gambit(l_gambit,null,l_prefix||'_gambit',null,l_old);
+  orac_chess.chess_admin_api.save_gambit(l_gambit,null,l_prefix||'_gambit',null,null,'W',l_old);
   orac_chess.chess_admin_api.link_gambit_opening(l_gambit,l_opening,l_old,true,l_old);
   select row_version into l_version from orac_chess.chess_opening_v where opening_id=l_opening;
   assert_true(l_version>l_old-1,'Link bumps subject aggregate');

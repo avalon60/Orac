@@ -1,0 +1,43 @@
+# ORAC-CHESS-29 Gambit colour and PGN Viewer orientation
+
+Specification: SPEC-0008  
+State: draft  
+Ticket: ORAC-CHESS-29 (Vikunja task 50)  
+Base: develop 1eed0d5d  
+Profile: balanced. Planner GPT-6.2 Sol, low reasoning. Implementer and reviewer configured with the same settings.
+
+The prerequisite live seed refresh and independent live --check passed in FREEPDB1. The sole data delta was removal of a saved zero-second video offset. Retain that baseline refresh.
+
+## Database and catalogue
+
+Add nullable CHESS_GAMBIT.GAMBIT_SIDE VARCHAR2(1 CHAR) with a W/B check and an offering-side comment before dependent API/view installation. Use append-only Liquibase wiring with the registered CHS_GMB abbreviation and preserve released changeset checksums. Add the validated mandatory constraint after current catalogue application and a diagnostic gate. Add the nullable column after 08_admin_metadata and before 09_admin_views (or equivalent reachable controller points). The current catalogue is runOnChange and is intentionally regenerated. Immutable November 27 changesets stay intact. Keep the new maintenance API installed and callable if the mandatory gate blocks. Clear the listed rows through reviewed assignments and rerun without restoring or discarding data. Rollback relaxes mandatory before legacy writers return. Preserve assigned sides and matching ledger baselines where structures are retained. Before destructive structural rollback, capture side assignments and corresponding ledger state for coordinated recovery.
+
+Review all 613 gambits from the refreshed snapshot. Maintain a register containing stable key, name, assignment, defining move and evidence. Review principal lines and the pinned Lichess catalogue, consulting authoritative references where needed. Distinguish initial offers, accepted lines and countergambits. Verify these known assignments: White (W) for King’s, Queen’s, Vienna, Smith-Morra, Evans, Tennison and Danish. Black (B) for Englund, Stafford, Icelandic-Palme, Benko, Latvian and Elephant. Report ambiguous assignments for review. Validate complete one-to-one coverage before enforcing the constraint.
+
+Encode gambit_side in each gambit’s desired.fields. Extend refresh_seeds.py to capture side through chess_gambit_v and validate current snapshots. Regenerate catalogue SQL and hashes with the exporter. Compare the normalized result against the refreshed baseline to confirm fields and relationships are preserved. Run the offline generator check.
+
+Extend chess_catalogue_api field validation, explicit row projection, materialized snapshot, save path and merge. Treat both missing and explicit JSON null applied side as uninitialised. Bypass adopted scalar protection only for this initial write to a still-null gambit. Keep any already populated local value and mark it protected. Subsequent seed writes may advance seed-owned values while the current value still matches the applied baseline and has no local override. Test missing and null baselines, fresh adoption, historical replay followed by the current payload, and later local and upstream edits. Support historical sparse payloads and the November 27 migrations that run before the current seed. Keep legacy update overloads and preserve the stored side. Allow historical sparse creates during the nullable migration phase only where needed by immutable changesets. Once mandatory, reject side-less legacy creates with the existing application validation convention. Audit tools/seed_runtime.sql, tools/seed_runtime_eco.sql, tools/seed_runtime_branches.sql and generated verify_seed_runtime.sql. Update active paths for reviewed assignments and mark historical-only paths explicitly.
+
+Migrate custom records via reviewed stable catalogue identity where possible. Report remaining null rows with IDs, names and defining lines. Provide a controlled, repeatable manual assignment path using explicit reviewed values and existing row-version validation. Stop before NOT NULL if any assignment is unresolved. Verify IDs, relationships and existing assignments across fresh installation, upgrade and repeat.
+
+## Maintenance and reporting
+
+Extend chess_gambit_v, chess_query_gambit_v, the plugin’s query allowlist and API/TAPI specs and bodies, including ECO replacements. Preserve grants, authorization, locking, row-version checks, savepoints and atomic ECO saves. Update callers and acceptance fixtures. Add a shared required White/Black LOV to create/edit pages 21 and 221, persisting W/B and preselecting the stored value.
+
+Add a Side column to the page 20 Interactive Report. Use the plain colour name as report data so searching, sorting, filtering, grouping and downloads use White and Black. Render a decorative, fixed-size pawn using an escaped APEX HTML expression and the existing same-origin wp/bp sprite groups. Use accessible visible text and aria-hidden, nonfocusable decoration. Verify theme contrast and desktop/mobile rendering, using text-presentation Unicode pawns if the sprite is unsuitable. Verify the actual filter dialogue shows White and Black and run sorting, search, grouping, and downloads. Inspect icons in both light and dark themes on supported desktop/mobile layouts. Verify links, counts, ECO codes and saved report behaviour.
+
+## Viewer and variations
+
+Emit a generic initialOrientation from the authorized selected-line response for gambit pages 21 and 22 and regenerate page 221 through the route generator. Correct its current data-page marker from 21 to 221 and test the real AJAX pageItems request submits P221_GAMBIT_ID and that the page 221 callback applies ownership and orientation to that persisted ID. Retain existing line ownership and stale-response protections. Pass the option through browser/apex.mjs into PgnViewer.loadPgn alongside startingFen. Accept only explicit w/b, initialise the Chessboard constructor with it and use the existing orientation path for manual flip. Reapply on each new gambit load. Preserve manual orientation through navigation, playback and Reset for explicit loads. Keep legacy Reset semantics for other invocations. The offering colour goes at the bottom independently of the side to move. Keep PGN, FEN and position interpretation independent of view orientation. Regenerate and verify packaged APEX and browser assets.
+
+Document the case for optional variation-side overrides in future work. Albin and Falkbeer can reverse the parent White gambit’s offering side, and Mutkin can reverse the parent Black Benko Gambit’s side. Ordinary continuations may introduce no offer. Leave variation schema and viewer behaviour unchanged and recommend a separate classification and precedence ticket.
+
+## Dependency inventory
+
+Update the current table constraints, catalogue seed and exporter, API/TAPI signatures, admin and query views, plugin query allowlist, current APEX and viewer assets, active callers, acceptance fixtures and user docs. Migrate current ledger and user rows in the staged order above. Keep unchanged historical migrations and their legacy update entry points as supported compatibility paths. Historical seed tools that cannot classify through reviewed data are historical-only. Keep unrelated relationship projections, variation storage and non-gambit viewer contracts unchanged. Verify this inventory again against actual changes and callers.
+
+## Evidence and handoff
+
+Run seed and query tests, generator checks, browser adapter and viewer tests, relevant SQL acceptance and git diff --check. Cover mixed historic/current payloads, adopted nulls, preservation of existing assignments, unresolved upgrade recovery and invalid maintenance submissions. Verify against controlled fresh and upgrade Oracle installations, including reruns and preservation checks. Exercise actual APEX reporting, downloads and create/edit. Verify Vienna → Stafford → Vienna, Icelandic-Palme Black and Smith-Morra White, repeat loads, and manual flip persisting through navigation, playback and reset. Verify orientation of coordinates, arrows, highlights and annotations, unchanged FEN and Openings/Variations/Games regressions. Add or update focused automated tests for uncovered regressions. Update plugin seed, schema, viewer and user documentation. Record available evidence and any unavailable environment separately.
+
+Obtain independent requirements and engineering reviews on this exact revision and engineer approval before coding. Keep the prerequisite refresh identifiable in the changes. Record candidate and final independent review evidence, request explicit Git actions where required and follow the Vikunja handoff and develop integration workflow.

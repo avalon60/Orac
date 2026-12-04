@@ -106,7 +106,8 @@
         ],
         "orac_chess.chess_query_gambit_v": [
           "gambit_id",
-          "name"
+          "name",
+          "gambit_side"
         ],
         "orac_chess.chess_query_opening_gambit_v": [
           "opening_id",

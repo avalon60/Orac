@@ -72,10 +72,11 @@ def block(
                 ],
             ),
             "gambits.csv": (
-                GAMBIT_COLUMNS,
+                GAMBIT_COLUMNS + ("gambit_side",),
                 [
                     {
                         "name": name + "_gambit",
+                        "gambit_side": "W",
                         "opening_names": name + "_parent|" + name + "_child",
                     }
                 ],
@@ -171,6 +172,9 @@ begin
   select count(*) into l_count from orac_chess.chess_opening_gambit_v
   where gambit_id = (select gambit_id from orac_chess.chess_gambit_v where name = '__SEED_ACCEPTANCE_valid_gambit');
   expect(l_count = 2,'Many-to-many catalogue associations must be retained exactly once');
+  select count(*) into l_count from orac_chess.chess_gambit_v
+  where name = '__SEED_ACCEPTANCE_valid_gambit' and gambit_side = 'W';
+  expect(l_count = 1,'Reviewed offering side must survive generated batch install and replay');
 """
     for label, kwargs in [
         ("invalid_pgn", {"pgn": "1.e5 *"}),

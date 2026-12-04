@@ -1437,19 +1437,23 @@ create or replace package body orac_chess.chess_admin_tapi as
       end if;
       raise;
   end;
-  procedure save_gambit(p_id in out number, p_expected_version in number, p_name in varchar2, p_description in clob, p_strategy in clob, p_new_version out number) is
+  procedure save_gambit_internal(p_id in out number, p_expected_version in number, p_name in varchar2, p_description in clob, p_strategy in clob, p_gambit_side in varchar2, p_side_submitted in boolean, p_new_version out number) is
     l_version number;
+    l_existing_side chess_gambit.gambit_side%type;
   begin
     savepoint chess_admin_save;
     chess_validation_api.lock_control;
     if p_id is null
     then
-      insert into chess_gambit (name, description, strategy)
-      values (p_name, p_description, p_strategy) returning gambit_id,row_version into p_id,p_new_version;
+      insert into chess_gambit (name, description, strategy, gambit_side)
+      values (p_name, p_description, p_strategy, p_gambit_side) returning gambit_id,row_version into p_id,p_new_version;
     else
-      select row_version into l_version from chess_gambit where gambit_id=p_id for update;
+      select row_version,gambit_side into l_version,l_existing_side from chess_gambit where gambit_id=p_id for update;
       chess_validation_api.require_version(l_version,p_expected_version);
-      update chess_gambit set name=p_name, description=p_description, strategy=p_strategy, row_version=row_version+1
+      if p_side_submitted and p_gambit_side is null and l_existing_side is not null then
+        raise_application_error(-20014,'Choose White or Black to change a classified gambit.');
+      end if;
+      update chess_gambit set name=p_name, description=p_description, strategy=p_strategy, gambit_side=coalesce(p_gambit_side,gambit_side), row_version=row_version+1
       where gambit_id=p_id returning row_version into p_new_version;
     end if;
   exception
@@ -1471,6 +1475,17 @@ create or replace package body orac_chess.chess_admin_tapi as
         raise_application_error(-20015,'A required value is missing.');
       end if;
       raise;
+  end;
+  procedure save_gambit(p_id in out number, p_expected_version in number, p_name in varchar2, p_description in clob, p_strategy in clob, p_new_version out number) is
+  begin
+    save_gambit_internal(p_id,p_expected_version,p_name,p_description,p_strategy,null,false,p_new_version);
+  end;
+  procedure save_gambit(p_id in out number, p_expected_version in number, p_name in varchar2, p_description in clob, p_strategy in clob, p_gambit_side in varchar2, p_new_version out number) is
+  begin
+    if p_gambit_side is not null and not regexp_like(p_gambit_side,'^[WB]$','c') then
+      raise_application_error(-20014,'Invalid gambit offering side.');
+    end if;
+    save_gambit_internal(p_id,p_expected_version,p_name,p_description,p_strategy,p_gambit_side,true,p_new_version);
   end;
   procedure set_subject_video_link(p_subject_type in varchar2, p_subject_id in number, p_expected_subject_version in number, p_video_id in number, p_expected_video_version in number, p_link in boolean, p_new_subject_version out number, p_new_video_version out number) is
     l_subject_version number;

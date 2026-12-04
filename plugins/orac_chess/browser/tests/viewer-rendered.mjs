@@ -298,7 +298,47 @@ try {
     assert.deepEqual(await selected(), []);
     assert.match(await status('two'), /1 of 11 half-moves/);
 
-    console.log('Touch edge taps, keyboard ownership, board markers, flip/reset and reload passed');
+    await evaluate(`(async () => {
+        const {PgnViewer} = await import('/browser/viewer.mjs');
+        const gambit = document.body.appendChild(Object.assign(document.createElement('div'), {id: 'gambit'}));
+        window.gambitViewer = new PgnViewer({container: gambit});
+    })()`);
+    const gambitFile = `document.querySelector('#gambit .coordinate.file')?.textContent`;
+    const lines = [
+        ['1. e4 e5 2. Nc3 Nf6 3. f4 *', 'w', 'a'], // Vienna
+        ['1. e4 e5 2. Nf3 Nf6 3. Nxe5 Nc6 *', 'b', 'h'], // Stafford
+        ['1. e4 e5 2. Nc3 Nf6 3. f4 *', 'w', 'a'],
+        ['1. e4 d5 2. exd5 Nf6 3. c4 e6 *', 'b', 'h'], // Icelandic-Palme
+        ['1. e4 c5 2. d4 cxd4 3. c3 *', 'w', 'a'], // Smith-Morra
+    ];
+    for (const [pgn, side, file] of lines) {
+        assert.ok(await evaluate(`gambitViewer.loadPgn(${JSON.stringify(pgn)}, null, '${side}')`));
+        await boardReady(`${gambitFile} === '${file}'`);
+        assert.equal(await evaluate('gambitViewer.game.initialFen.split(" ")[1]'), 'w');
+    }
+    const initialFen = await evaluate('gambitViewer.game.initialFen');
+    await click(button('Flip board', 'gambit'));
+    await click(button('Next position', 'gambit'));
+    await boardReady(`${gambitFile} === 'h'`);
+    await boardReady("document.querySelectorAll('#gambit .marker-frame-primary').length === 2");
+    await click(button('Reset position', 'gambit'));
+    assert.equal(await evaluate(gambitFile), 'h');
+    assert.equal(await evaluate('gambitViewer.ply'), 0);
+    assert.equal(await evaluate('gambitViewer.game.positions[0]'), initialFen);
+    assert.ok(await evaluate("gambitViewer.loadPgn('1. e4 e5 *', null, 'b')"));
+    await boardReady(`${gambitFile} === 'h'`);
+    assert.ok(await evaluate("gambitViewer.loadPgn('1. e4 *')"));
+    await boardReady(`${gambitFile} === 'a'`);
+    await click(button('Flip board', 'gambit'));
+    await boardReady(`${gambitFile} === 'h'`);
+    assert.ok(await evaluate("gambitViewer.loadPgn('1. d4 *', null, 'w')"));
+    await boardReady(`${gambitFile} === 'a'`);
+    assert.ok(await evaluate("gambitViewer.loadPgn('1. e4 *', null, 'BLACK')"));
+    await boardReady(`${gambitFile} === 'h'`);
+    await click(button('Reset position', 'gambit'));
+    await boardReady(`${gambitFile} === 'a'`);
+
+    console.log('Touch, keyboard, markers, gambit orientation, reset and reload passed');
 } finally {
     if (chrome && chrome.exitCode === null && chrome.signalCode === null) {
         const stopped = new Promise(resolve => chrome.once('exit', resolve));

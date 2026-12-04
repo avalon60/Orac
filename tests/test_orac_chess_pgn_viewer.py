@@ -47,11 +47,37 @@ def test_export_matches_sources_and_asset_bytes() -> None:
     assert not any('assets/pieces/' in name for name in found)
 
 
+def test_builder_export_reconciles_viewer_without_regenerating_drawers() -> None:
+    """Keep Builder-owned physical page definitions while updating the drawer viewer."""
+    source = GEN.EXPORT.read_text()
+    assert 'prompt --application/shared_components/files/pgn_' in source
+    stale = source.replace('data-orac-pgn data-page="221"', 'data-orac-pgn data-page="21"', 1)
+    assert stale != source
+    generated = GEN.generate(stale)
+    assert generated == source
+    assert generated.count('prompt --application/pages/page_00221\n') == 1
+
+
+def test_generated_export_refreshes_owned_sections_despite_historical_file_prompts() -> None:
+    """Keep legacy navigation regeneration active on a generated export with old files."""
+    export = PLUGIN / 'apex/recovery/orac_chess_admin_readonly.sql'
+    source = export.read_text()
+    assert 'prompt --application/shared_components/files/pgn_' in source
+    marker = '-- BEGIN ENTITY NAV 20\n'
+    stale = source.replace(marker, marker + '-- stale navigation fixture\n', 1)
+    assert stale != source
+    generated = GEN.generate(stale)
+    assert '-- stale navigation fixture' not in generated
+    assert generated.count('prompt --application/pages/page_00221\n') == 1
+
+
 @pytest.mark.parametrize('filename', ('orac_chess_explorer.sql', 'recovery/orac_chess_admin_readonly.sql'))
 def test_physical_pages_resolve_content_addressed_viewer(filename: str) -> None:
     """Verify the active graph in each export, including the three physical drawer clones."""
     source = (PLUGIN / 'apex' / filename).read_text(encoding='utf-8')
     page_modes = {11: 11, 21: 21, 22: 22, 31: 31, 61: 61, 211: 11, 221: 21, 231: 31}
+    if filename == 'orac_chess_explorer.sql':
+        page_modes[221] = 221
     prefixes = set()
     for page, mode in page_modes.items():
         section = source.split(f'prompt --application/pages/page_{page:05d}\n', 1)[1]
@@ -84,7 +110,7 @@ def test_physical_pages_resolve_content_addressed_viewer(filename: str) -> None:
         assert files[name] == (PLUGIN / name).read_bytes()
     for address, path in re.findall(r"""#APP_FILES#(pgn/[a-f0-9]{16})/([^'"\s,;]+)""", source):
         assert address == prefix
-        assert path in files
+        assert path.split('#', 1)[0] in files
     assert source.count(f'#APP_FILES#{prefix}/browser/navigation.mjs') == 19
 
 
@@ -313,3 +339,16 @@ def test_game_editor_layout_and_preview_boundary() -> None:
     assert "p_button_execute_validations=>'N'" in canonical
     assert "p_confirm_style=>'danger'" in canonical
     assert 'chess_game_api.delete_game(:P61_GAME_ID,:P61_ROW_VERSION)' in canonical
+
+
+def test_gambit_drawer_callback_uses_persisted_identity_for_orientation() -> None:
+    """Keep the selected line and offering side tied to the same drawer gambit."""
+    source = GEN.EXPORT.read_text()
+    anchor = 'prompt --application/pages/page_00221\n'
+    assert source.count(anchor) == 1
+    section = source.split(anchor, 1)[1].split('prompt --application/', 1)[0]
+    assert 'data-orac-pgn data-page="221"' in section
+    assert 'where v.variation_id=l_id and v.gambit_id=:P221_GAMBIT_ID;' in section
+    assert 'select lower(gambit_side) into l_orientation' in section
+    assert 'where gambit_id=:P221_GAMBIT_ID;' in section
+    assert "apex_json.write(''initialOrientation'',l_orientation)" in section

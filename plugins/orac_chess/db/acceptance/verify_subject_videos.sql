@@ -44,7 +44,7 @@ begin
     if i=1 then
       orac_chess.chess_admin_api.save_opening(l_id,null,l_prefix||i,'OPENING',null,null,l_subject_version);
     elsif i=2 then
-      orac_chess.chess_admin_api.save_gambit(l_id,null,l_prefix||i,null,l_subject_version);
+      orac_chess.chess_admin_api.save_gambit(l_id,null,l_prefix||i,null,null,'W',l_subject_version);
     else
       orac_chess.chess_admin_api.save_concept(l_id,null,l_prefix||i,l_prefix||i,'OTHER',null,l_subject_version);
     end if;
@@ -150,7 +150,7 @@ begin
     orac_chess.chess_admin_api.save_opening(l_opening,null,l_prefix||'_shared_opening',
       'OPENING',null,null,l_version);
     orac_chess.chess_admin_api.save_gambit(l_gambit,null,l_prefix||'_shared_gambit',
-      null,l_version);
+      null,null,'W',l_version);
     orac_chess.chess_variation_api.save_variation(l_variation,null,null,l_gambit,
       null,null,l_prefix||'_shared_variation','MAIN',to_clob('1.e4 e5 *'),
       null,null,l_version);
@@ -315,7 +315,7 @@ begin
 
     orac_chess.chess_admin_api.save_opening(l_opening,null,l_prefix||'_offset_a','OPENING',null,null,l_opening_version);
     orac_chess.chess_admin_api.save_opening(l_other_opening,null,l_prefix||'_offset_b','OPENING',null,null,l_other_version);
-    orac_chess.chess_admin_api.save_gambit(l_gambit,null,l_prefix||'_offset_g',null,l_gambit_version);
+    orac_chess.chess_admin_api.save_gambit(l_gambit,null,l_prefix||'_offset_g',null,null,'W',l_gambit_version);
     orac_chess.chess_admin_api.save_concept(l_concept,null,l_prefix||'_offset_c',l_prefix||'_offset_c','OTHER',null,l_concept_version);
     orac_chess.chess_variation_api.save_variation(l_variation,null,null,l_gambit,
       null,null,l_prefix||'_offset_v','MAIN',to_clob('1.e4 e5 *'),null,null,l_variation_version);

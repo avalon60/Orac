@@ -4,6 +4,7 @@
 # Description: Exercise coherent snapshots and lossless API-mediated current seeds.
 
 from copy import deepcopy
+import csv
 import json
 from pathlib import Path
 import re
@@ -95,7 +96,16 @@ def test_icbm_trap_changeset_packages_only_the_new_variation() -> None:
     current = json.loads(refresh.SNAPSHOT.read_text(encoding='utf-8'))['catalogue']
     packaged = decode((refresh.SEEDS / 'chess_catalogue.sql').read_text(encoding='utf-8'))
     assert packaged == current
-    assert [item for item in packaged['entries'] if item['key'] == entry['key']] == [entry]
+    live, = [item for item in packaged['entries'] if item['key'] == entry['key']]
+    assert live['kind'] == entry['kind']
+    assert live['source_hash'] == refresh.digest(live['desired'])
+    assert live['desired']['relationships'] == entry['desired']['relationships']
+    live_fields = live['desired']['fields'] | {
+        'name': entry['desired']['fields']['name'],
+        'annotation': live['desired']['fields']['annotation'].replace('\r\n', '\n'),
+    }
+    assert live['desired']['fields']['name'] == 'Intercontinental Ballistic Missile (ICBM) Trap'
+    assert live_fields == entry['desired']['fields']
 
     controller = ET.parse(refresh.ROOT / 'db/liquibase/controllers/15_eco_seed_batches.xml').getroot()
     includes = [Path(node.attrib['file']).name for node in controller]
@@ -461,7 +471,7 @@ def test_capture_maps_offsets_for_all_four_subject_kinds() -> None:
     raw['chess_opening_v'] = [{
         'opening_id': 1, 'name': 'Opening', 'opening_type': 'OPENING', 'parent_opening_id': None,
     }]
-    raw['chess_gambit_v'] = [{'gambit_id': 2, 'name': 'Gambit'}]
+    raw['chess_gambit_v'] = [{'gambit_id': 2, 'name': 'Gambit', 'gambit_side': 'B'}]
     raw['chess_variation_v'] = [{
         'variation_id': 3, 'opening_id': 1, 'gambit_id': None, 'parent_variation_id': None,
         'name': 'Line', 'line_kind': 'MAIN', 'pgn': '1. e4 *',
@@ -479,7 +489,59 @@ def test_capture_maps_offsets_for_all_four_subject_kinds() -> None:
         raw[f'chess_video_{kind}_v'] = [{
             'video_id': 10, f'{kind}_id': index, 'start_offset_seconds': (index-1)*62,
         }]
-    captured = refresh.portable(raw)['videos'][0]
+    snapshot = refresh.portable(raw)
+    captured = snapshot['videos'][0]
+    gambit = next(entry for entry in snapshot['catalogue']['entries'] if entry['kind'] == 'GAMBIT')
+    assert gambit['desired']['fields']['gambit_side'] == 'B'
+    packaged = decode(refresh.render(snapshot)[refresh.SEEDS / 'chess_catalogue.sql'][0])
+    assert gambit in packaged['entries']
     for index, kind in enumerate(subjects, 1):
         key, = captured[f'{kind}_keys']
         assert captured[f'{kind}_start_offsets'] == {key: (index-1)*62}
+
+
+@pytest.mark.parametrize("side", [None, "", "WHITE", "b", 1, True])
+def test_current_gambit_side_requires_reviewed_code(side) -> None:
+    """Reject incomplete or invalid offering sides before SQL generation."""
+    data = snapshot()
+    data["catalogue"]["entries"].append({
+        "key": "gambit",
+        "kind": "GAMBIT",
+        "desired": {
+            "fields": {"name": "Fixture", "gambit_side": side},
+            "relationships": {"eco_codes": [], "opening_keys": []},
+        },
+    })
+    with pytest.raises(ValueError, match="Gambit gambit requires a reviewed W/B"):
+        refresh.validate(data)
+
+
+def test_current_gambit_sides_match_the_review_register() -> None:
+    """Include reviewed side codes and keep unresolved entries sparse."""
+    with (refresh.ROOT / "seed/gambit-side-review.csv").open(encoding="utf-8", newline="") as file:
+        rows = list(csv.DictReader(file))
+    review = {row["key"]: row for row in rows}
+    current = json.loads(refresh.SNAPSHOT.read_text())
+    gambits = {entry["key"]: entry["desired"]["fields"] for entry in current["catalogue"]["entries"]
+               if entry["kind"] == "GAMBIT"}
+    assert len(review) == len(rows) == len(gambits)
+    assert review.keys() == gambits.keys()
+    for key, fields in gambits.items():
+        assert review[key]["name"] == fields["name"]
+        assert review[key]["evidence"]
+        if review[key]["gambit_side"]:
+            assert review[key]["gambit_side"] == fields["gambit_side"]
+        else:
+            assert "gambit_side" not in fields
+
+
+def test_capture_omits_unknown_gambit_side() -> None:
+    """Keep a database NULL sparse through offline replay and SQL generation."""
+    raw = {view: [] for view in refresh.COLUMNS}
+    raw["chess_gambit_v"] = [{"gambit_id": 1, "name": "Unknown fixture", "gambit_side": None}]
+    captured = refresh.portable(raw)
+    gambit, = captured["catalogue"]["entries"]
+    assert gambit["kind"] == "GAMBIT"
+    assert "gambit_side" not in gambit["desired"]["fields"]
+    packaged = decode(refresh.render(captured)[refresh.SEEDS / "chess_catalogue.sql"][0])
+    assert packaged["entries"] == [gambit]

@@ -630,3 +630,33 @@ read-only-plan harness correctly rejects. Full structural fresh-install evidence
 still requires an isolated Oracle target. The hierarchy preview remains explicitly
 limited to 2,000 rendered rows; use the default interactive Report view to search
 the complete collection.
+
+
+### Gambit offering side migration
+
+The current portable exporter captures `gambit_side` from `chess_gambit_v` and
+exports assigned sides as `W` or `B`. Rows with unknown sides omit the field.
+Use `seed/gambit-side-review.csv` to verify classifications before promoting
+new live captures to the current seed. The historical batch templates
+`tools/seed_runtime.sql`, `tools/seed_runtime_eco.sql` and
+`tools/seed_runtime_branches.sql` retain the released compatibility paths.
+`generate_seed.py` uses the side-aware API when an input CSV supplies reviewed
+`gambit_side` values. Released batches remain byte-identical.
+
+Catalogue sync may initialise a null side on an adopted record. A side present
+before the first source assignment is kept as a local override. Later source
+updates can advance a seed-owned side while the stored value still matches the
+applied baseline.
+
+To identify gambits awaiting classification, run
+`db/diagnostics/gambit_side_unresolved.sql` on the upgrade target. Review the
+gambit IDs, row versions and lines. In an authorised SQLcl session, set the
+`gambit_id`, `expected_version` and `gambit_side` binds to the reviewed values
+and run `db/recovery/assign_gambit_side.sql`. Review the resulting side and
+commit. Repeat the diagnostic to find any remaining rows.
+The recovery script preserves ECO links and uses the current row version for
+write validation. Repeating the same assignment is harmless.
+
+Rollback retains the nullable column, its check constraint and ledger history. Before any destructive structural rollback, export the
+gambit IDs, their sides and the corresponding catalogue ledger rows together
+for recovery.

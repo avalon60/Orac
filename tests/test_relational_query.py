@@ -314,7 +314,7 @@ def reference_database(dataset):
     db.execute(
         "insert into orac_chess.chess_query_opening_alias_v values(1,1,'Sicilian Defence')"
     )
-    db.execute("insert into orac_chess.chess_query_gambit_v values(1,'Shared Gambit')")
+    db.execute("insert into orac_chess.chess_query_gambit_v values(1,'Shared Gambit','W')")
     db.executemany(
         "insert into orac_chess.chess_query_opening_gambit_v values(?,?)",
         [(1, 1), (3, 1)],
@@ -1525,7 +1525,7 @@ def test_ambiguous_local_column_receives_explicit_qualification_guidance(dataset
 
 def test_shared_relationship_pattern_excludes_singletons_and_identical_entities(dataset, reference_database):
     """The reviewed self-join proves sharing between distinct entities, not just any link."""
-    reference_database.execute("insert into orac_chess.chess_query_gambit_v values(2,'Singleton')")
+    reference_database.execute("insert into orac_chess.chess_query_gambit_v values(2,'Singleton','B')")
     reference_database.execute("insert into orac_chess.chess_query_opening_gambit_v values(2,2)")
     sql = "select o1.name AS opening_a,o2.name AS opening_b,g.name AS shared_gambit from orac_chess.chess_query_opening_gambit_v og1 join orac_chess.chess_query_opening_gambit_v og2 on og1.gambit_id=og2.gambit_id and og1.opening_id<og2.opening_id join orac_chess.chess_query_opening_v o1 on og1.opening_id=o1.opening_id join orac_chess.chess_query_opening_v o2 on og2.opening_id=o2.opening_id join orac_chess.chess_query_gambit_v g on og1.gambit_id=g.gambit_id"
     query = SQLValidator(dataset).validate(sql, {})

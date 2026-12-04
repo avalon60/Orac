@@ -13,6 +13,7 @@
   <include file="controllers/08_content_source.xml" relativeToChangelogFile="true"/>
   <include file="controllers/08_admin_metadata.xml" relativeToChangelogFile="true"/>
   <include file="../schema/table/chess_video_start_offsets.sql" relativeToChangelogFile="true"/>
+  <include file="../schema/alter_table/chess_gambit_side.sql" relativeToChangelogFile="true"/>
   <include file="controllers/09_admin_views.xml" relativeToChangelogFile="true"/>
   <!-- The Java proof remains diagnostic history; production uses private PURE MLE. -->
   <include file="controllers/09_mle_runtime.xml" relativeToChangelogFile="true"/>

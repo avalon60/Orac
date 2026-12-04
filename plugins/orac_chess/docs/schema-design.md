@@ -1067,3 +1067,16 @@ used by `CHESS_VIDEO_PLAYBACK`. The Chess owner grants the read surfaces to
 the Chess control lock. `SET_VIDEO_LINK_OFFSET` checks both endpoint versions,
 writes only the selected pair and increments both versions once on a change.
 The caller owns the transaction.
+
+
+### Gambit offering side
+
+`CHESS_GAMBIT.GAMBIT_SIDE` stores `W` for White and `B` for Black. The admin
+and query gambit views expose the code. The app displays the colour name and
+uses the code for initial board orientation. The side describes the offer and
+is independent of the turn in the PGN or FEN.
+
+The schema adds the checked column as nullable before installing the writers.
+The catalogue applies reviewed assignments and leaves unresolved sides null.
+Legacy updates retain the stored side. An explicit edit can change a
+classified side by selecting White or Black.
