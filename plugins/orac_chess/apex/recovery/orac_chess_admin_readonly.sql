@@ -10229,7 +10229,7 @@ wwv_flow_imp_page.create_page_plug(
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(99500000000001100)
-,p_plug_name=>'Related videos'
+,p_plug_name=>'Videos'
 ,p_region_name=>'chess-related-opening_video'
 ,p_plug_template=>4072358936313175081
 ,p_plug_display_sequence=>45
@@ -10276,6 +10276,7 @@ wwv_flow_imp_page.create_page_plug(
   'expand_shortcuts', 'N',
   'output_as', 'HTML',
   'show_line_breaks', 'Y')).to_clob
+,p_include_in_reg_disp_sel_yn=>'Y'
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(99740000000001100)
@@ -11845,7 +11846,7 @@ wwv_flow_imp_page.create_page_plug(
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(99500000000002100)
-,p_plug_name=>'Related videos'
+,p_plug_name=>'Videos'
 ,p_region_name=>'chess-related-gambit_video'
 ,p_plug_template=>4072358936313175081
 ,p_plug_display_sequence=>45
@@ -11892,6 +11893,7 @@ wwv_flow_imp_page.create_page_plug(
   'expand_shortcuts', 'N',
   'output_as', 'HTML',
   'show_line_breaks', 'Y')).to_clob
+,p_include_in_reg_disp_sel_yn=>'Y'
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(99740000000002100)
@@ -21347,7 +21349,7 @@ wwv_flow_imp_page.create_page_plug(
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(98370000002110010)
-,p_plug_name=>'Related videos'
+,p_plug_name=>'Videos'
 ,p_region_name=>'chess-related-opening_video'
 ,p_plug_template=>4072358936313175081
 ,p_plug_display_sequence=>45
@@ -22720,7 +22722,7 @@ wwv_flow_imp_page.create_page_plug(
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(98370000002210008)
-,p_plug_name=>'Related videos'
+,p_plug_name=>'Videos'
 ,p_region_name=>'chess-related-gambit_video'
 ,p_plug_template=>4072358936313175081
 ,p_plug_display_sequence=>45

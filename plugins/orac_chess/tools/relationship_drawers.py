@@ -939,6 +939,8 @@ def wrapper(section: str, page: int) -> str:
             value(block, "plug_name") == "Relationship controls"
             or (value(block, "region_name") or "").startswith("chess-related-")
         ):
+            if page in (11, 21) and value(block, "region_name") == f"chess-related-{entity}_video":
+                block = re.sub(r"\n,p_include_in_reg_disp_sel_yn=>[^\n]+", "", block)
             return set_value(block, "plug_display_condition_type", quote("NEVER"))
         if kind == "page_branch":
             return ""
@@ -1079,7 +1081,14 @@ def transform(section: str, page: int, prefix: str) -> str:
             block = re.sub(r"('value_protected',\s*)'Y'", r"\1'N'", block)
         if kind == "page_plug":
             name = value(block, "plug_name")
-            current = next((r for r in relations if r.region == name), None)
+            static_id = value(block, "region_name")
+            current = next(
+                (
+                    r for r in relations
+                    if r.region == name or static_id == f"chess-related-{r.key}"
+                ),
+                None,
+            )
             alias_active = page == 11 and name == "Aliases"
             if alias_active:
                 block = set_value(block, "plug_source", expression(alias_source()))
@@ -1099,6 +1108,10 @@ def transform(section: str, page: int, prefix: str) -> str:
                     ),
                 )
             if current:
+                if page in (11, 21) and current.target == 41:
+                    block = re.sub(r"\n,p_parent_plug_id=>[^\n]+", "", block)
+                    block = set_value(block, "plug_name", quote("Videos"))
+                    block = set_value(block, "include_in_reg_disp_sel_yn", quote("Y"))
                 block = set_value(
                     block, "plug_source", expression(report_source(current))
                 )
