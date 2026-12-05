@@ -643,6 +643,14 @@ new live captures to the current seed. The historical batch templates
 `generate_seed.py` uses the side-aware API when an input CSV supplies reviewed
 `gambit_side` values. Released batches remain byte-identical.
 
+ORAC-CHESS-33 reviewed the 448 previously blank register entries against the
+pinned Lichess lines and the stored principal variations. The portable seed
+adds 226 White and 164 Black assignments, bringing the totals to 331 White,
+224 Black and 58 Unknown. The register records the move, ply and evidence for
+each new assignment, and the reason each unresolved entry still needs review.
+The 58 unresolved entries still omit `gambit_side` from the snapshot. The
+existing nullable column and Unknown editor option support those entries.
+
 Catalogue sync may initialise a null side on an adopted record. A side present
 before the first source assignment is kept as a local override. Later source
 updates can advance a seed-owned side while the stored value still matches the

@@ -3219,3 +3219,40 @@ signed against the old version. The shared browser module now refreshes the
 association regions whenever the origin version advances. Same-version
 returns only refresh the originating region. Focused tests confirm that
 refresh requests use the new version and mutations target a single association.
+
+### ORAC-CHESS-33 gambit offering side review
+
+The baseline contained 613 gambits, with 105 White, 60 Black and 448 Unknown.
+The review assigned 226 White and 164 Black. The current snapshot therefore
+contains 331 White, 224 Black and 58 Unknown. The 58 open decisions and their
+reasons are in `seed/gambit-side-review.csv`. The DEV capture contained no
+additional live-only gambits and no editor side assignments within the
+448-entry review set.
+
+The offline check verified the pinned Lichess file hashes, replayed all 448
+principal lines and 129 associated branches, and checked the stored branch
+attachment positions. The selected principal for each gambit matched the
+captured DEV principal by name and PGN. For Lisitsyn, the current root uses
+the immediate 2.e4 offer and the former root holds the deferred 3.e4 offer.
+Both are White offers against the f5 pawn.
+
+The register and snapshot have the same 613 distinct gambit keys. A comparison
+against the baseline verified the 165 earlier register decisions, all catalogue
+identities and relationships, and all fields other than the reviewed side
+and its associated hashes. The hex-decoded managed SQL payload equals the
+catalogue in the portable snapshot. Regeneration was byte-reproducible.
+The plugin controller still reaches the current catalogue through
+`15_eco_seed_batches.xml`, after `18_catalogue_sync.xml`.
+
+The focused seed and viewer Python suites reported 57 passes and five failures
+on both the candidate and its unchanged baseline. The failing assertions
+cover a video creator reference, the recovery export's viewer asset bytes,
+two existing APEX region selector serialisations, and a missing recovery export
+generation marker. The three browser module suites and rendered viewer smoke
+test passed, including the fixture's gambit orientation check.
+
+Isolated Oracle fresh installation, populated upgrade, rollback rehearsal and
+authenticated DEV application checks remain pending. The nullable stage
+continues to support its 58 unresolved gambits. The mandatory side constraint
+and required Create choices depend on zero Unknowns and the fresh and upgrade
+verification.
