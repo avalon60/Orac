@@ -3223,8 +3223,8 @@ refresh requests use the new version and mutations target a single association.
 ### ORAC-CHESS-33 gambit offering side review
 
 The baseline contained 613 gambits, with 105 White, 60 Black and 448 Unknown.
-The review assigned 226 White and 164 Black. The current snapshot therefore
-contains 331 White, 224 Black and 58 Unknown. The 58 open decisions and their
+The review assigned 225 White and 169 Black. The current snapshot therefore
+contains 330 White, 229 Black and 54 Unknown. The 54 open decisions and their
 reasons are in `seed/gambit-side-review.csv`. The DEV capture contained no
 additional live-only gambits and no editor side assignments within the
 448-entry review set.
@@ -3234,7 +3234,11 @@ principal lines and 129 associated branches, and checked the stored branch
 attachment positions. The selected principal for each gambit matched the
 captured DEV principal by name and PGN. For Lisitsyn, the current root uses
 the immediate 2.e4 offer and the former root holds the deferred 3.e4 offer.
-Both are White offers against the f5 pawn.
+Both are White offers against the f5 pawn. A second pass checked immediate
+capture and recovery claims against legal moves. The Diepstraten
+Countergambit remains unresolved because the line stops at 3.c4, and
+3...fxe4 allows White to regain a pawn with 4.Nxe5. The named line has
+no corroborated distinct offer.
 
 The register and snapshot have the same 613 distinct gambit keys. A comparison
 against the baseline verified the 165 earlier register decisions, all catalogue
@@ -3253,6 +3257,6 @@ test passed, including the fixture's gambit orientation check.
 
 Isolated Oracle fresh installation, populated upgrade, rollback rehearsal and
 authenticated DEV application checks remain pending. The nullable stage
-continues to support its 58 unresolved gambits. The mandatory side constraint
+continues to support its 54 unresolved gambits. The mandatory side constraint
 and required Create choices depend on zero Unknowns and the fresh and upgrade
 verification.

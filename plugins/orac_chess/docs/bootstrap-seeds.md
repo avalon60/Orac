@@ -645,10 +645,10 @@ new live captures to the current seed. The historical batch templates
 
 ORAC-CHESS-33 reviewed the 448 previously blank register entries against the
 pinned Lichess lines and the stored principal variations. The portable seed
-adds 226 White and 164 Black assignments, bringing the totals to 331 White,
-224 Black and 58 Unknown. The register records the move, ply and evidence for
+adds 225 White and 169 Black assignments, bringing the totals to 330 White,
+229 Black and 54 Unknown. The register records the move, ply and evidence for
 each new assignment, and the reason each unresolved entry still needs review.
-The 58 unresolved entries still omit `gambit_side` from the snapshot. The
+The 54 unresolved entries still omit `gambit_side` from the snapshot. The
 existing nullable column and Unknown editor option support those entries.
 
 Catalogue sync may initialise a null side on an adopted record. A side present

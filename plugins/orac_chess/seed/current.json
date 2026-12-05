@@ -4485,6 +4485,7 @@
         "desired": {
           "fields": {
             "description": "Ponziani-Steinitz Gambit: source-defined line Italian Game: Two Knights Defense, Ponziani-Steinitz Gambit; moves 1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 Nxe4 *",
+            "gambit_side": "B",
             "name": "Ponziani-Steinitz Gambit",
             "strategy": "For the supplied reference position: White’s bishop on c4 has a clear diagonal to f7 in this position; coordinate further pressure with development and king safety. Black should use the space around e5 to develop minor pieces behind the centre; another unsupported advance can leave weak squares for the opponent’s knights.\n\nNeither side should force an unsupported central break: establish piece support, then calculate which files open and whose king becomes exposed.\n\nWhite's knight on g5 influences e4; keeping that central influence can matter more than a premature pawn raid. Other branches need a fresh assessment."
           },
@@ -4499,7 +4500,7 @@
         },
         "key": "gambit_1b005dde00d72fb4a42a1a2ce6b19540",
         "kind": "GAMBIT",
-        "source_hash": "d46f3af6a64f8328519e86adf078f023aaccf0bffa6359095ed7cb28f65d9893"
+        "source_hash": "429de7c8e1c682b84dad29664461988fbaf772e17969823d9c6d823c2b8e32fb"
       },
       {
         "desired": {
@@ -9353,6 +9354,7 @@
         "desired": {
           "fields": {
             "description": "Blackburne-Kostić Gambit: source-defined line Italian Game: Blackburne-Kostić Gambit; moves 1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4 *",
+            "gambit_side": "B",
             "name": "Blackburne-Kostić Gambit",
             "strategy": "For the supplied reference position: White’s bishop on c4 has a clear diagonal to f7 in this position; coordinate further pressure with development and king safety. Black should use the space around e5 to develop minor pieces behind the centre; another unsupported advance can leave weak squares for the opponent’s knights.\n\nNeither side should force an unsupported central break: establish piece support, then calculate which files open and whose king becomes exposed.\n\nBlack's knight on d4 influences f5; keeping that central influence can matter more than a premature pawn raid. Other branches need a fresh assessment."
           },
@@ -9367,7 +9369,7 @@
         },
         "key": "gambit_804bd0a9325a3fc5172c3b31f21eda5d",
         "kind": "GAMBIT",
-        "source_hash": "d23ca45fb09d208aef5ea301cf0e7d0ee829588126a29fd8de4d07499a45c784"
+        "source_hash": "b6cc63305689bf13c5e357b947b47fc29f7c1ea8099f9cc4a7c379b0cfac7046"
       },
       {
         "desired": {
@@ -10043,6 +10045,7 @@
         "desired": {
           "fields": {
             "description": "Spassky Gambit (Catalan Opening): source-defined line Catalan Opening: Closed, Spassky Gambit; moves 1. d4 Nf6 2. c4 e6 3. g3 Be7 4. Bg2 d5 5. Nf3 O-O 6. O-O Nbd7 7. Qc2 c6 8. b3 b6 9. Rd1 Bb7 10. Nc3 b5 *",
+            "gambit_side": "B",
             "name": "Spassky Gambit (Catalan Opening)",
             "strategy": "For the supplied reference position: White should reinforce c4 against the opposing pawn on b5 while completing development and securing the king; extra expansion now risks losing the centre before the rooks can cooperate. Black can pressure c4 with the pawn on b5; maintaining this tension restricts the opponent’s freedom, while exchanging too early may help opposing pieces find active squares.\n\nBlack can consider preparing c6–c5 to challenge d4, if king safety and the tactical position permit; check legality and calculate exchanges before opening files that either side’s rooks may use.\n\nBlack uses the pawn on c6 and the pawn on e6 to support d5; exchanging this support changes the central tension. Black's pawn on c6 supports b5 and d5; weakening the chain's base can matter more than attacking its advanced pawn directly."
           },
@@ -10057,7 +10060,7 @@
         },
         "key": "gambit_8ffaf04a9ab3b5181157cd2544b16ffb",
         "kind": "GAMBIT",
-        "source_hash": "dd49ab32470fd569be725997e2d889a991299d04d44be22ff11db424ef1f7343"
+        "source_hash": "d401bf97986ae629476291c41f797151235e199903645fb0b2b6d25c28d53328"
       },
       {
         "desired": {
@@ -12553,6 +12556,7 @@
         "desired": {
           "fields": {
             "description": "Paulsen Countergambit: source-defined line Elephant Gambit: Paulsen Countergambit; moves 1. e4 e5 2. Nf3 d5 3. exd5 e4 *",
+            "gambit_side": "B",
             "name": "Paulsen Countergambit",
             "strategy": "For the supplied reference position: White should use the space around d5 to develop minor pieces behind the centre; another unsupported advance can leave weak squares for the opponent’s knights. Black needs rapid development and threats to justify the material deficit; allowing quiet exchanges without gaining activity lets the opponent consolidate and makes the sacrifice harder to sustain.\n\nBlack can consider preparing c7–c6 to challenge d5, if king safety and the tactical position permit; check legality and calculate exchanges before opening files that either side’s rooks may use.\n\nWhite's doubled d-pawns restrict one another; exchanges may free them, but the resulting open file can help either side. Black can consider rook pressure on the half-open d-file once development permits; the opposing pawn supplies a target, but king safety still governs timing."
           },
@@ -12567,7 +12571,7 @@
         },
         "key": "gambit_c4762c146294f1ea6303c94d4a712e44",
         "kind": "GAMBIT",
-        "source_hash": "26f40c38be906cad8e4eded47b35235e8d37885ded3dbb07efeefd6cc2dcbe81"
+        "source_hash": "8c63704bb283ec61daba69eab1766ce83ca41bbc0c2bccd037f4a3482a3d5813"
       },
       {
         "desired": {
@@ -13076,6 +13080,7 @@
         "desired": {
           "fields": {
             "description": "Caro Gambit: source-defined line Ponziani Opening: Caro Gambit; moves 1. e4 e5 2. Nf3 Nc6 3. c3 d5 4. Qa4 Bd7 *",
+            "gambit_side": "B",
             "name": "Caro Gambit",
             "strategy": "For the supplied reference position: White should reinforce e4 against the opposing pawn on d5 while completing development and securing the king; extra expansion now risks losing the centre before the rooks can cooperate. Black can pressure e4 with the pawn on d5; maintaining this tension restricts the opponent’s freedom, while exchanging too early may help opposing pieces find active squares.\n\nBlack can consider preparing d5–d4 to challenge c3, if king safety and the tactical position permit; check legality and calculate exchanges before opening files that either side’s rooks may use.\n\nWhite uses the queen on a4 to support e4; exchanging this support changes the central tension. White should coordinate the queen on a4 with minor pieces; unsupported queen attacks can lose time when opposing development comes with threats. Other branches need a fresh assessment."
           },
@@ -13090,7 +13095,7 @@
         },
         "key": "gambit_cbc1ef5f41ae55d7fb62772110ccf53f",
         "kind": "GAMBIT",
-        "source_hash": "91b6ded49b4315ba86cec58ecc5f44cec6883d3d86f726638e22ff216370b9e2"
+        "source_hash": "f5649aef95b1cb3f8e0433c7b9a67118c651b60d4bba555abb01e0f38356b2e8"
       },
       {
         "desired": {
@@ -14203,7 +14208,6 @@
         "desired": {
           "fields": {
             "description": "Diepstraten Countergambit: source-defined line Latvian Gambit: Diepstraten Countergambit; moves 1. e4 e5 2. Nf3 f5 3. c4 *",
-            "gambit_side": "W",
             "name": "Diepstraten Countergambit",
             "strategy": "For the supplied reference position: White should reinforce e4 against the opposing pawn on f5 while completing development and securing the king; extra expansion now risks losing the centre before the rooks can cooperate. Black should complete development and secure the king: the f-pawn has advanced or been exchanged, so assess the resulting lines near the king before collecting another pawn.\n\nNeither side should force an unsupported central break: establish piece support, then calculate which files open and whose king becomes exposed.\n\nWhite still has minor pieces on b1, c1 and f1; developing them gives the rooks more useful support than repeated moves by the queen. White's knight on f3 influences d4 and e5; keeping that central influence can matter more than a premature pawn raid."
           },
@@ -14218,7 +14222,7 @@
         },
         "key": "gambit_dfa8caf3abc34e5c8de8645b61e1b681",
         "kind": "GAMBIT",
-        "source_hash": "d6725064832d739ba73af657d87fe7dda34d61a7819910549d70b2322315976f"
+        "source_hash": "3e5585f23e4877532580c168060213dac0fb5d1dc2bf2c033eb2f3770721a69d"
       },
       {
         "desired": {
@@ -123792,7 +123796,7 @@
         "source_hash": "988a12a42e82138fa14cdd14646d52b119bf2f0d251cde0b4c16b050b4e26b73"
       }
     ],
-    "source_revision": "551d2e244caa2e99886d6e67c899117ee8db58863f581ddbc4859b9f7647fe03"
+    "source_revision": "4aa6f70b61f38353163319f68ea51cd632fadccbf24b5c68119bffa1c129bed3"
   },
   "content_sources": [
     {
