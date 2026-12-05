@@ -644,12 +644,15 @@ new live captures to the current seed. The historical batch templates
 `gambit_side` values. Released batches remain byte-identical.
 
 ORAC-CHESS-33 reviewed the 448 previously blank register entries against the
-pinned Lichess lines and the stored principal variations. The portable seed
-adds 225 White and 169 Black assignments, bringing the totals to 330 White,
-229 Black and 54 Unknown. The register records the move, ply and evidence for
-each new assignment, and the reason each unresolved entry still needs review.
-The 54 unresolved entries still omit `gambit_side` from the snapshot. The
-existing nullable column and Unknown editor option support those entries.
+pinned Lichess lines and the stored principal variations. The first pass
+assigned 225 White and 169 Black. A second pass used alternate names,
+historical game scores and published analysis to review all 54 remaining
+entries. It assigned four White and one Black, bringing the portable seed
+to 334 White, 230 Black and 49 Unknown across 613 gambits. The register
+records each assignment's defining move and evidence, and the source and
+specific open question for each remaining Unknown. Those 49 entries omit
+`gambit_side` from the snapshot and use the nullable column and Unknown
+editor option.
 
 Catalogue sync may initialise a null side on an adopted record. A side present
 before the first source assignment is kept as a local override. Later source

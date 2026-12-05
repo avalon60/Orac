@@ -3878,6 +3878,7 @@
         "desired": {
           "fields": {
             "description": "Damiano Gambit: source-defined line King's Pawn Game: Damiano Defense, Damiano Gambit, Chigorin Gambit; moves 1. e4 e5 2. Nf3 f6 3. Nxe5 Qe7 4. Nf3 d5 *",
+            "gambit_side": "W",
             "name": "Damiano Gambit",
             "strategy": "For the supplied reference position: White should reinforce e4 against the opposing pawn on d5 while completing development and securing the king; extra expansion now risks losing the centre before the rooks can cooperate. Black should complete development and secure the king: the f-pawn has advanced or been exchanged, so assess the resulting lines near the king before collecting another pawn.\n\nBlack can consider preparing f6–f5 to challenge e4, if king safety and the tactical position permit; check legality and calculate exchanges before opening files that either side’s rooks may use.\n\nThe black knight on g8 supports f6; moving it away can make that pawn harder to hold. Black should coordinate the queen on e7 with minor pieces; unsupported queen attacks can lose time when opposing development comes with threats."
           },
@@ -3892,7 +3893,7 @@
         },
         "key": "gambit_0dfa3d158d73fc625dc978260811239f",
         "kind": "GAMBIT",
-        "source_hash": "6bcdd64f5ea50687228f72fc30dfb668a15ae57b60142934e62ed93780948a35"
+        "source_hash": "8dcca03443fb62a1eea7ca2da5508979c470d37cdcbf9c61b01c66e202fab95a"
       },
       {
         "desired": {
@@ -4402,6 +4403,7 @@
         "desired": {
           "fields": {
             "description": "Meitner-Mieses Gambit: source-defined line Vienna Game: Stanley Variation, Meitner-Mieses Gambit; moves 1. e4 e5 2. Nc3 Nc6 3. Bc4 Bc5 4. Qg4 Qf6 5. Nd5 *",
+            "gambit_side": "W",
             "name": "Meitner-Mieses Gambit",
             "strategy": "For the supplied reference position: White should use the space around e4 to develop minor pieces behind the centre; another unsupported advance can leave weak squares for the opponent’s knights. Black’s bishop on c5 has a clear diagonal to f2 in this position; coordinate further pressure with development and king safety.\n\nNeither side should force an unsupported central break: establish piece support, then calculate which files open and whose king becomes exposed.\n\nWhite's knight on d5 influences f4; keeping that central influence can matter more than a premature pawn raid. Other branches need a fresh assessment."
           },
@@ -4416,7 +4418,7 @@
         },
         "key": "gambit_1a35ce6eebd430db9d10bc97f4be1f70",
         "kind": "GAMBIT",
-        "source_hash": "6cffc93a0471df5a45f2dd094249ae2455039fcd2e2a7d4070a45587899fc7c7"
+        "source_hash": "6fc83dc907801af3e6b584fd5d51380c30890f10bde5d9c99651d88b92e894e7"
       },
       {
         "desired": {
@@ -5093,6 +5095,7 @@
         "desired": {
           "fields": {
             "description": "Karpov Gambit: source-defined line Ruy Lopez: Open, Karpov Gambit; moves 1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Nxe4 6. d4 b5 7. Bb3 d5 8. dxe5 Be6 9. Nbd2 Nc5 10. c3 d4 11. Ng5 *",
+            "gambit_side": "W",
             "name": "Karpov Gambit",
             "strategy": "For the supplied reference position: White should reinforce c3 against the opposing pawn on d4 while completing development and securing the king; extra expansion now risks losing the centre before the rooks can cooperate. Black can pressure c3 with the pawn on d4; maintaining this tension restricts the opponent’s freedom, while exchanging too early may help opposing pieces find active squares.\n\nBlack can consider preparing f7–f6 to challenge e5, if king safety and the tactical position permit; check legality and calculate exchanges before opening files that either side’s rooks may use.\n\nWhite uses the pawn on b2 to support c3; exchanging this support changes the central tension. Black's knight on c5 influences e4; keeping that central influence can matter more than a premature pawn raid. Other branches need a fresh assessment."
           },
@@ -5107,7 +5110,7 @@
         },
         "key": "gambit_2411b2481fe5e39cfa74f4f4ab43983a",
         "kind": "GAMBIT",
-        "source_hash": "e823873d8fcf39a824ce493923196964706161096df5ca349fcc50745caf584c"
+        "source_hash": "fb0b3f44721d66942eb21aa15d0cd60e72ebc1940d992e30136f887a1fb53706"
       },
       {
         "desired": {
@@ -9857,6 +9860,7 @@
         "desired": {
           "fields": {
             "description": "Bronstein Gambit (Latvian Gambit): source-defined line Latvian Gambit Accepted: Bronstein Gambit; moves 1. e4 e5 2. Nf3 f5 3. Nxe5 Qf6 4. d4 d6 5. Nc4 fxe4 6. Qh5+ g6 7. Qe2 *",
+            "gambit_side": "W",
             "name": "Bronstein Gambit (Latvian Gambit)",
             "strategy": "For the supplied reference position: White should use the space around d4 to develop minor pieces behind the centre; another unsupported advance can leave weak squares for the opponent’s knights. Black should complete development and secure the king: the f-pawn has advanced or been exchanged, so assess the resulting lines near the king before collecting another pawn.\n\nBlack can consider preparing e4–e3 to challenge f2, if king safety and the tactical position permit; check legality and calculate exchanges before opening files that either side’s rooks may use.\n\nBlack uses the pawn on c7 and the bishop on f8 to support d6; exchanging this support changes the central tension. White's knight on c4 influences e5; keeping that central influence can matter more than a premature pawn raid. Other branches need a fresh assessment."
           },
@@ -9871,7 +9875,7 @@
         },
         "key": "gambit_8aa90cc6f1f180310330d217ac3030cb",
         "kind": "GAMBIT",
-        "source_hash": "90c67d1d1986c56564de2372b39eda6f4c8c57fa667eff50a1ff3f0cd027d42e"
+        "source_hash": "945950fce215db25087c97bb49e7ce53332849d4c8d275846afc0fdd06a6a287"
       },
       {
         "desired": {
@@ -10401,6 +10405,7 @@
         "desired": {
           "fields": {
             "description": "Silberschmidt Gambit: source-defined line King's Gambit Accepted: Silberschmidt Gambit; moves 1. e4 e5 2. f4 exf4 3. Nf3 g5 4. Bc4 g4 5. Ne5 Qh4+ 6. Kf1 Nh6 7. d4 f3 *",
+            "gambit_side": "B",
             "name": "Silberschmidt Gambit",
             "strategy": "For the supplied reference position: White must secure the king on f1 before seeking more material; central exchanges can expose it to checking attacks, making piece coordination more urgent than a fresh pawn thrust. Black can pressure g2 with the pawn on f3; maintaining this tension restricts the opponent’s freedom, while exchanging too early may help opposing pieces find active squares.\n\nNeither side should force an unsupported central break: establish piece support, then calculate which files open and whose king becomes exposed.\n\nBlack uses the pawn on g4 to support f3; exchanging this support changes the central tension. Other branches need a fresh assessment."
           },
@@ -10415,7 +10420,7 @@
         },
         "key": "gambit_9741601ea6d59ad78a5f5ee5fb532a70",
         "kind": "GAMBIT",
-        "source_hash": "df8f95dafa0df0e0927a3edbf04f27fc2a80d952eb6b769d455ba7a94489b6f3"
+        "source_hash": "6da9a06632ac910295f7d1670b3f77fef59c08d538b049ed71a295f05c39173a"
       },
       {
         "desired": {
@@ -123796,7 +123801,7 @@
         "source_hash": "988a12a42e82138fa14cdd14646d52b119bf2f0d251cde0b4c16b050b4e26b73"
       }
     ],
-    "source_revision": "4aa6f70b61f38353163319f68ea51cd632fadccbf24b5c68119bffa1c129bed3"
+    "source_revision": "0f8bb58a7ae6342a6207873a177be31b5bc446bb6cb0de6ff69a10315e3a16d4"
   },
   "content_sources": [
     {

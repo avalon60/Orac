@@ -3223,9 +3223,8 @@ refresh requests use the new version and mutations target a single association.
 ### ORAC-CHESS-33 gambit offering side review
 
 The baseline contained 613 gambits, with 105 White, 60 Black and 448 Unknown.
-The review assigned 225 White and 169 Black. The current snapshot therefore
-contains 330 White, 229 Black and 54 Unknown. The 54 open decisions and their
-reasons are in `seed/gambit-side-review.csv`. The DEV capture contained no
+The first review assigned 225 White and 169 Black, leaving 330 White, 229
+Black and 54 Unknown in the first candidate. The baseline DEV capture contained no
 additional live-only gambits and no editor side assignments within the
 448-entry review set.
 
@@ -3255,8 +3254,25 @@ two existing APEX region selector serialisations, and a missing recovery export
 generation marker. The three browser module suites and rendered viewer smoke
 test passed, including the fixture's gambit orientation check.
 
+The secondary pass researched all 54 remaining gambits, including alternate
+names and historical matches. Five entries had enough evidence for an
+assignment. Relative to the first candidate, the current portable snapshot
+adds four White and one Black, for totals of 334 White, 230 Black and 49
+Unknown. The register includes the accepted lines for the five assignments
+and the open evidence question for every remaining Unknown.
+
+- White's `7.Qe2` in the Bronstein Gambit offers the d4 pawn to
+  `7...Qxd4`. [Bronstein's annotations to Bronstein–Mikėnas, 200 Open Games](https://share.chessbase.com/SharedGames/share/?p=vBM4Ue2KavFiQr44CAXIeWMpV5hsY5VshL3dIhYrrHET0e3zO6s1sYQuRvpCYJcr)
+- White's `3.Nxe5` in the Damiano Gambit offers the knight to `3...fxe5`.
+  The stored line declines with `3...Qe7`. [Rank & File, 2021, p. 8](https://www.scchess.com/rank_and_file_issues/R%26F-2021-spring-summer.pdf#page=8)
+- White's `11.Ng5` in the Karpov Gambit offers the knight to `11...Qxg5`.
+  [Tal's annotations to the tenth 1978 match game, p. 1](https://dgriffinchess.wordpress.com/wp-content/uploads/2018/12/karpov-korchnoi-10th-match-game-world-championship-baguio-city-1978.pdf#page=1)
+- White's `5.Nd5` in the Meitner–Mieses Gambit offers the f2 pawn to
+  `5...Qxf2+`. [ChessBase's Mieses–Chigorin score](https://de.chessbase.com/post/155-jahre-jaques-mieses) [Chess Notes' reproduction of the 1907 Mieses game](https://www.chesshistory.com/winter/winter116.html)
+- Black's `7...f3` in the Silberschmidt Gambit offers the advanced pawn to
+  `8.gxf3`. [Le Lionnais's Kittson–Tatnall annotations, ICCF AMICI, pp. 6–7](https://amici.iccf.com/pdf/ICCF%20AMICI%20%20-%20%20Issue%2008.pdf#page=6) [Staunton's Variation I](https://www.chessage.com/books/chess-players-text-book/kings-gambit)
+
 Isolated Oracle fresh installation, populated upgrade, rollback rehearsal and
-authenticated DEV application checks remain pending. The nullable stage
-continues to support its 54 unresolved gambits. The mandatory side constraint
-and required Create choices depend on zero Unknowns and the fresh and upgrade
-verification.
+authenticated DEV application checks remain pending for this candidate. The
+mandatory side constraint and required Create choices depend on zero
+Unknowns and the fresh and upgrade verification.
