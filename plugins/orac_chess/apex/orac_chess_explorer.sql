@@ -18747,7 +18747,7 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_template_id=>4072362960822175091
 ,p_button_image_alt=>'Create variation'
 ,p_button_position=>'CHANGE'
-,p_button_redirect_url=>'f?p=&APP_ID.:31:&APP_SESSION.::&DEBUG.:31:P31_SUBJECT_TYPE,P31_OPENING_ID,P31_LINE_KIND,P31_VIEW_MODE:OPENING,&P11_OPENING_ID.,MAIN,EDIT'
+,p_button_redirect_url=>'f?p=&APP_ID.:31:&APP_SESSION.::&DEBUG.:31:P31_SUBJECT_TYPE,P31_OPENING_ID,P31_VIEW_MODE:O,&P11_OPENING_ID.,EDIT'
 ,p_security_scheme=>wwv_flow_imp.id(98450000000000011)
 );
 wwv_flow_imp_page.create_page_button(
@@ -18852,7 +18852,7 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_template_id=>4072362960822175091
 ,p_button_image_alt=>'Create variation'
 ,p_button_position=>'RIGHT_OF_IR_SEARCH_BAR'
-,p_button_redirect_url=>'f?p=&APP_ID.:31:&APP_SESSION.::&DEBUG.:31:P31_SUBJECT_TYPE,P31_OPENING_ID,P31_LINE_KIND,P31_VIEW_MODE:OPENING,&P11_OPENING_ID.,MAIN,EDIT'
+,p_button_redirect_url=>'f?p=&APP_ID.:31:&APP_SESSION.::&DEBUG.:31:P31_SUBJECT_TYPE,P31_OPENING_ID,P31_VIEW_MODE:O,&P11_OPENING_ID.,EDIT'
 ,p_security_scheme=>wwv_flow_imp.id(98450000000000011)
 );
 wwv_flow_imp_page.create_page_branch(
@@ -20413,7 +20413,7 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_template_id=>4072362960822175091
 ,p_button_image_alt=>'Create variation'
 ,p_button_position=>'CHANGE'
-,p_button_redirect_url=>'f?p=&APP_ID.:31:&APP_SESSION.::&DEBUG.:31:P31_SUBJECT_TYPE,P31_GAMBIT_ID,P31_LINE_KIND,P31_VIEW_MODE:GAMBIT,&P21_GAMBIT_ID.,MAIN,EDIT'
+,p_button_redirect_url=>'f?p=&APP_ID.:31:&APP_SESSION.::&DEBUG.:31:P31_SUBJECT_TYPE,P31_GAMBIT_ID,P31_VIEW_MODE:G,&P21_GAMBIT_ID.,EDIT'
 ,p_security_scheme=>wwv_flow_imp.id(98450000000000021)
 );
 wwv_flow_imp_page.create_page_button(
@@ -20518,7 +20518,7 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_template_id=>4072362960822175091
 ,p_button_image_alt=>'Create variation'
 ,p_button_position=>'RIGHT_OF_IR_SEARCH_BAR'
-,p_button_redirect_url=>'f?p=&APP_ID.:31:&APP_SESSION.::&DEBUG.:31:P31_SUBJECT_TYPE,P31_GAMBIT_ID,P31_LINE_KIND,P31_VIEW_MODE:GAMBIT,&P21_GAMBIT_ID.,MAIN,EDIT'
+,p_button_redirect_url=>'f?p=&APP_ID.:31:&APP_SESSION.::&DEBUG.:31:P31_SUBJECT_TYPE,P31_GAMBIT_ID,P31_VIEW_MODE:G,&P21_GAMBIT_ID.,EDIT'
 ,p_security_scheme=>wwv_flow_imp.id(98450000000000021)
 );
 wwv_flow_imp_page.create_page_branch(
@@ -22137,6 +22137,7 @@ wwv_flow_imp_page.create_page_item(
 ,p_lov_display_null=>'YES'
 ,p_lov_null_text=>'- None -'
 ,p_lov_cascade_parent_items=>'P31_OPENING_ID,P31_GAMBIT_ID'
+,p_ajax_optimize_refresh=>'N'
 ,p_ajax_items_to_submit=>'P31_OPENING_ID,P31_GAMBIT_ID,P31_VARIATION_ID'
 ,p_read_only_when=>'nvl(:P31_VIEW_MODE,''VIEW'') <> ''EDIT'''
 ,p_read_only_when2=>'PLSQL'
@@ -22397,6 +22398,89 @@ wwv_flow_imp_page.create_page_validation(
 ,p_associated_item=>wwv_flow_imp.id(27430604072874997)
 ,p_error_display_location=>'INLINE_WITH_FIELD_AND_NOTIFICATION'
 );
+wwv_flow_imp_page.create_page_validation(
+ p_id=>wwv_flow_imp.id(99730000000003103)
+,p_validation_name=>'Child line requires a parent'
+,p_validation_sequence=>13
+,p_validation=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'return :P31_LINE_KIND is null',
+'  or :P31_LINE_KIND = ''MAIN''',
+'  or :P31_PARENT_VARIATION_ID is not null;'))
+,p_validation2=>'PLSQL'
+,p_validation_type=>'FUNC_BODY_RETURNING_BOOLEAN'
+,p_error_message=>'Choose a parent variation from the selected opening or gambit.'
+,p_validation_condition=>'SAVE'
+,p_validation_condition_type=>'REQUEST_EQUALS_CONDITION'
+,p_associated_item=>wwv_flow_imp.id(27430604072874993)
+,p_error_display_location=>'INLINE_WITH_FIELD_AND_NOTIFICATION'
+);
+wwv_flow_imp_page.create_page_validation(
+ p_id=>wwv_flow_imp.id(99730000000003104)
+,p_validation_name=>'Child line requires a branch ply'
+,p_validation_sequence=>14
+,p_validation=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'return :P31_LINE_KIND is null',
+'  or :P31_LINE_KIND = ''MAIN''',
+'  or (:P31_BRANCH_PLY is not null and regexp_like(trim(:P31_BRANCH_PLY), ''^[0-9]{1,5}$''));'))
+,p_validation2=>'PLSQL'
+,p_validation_type=>'FUNC_BODY_RETURNING_BOOLEAN'
+,p_error_message=>'Enter Branch Ply as a whole number of shared half-moves. Use 0 to branch before the first move. For a continuation, enter the full number of half-moves in the parent.'
+,p_validation_condition=>'SAVE'
+,p_validation_condition_type=>'REQUEST_EQUALS_CONDITION'
+,p_associated_item=>wwv_flow_imp.id(27430604072874994)
+,p_error_display_location=>'INLINE_WITH_FIELD_AND_NOTIFICATION'
+);
+wwv_flow_imp_page.create_page_validation(
+ p_id=>wwv_flow_imp.id(99730000000003105)
+,p_validation_name=>'Variation name is unique for the owner'
+,p_validation_sequence=>15
+,p_validation=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'declare',
+'  l_conflicts number;',
+'begin',
+'  select count(*) into l_conflicts',
+'  from orac_chess.chess_variation_v v',
+'  where ((v.opening_id = :P31_OPENING_ID and :P31_GAMBIT_ID is null)',
+'       or (v.gambit_id = :P31_GAMBIT_ID and :P31_OPENING_ID is null))',
+'    and (:P31_VARIATION_ID is null or v.variation_id <> :P31_VARIATION_ID)',
+'    and v.name = trim(:P31_NAME);',
+'  return l_conflicts = 0;',
+'end;'))
+,p_validation2=>'PLSQL'
+,p_validation_type=>'FUNC_BODY_RETURNING_BOOLEAN'
+,p_error_message=>'A variation with this name already exists for this opening or gambit. Enter a different name.'
+,p_validation_condition=>'SAVE'
+,p_validation_condition_type=>'REQUEST_EQUALS_CONDITION'
+,p_associated_item=>wwv_flow_imp.id(27430604072874995)
+,p_error_display_location=>'INLINE_WITH_FIELD_AND_NOTIFICATION'
+);
+wwv_flow_imp_page.create_page_validation(
+ p_id=>wwv_flow_imp.id(99730000000003106)
+,p_validation_name=>'Owner has only one MAIN line'
+,p_validation_sequence=>16
+,p_validation=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'declare',
+'  l_conflicts number;',
+'begin',
+'  if :P31_LINE_KIND is null or :P31_LINE_KIND <> ''MAIN'' then',
+'    return true;',
+'  end if;',
+'  select count(*) into l_conflicts',
+'  from orac_chess.chess_variation_v v',
+'  where ((v.opening_id = :P31_OPENING_ID and :P31_GAMBIT_ID is null)',
+'       or (v.gambit_id = :P31_GAMBIT_ID and :P31_OPENING_ID is null))',
+'    and (:P31_VARIATION_ID is null or v.variation_id <> :P31_VARIATION_ID)',
+'    and v.line_kind = ''MAIN'';',
+'  return l_conflicts = 0;',
+'end;'))
+,p_validation2=>'PLSQL'
+,p_validation_type=>'FUNC_BODY_RETURNING_BOOLEAN'
+,p_error_message=>'This opening or gambit already has a main line. Choose Alternative or Continuation and select a parent variation.'
+,p_validation_condition=>'SAVE'
+,p_validation_condition_type=>'REQUEST_EQUALS_CONDITION'
+,p_associated_item=>wwv_flow_imp.id(27430604072874996)
+,p_error_display_location=>'INLINE_WITH_FIELD_AND_NOTIFICATION'
+);
 wwv_flow_imp_page.create_page_da_event(
  p_id=>wwv_flow_imp.id(84715302036390583)
 ,p_name=>'Show selected subject owner'
@@ -22414,8 +22498,14 @@ wwv_flow_imp_page.create_page_da_action(
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'Y'
 ,p_action=>'NATIVE_JAVASCRIPT_CODE'
-,p_attribute_01=>'var opening = apex.item("P31_SUBJECT_TYPE").getValue() === "O"; apex.item("P31_OPENING_ID")[opening ? "show" : "hide"](); apex.item("P31_GAMBIT_ID")[opening ? "hide" : "show"](); if (!apex.item("P31_VARIATION_ID").getValue()) { apex.item(opening ? "P'
-||'31_GAMBIT_ID" : "P31_OPENING_ID").setValue(""); }'
+,p_attribute_01=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'var opening = apex.item("P31_SUBJECT_TYPE").getValue() === "O";',
+'apex.item("P31_OPENING_ID")[opening ? "show" : "hide"]();',
+'apex.item("P31_GAMBIT_ID")[opening ? "hide" : "show"]();',
+'var inactiveOwner = apex.item(opening ? "P31_GAMBIT_ID" : "P31_OPENING_ID");',
+'if (!apex.item("P31_VARIATION_ID").getValue() && inactiveOwner.getValue()) {',
+'  inactiveOwner.setValue("");',
+'}'))
 );
 wwv_flow_imp_page.create_page_da_event(
  p_id=>wwv_flow_imp.id(99300000000003110)
@@ -22628,6 +22718,23 @@ wwv_flow_imp_page.create_page_process(
 ||'STARTING_FEN, :P31_ANNOTATION, :P31_ROW_VERSION from orac_chess.chess_variation_v where variation_id=:P31_VARIATION_ID;',
 '    :P31_SUBJECT_TYPE:=case when :P31_OPENING_ID is not null then ''O'' else ''G'' end;',
 '    select listagg(eco_code, '':'' ) within group (order by eco_code) into :P31_ECO_CODES from orac_chess.chess_variation_eco_v where variation_id=:P31_VARIATION_ID;',
+'  elsif :REQUEST is null and :P31_VIEW_MODE = ''EDIT''',
+'    and :P31_LINE_KIND is null',
+'    and ((:P31_OPENING_ID is not null and :P31_GAMBIT_ID is null)',
+'      or (:P31_GAMBIT_ID is not null and :P31_OPENING_ID is null)) then',
+'    for root_line in (',
+'      select v.variation_id',
+'      from orac_chess.chess_variation_v v',
+'      where v.line_kind = ''MAIN'' and v.parent_variation_id is null',
+'        and ((v.opening_id = :P31_OPENING_ID and :P31_GAMBIT_ID is null)',
+'       or (v.gambit_id = :P31_GAMBIT_ID and :P31_OPENING_ID is null))',
+'    ) loop',
+'      :P31_PARENT_VARIATION_ID := root_line.variation_id;',
+'      :P31_LINE_KIND := ''ALTERNATIVE'';',
+'    end loop;',
+'    if :P31_LINE_KIND is null then',
+'      :P31_LINE_KIND := ''MAIN'';',
+'    end if;',
 '  end if;',
 'end;'))
 ,p_process_clob_language=>'PLSQL'
@@ -30122,7 +30229,7 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_template_id=>4072362960822175091
 ,p_button_image_alt=>'Create variation'
 ,p_button_position=>'CHANGE'
-,p_button_redirect_url=>'f?p=&APP_ID.:31:&APP_SESSION.::&DEBUG.:31:P31_SUBJECT_TYPE,P31_OPENING_ID,P31_LINE_KIND,P31_VIEW_MODE:OPENING,&P211_OPENING_ID.,MAIN,EDIT'
+,p_button_redirect_url=>'f?p=&APP_ID.:31:&APP_SESSION.::&DEBUG.:31:P31_SUBJECT_TYPE,P31_OPENING_ID,P31_VIEW_MODE:O,&P211_OPENING_ID.,EDIT'
 ,p_security_scheme=>wwv_flow_imp.id(98370000000000211)
 );
 wwv_flow_imp_page.create_page_button(
@@ -30195,7 +30302,7 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_template_id=>4072362960822175091
 ,p_button_image_alt=>'Create variation'
 ,p_button_position=>'RIGHT_OF_IR_SEARCH_BAR'
-,p_button_redirect_url=>'f?p=&APP_ID.:31:&APP_SESSION.::&DEBUG.:31:P31_SUBJECT_TYPE,P31_OPENING_ID,P31_LINE_KIND,P31_VIEW_MODE:OPENING,&P211_OPENING_ID.,MAIN,EDIT'
+,p_button_redirect_url=>'f?p=&APP_ID.:31:&APP_SESSION.::&DEBUG.:31:P31_SUBJECT_TYPE,P31_OPENING_ID,P31_VIEW_MODE:O,&P211_OPENING_ID.,EDIT'
 ,p_security_scheme=>wwv_flow_imp.id(98370000000000211)
 );
 wwv_flow_imp_page.create_page_item(
@@ -31561,7 +31668,7 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_template_id=>4072362960822175091
 ,p_button_image_alt=>'Create variation'
 ,p_button_position=>'CHANGE'
-,p_button_redirect_url=>'f?p=&APP_ID.:31:&APP_SESSION.::&DEBUG.:31:P31_SUBJECT_TYPE,P31_GAMBIT_ID,P31_LINE_KIND,P31_VIEW_MODE:GAMBIT,&P221_GAMBIT_ID.,MAIN,EDIT'
+,p_button_redirect_url=>'f?p=&APP_ID.:31:&APP_SESSION.::&DEBUG.:31:P31_SUBJECT_TYPE,P31_GAMBIT_ID,P31_VIEW_MODE:G,&P221_GAMBIT_ID.,EDIT'
 ,p_security_scheme=>wwv_flow_imp.id(98370000000000221)
 );
 wwv_flow_imp_page.create_page_button(
@@ -31634,7 +31741,7 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_template_id=>4072362960822175091
 ,p_button_image_alt=>'Create variation'
 ,p_button_position=>'RIGHT_OF_IR_SEARCH_BAR'
-,p_button_redirect_url=>'f?p=&APP_ID.:31:&APP_SESSION.::&DEBUG.:31:P31_SUBJECT_TYPE,P31_GAMBIT_ID,P31_LINE_KIND,P31_VIEW_MODE:GAMBIT,&P221_GAMBIT_ID.,MAIN,EDIT'
+,p_button_redirect_url=>'f?p=&APP_ID.:31:&APP_SESSION.::&DEBUG.:31:P31_SUBJECT_TYPE,P31_GAMBIT_ID,P31_VIEW_MODE:G,&P221_GAMBIT_ID.,EDIT'
 ,p_security_scheme=>wwv_flow_imp.id(98370000000000221)
 );
 wwv_flow_imp_page.create_page_item(
@@ -32822,6 +32929,7 @@ wwv_flow_imp_page.create_page_item(
 ,p_lov_display_null=>'YES'
 ,p_lov_null_text=>'- None -'
 ,p_lov_cascade_parent_items=>'P231_OPENING_ID,P231_GAMBIT_ID'
+,p_ajax_optimize_refresh=>'N'
 ,p_ajax_items_to_submit=>'P231_OPENING_ID,P231_GAMBIT_ID,P231_VARIATION_ID'
 ,p_read_only_when=>'nvl(:P231_VIEW_MODE,''VIEW'') <> ''EDIT'''
 ,p_read_only_when2=>'PLSQL'
@@ -33082,6 +33190,89 @@ wwv_flow_imp_page.create_page_validation(
 ,p_associated_item=>wwv_flow_imp.id(98370000002310021)
 ,p_error_display_location=>'INLINE_WITH_FIELD_AND_NOTIFICATION'
 );
+wwv_flow_imp_page.create_page_validation(
+ p_id=>wwv_flow_imp.id(99730000000023103)
+,p_validation_name=>'Child line requires a parent'
+,p_validation_sequence=>13
+,p_validation=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'return :P231_LINE_KIND is null',
+'  or :P231_LINE_KIND = ''MAIN''',
+'  or :P231_PARENT_VARIATION_ID is not null;'))
+,p_validation2=>'PLSQL'
+,p_validation_type=>'FUNC_BODY_RETURNING_BOOLEAN'
+,p_error_message=>'Choose a parent variation from the selected opening or gambit.'
+,p_validation_condition=>'SAVE'
+,p_validation_condition_type=>'REQUEST_EQUALS_CONDITION'
+,p_associated_item=>wwv_flow_imp.id(98370000002310017)
+,p_error_display_location=>'INLINE_WITH_FIELD_AND_NOTIFICATION'
+);
+wwv_flow_imp_page.create_page_validation(
+ p_id=>wwv_flow_imp.id(99730000000023104)
+,p_validation_name=>'Child line requires a branch ply'
+,p_validation_sequence=>14
+,p_validation=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'return :P231_LINE_KIND is null',
+'  or :P231_LINE_KIND = ''MAIN''',
+'  or (:P231_BRANCH_PLY is not null and regexp_like(trim(:P231_BRANCH_PLY), ''^[0-9]{1,5}$''));'))
+,p_validation2=>'PLSQL'
+,p_validation_type=>'FUNC_BODY_RETURNING_BOOLEAN'
+,p_error_message=>'Enter Branch Ply as a whole number of shared half-moves. Use 0 to branch before the first move. For a continuation, enter the full number of half-moves in the parent.'
+,p_validation_condition=>'SAVE'
+,p_validation_condition_type=>'REQUEST_EQUALS_CONDITION'
+,p_associated_item=>wwv_flow_imp.id(98370000002310018)
+,p_error_display_location=>'INLINE_WITH_FIELD_AND_NOTIFICATION'
+);
+wwv_flow_imp_page.create_page_validation(
+ p_id=>wwv_flow_imp.id(99730000000023105)
+,p_validation_name=>'Variation name is unique for the owner'
+,p_validation_sequence=>15
+,p_validation=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'declare',
+'  l_conflicts number;',
+'begin',
+'  select count(*) into l_conflicts',
+'  from orac_chess.chess_variation_v v',
+'  where ((v.opening_id = :P231_OPENING_ID and :P231_GAMBIT_ID is null)',
+'       or (v.gambit_id = :P231_GAMBIT_ID and :P231_OPENING_ID is null))',
+'    and (:P231_VARIATION_ID is null or v.variation_id <> :P231_VARIATION_ID)',
+'    and v.name = trim(:P231_NAME);',
+'  return l_conflicts = 0;',
+'end;'))
+,p_validation2=>'PLSQL'
+,p_validation_type=>'FUNC_BODY_RETURNING_BOOLEAN'
+,p_error_message=>'A variation with this name already exists for this opening or gambit. Enter a different name.'
+,p_validation_condition=>'SAVE'
+,p_validation_condition_type=>'REQUEST_EQUALS_CONDITION'
+,p_associated_item=>wwv_flow_imp.id(98370000002310019)
+,p_error_display_location=>'INLINE_WITH_FIELD_AND_NOTIFICATION'
+);
+wwv_flow_imp_page.create_page_validation(
+ p_id=>wwv_flow_imp.id(99730000000023106)
+,p_validation_name=>'Owner has only one MAIN line'
+,p_validation_sequence=>16
+,p_validation=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'declare',
+'  l_conflicts number;',
+'begin',
+'  if :P231_LINE_KIND is null or :P231_LINE_KIND <> ''MAIN'' then',
+'    return true;',
+'  end if;',
+'  select count(*) into l_conflicts',
+'  from orac_chess.chess_variation_v v',
+'  where ((v.opening_id = :P231_OPENING_ID and :P231_GAMBIT_ID is null)',
+'       or (v.gambit_id = :P231_GAMBIT_ID and :P231_OPENING_ID is null))',
+'    and (:P231_VARIATION_ID is null or v.variation_id <> :P231_VARIATION_ID)',
+'    and v.line_kind = ''MAIN'';',
+'  return l_conflicts = 0;',
+'end;'))
+,p_validation2=>'PLSQL'
+,p_validation_type=>'FUNC_BODY_RETURNING_BOOLEAN'
+,p_error_message=>'This opening or gambit already has a main line. Choose Alternative or Continuation and select a parent variation.'
+,p_validation_condition=>'SAVE'
+,p_validation_condition_type=>'REQUEST_EQUALS_CONDITION'
+,p_associated_item=>wwv_flow_imp.id(98370000002310020)
+,p_error_display_location=>'INLINE_WITH_FIELD_AND_NOTIFICATION'
+);
 wwv_flow_imp_page.create_page_da_event(
  p_id=>wwv_flow_imp.id(98370000002310032)
 ,p_name=>'Show selected subject owner'
@@ -33099,8 +33290,14 @@ wwv_flow_imp_page.create_page_da_action(
 ,p_action_sequence=>10
 ,p_execute_on_page_init=>'Y'
 ,p_action=>'NATIVE_JAVASCRIPT_CODE'
-,p_attribute_01=>'var opening = apex.item("P231_SUBJECT_TYPE").getValue() === "O"; apex.item("P231_OPENING_ID")[opening ? "show" : "hide"](); apex.item("P231_GAMBIT_ID")[opening ? "hide" : "show"](); if (!apex.item("P231_VARIATION_ID").getValue()) { apex.item(opening '
-||'? "P31_GAMBIT_ID" : "P231_OPENING_ID").setValue(""); }'
+,p_attribute_01=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'var opening = apex.item("P231_SUBJECT_TYPE").getValue() === "O";',
+'apex.item("P231_OPENING_ID")[opening ? "show" : "hide"]();',
+'apex.item("P231_GAMBIT_ID")[opening ? "hide" : "show"]();',
+'var inactiveOwner = apex.item(opening ? "P231_GAMBIT_ID" : "P231_OPENING_ID");',
+'if (!apex.item("P231_VARIATION_ID").getValue() && inactiveOwner.getValue()) {',
+'  inactiveOwner.setValue("");',
+'}'))
 );
 wwv_flow_imp_page.create_page_da_event(
  p_id=>wwv_flow_imp.id(98370000002310034)

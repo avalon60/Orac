@@ -23,24 +23,27 @@ def test_variation_lovs_use_native_search_and_first_rowset(name: str) -> None:
     """Large catalogues use native server-fetched popup choices instead of full selects."""
     block = items('orac_chess_explorer.sql')[name]
     assert "p_display_as=>'NATIVE_POPUP_LOV'" in block
-    for attribute in ["'initial_fetch','FIRST_ROWSET'", "'manual_entry','N'",
-                      "'match_type','CONTAINS'", "'min_chars','0'"]:
+    for attribute in ["'initial_fetch', 'FIRST_ROWSET'", "'manual_entry', 'N'",
+                      "'match_type', 'CONTAINS'", "'min_chars', '0'"]:
         assert attribute in block
     if name != 'P31_PARENT_VARIATION_ID':
-        assert "p_read_only_when=>'P31_VARIATION_ID'" in block
-        assert "p_read_only_when_type=>'ITEM_IS_NOT_NULL'" in block
+        assert "or :P31_VARIATION_ID is not null" in block
+        assert "p_read_only_when_type=>'EXPRESSION'" in block
     recovery = items('recovery/orac_chess_admin_readonly.sql')[name]
     assert "p_display_as=>'NATIVE_DISPLAY_ONLY'" in recovery
 
 
-def test_parent_choices_are_owner_scoped_self_excluding_and_cascading() -> None:
+@pytest.mark.parametrize('page', [31, 231])
+def test_parent_choices_are_owner_scoped_self_excluding_and_cascading(page: int) -> None:
     """The parent lookup submits current owners and never returns the edited row."""
-    block = items('orac_chess_explorer.sql')['P31_PARENT_VARIATION_ID']
-    assert "p_lov_cascade_parent_items=>'P31_OPENING_ID,P31_GAMBIT_ID'" in block
-    assert "p_ajax_items_to_submit=>'P31_OPENING_ID,P31_GAMBIT_ID,P31_VARIATION_ID'" in block
-    assert ':P31_OPENING_ID is not null and :P31_GAMBIT_ID is null and v.opening_id = :P31_OPENING_ID' in block
-    assert ':P31_GAMBIT_ID is not null and :P31_OPENING_ID is null and v.gambit_id = :P31_GAMBIT_ID' in block
-    assert ':P31_VARIATION_ID is null or v.variation_id <> :P31_VARIATION_ID' in block
+    prefix = f'P{page}'
+    block = items('orac_chess_explorer.sql')[f'{prefix}_PARENT_VARIATION_ID']
+    assert f"p_lov_cascade_parent_items=>'{prefix}_OPENING_ID,{prefix}_GAMBIT_ID'" in block
+    assert "p_ajax_optimize_refresh=>'N'" in block
+    assert f"p_ajax_items_to_submit=>'{prefix}_OPENING_ID,{prefix}_GAMBIT_ID,{prefix}_VARIATION_ID'" in block
+    assert f':{prefix}_OPENING_ID is not null and :{prefix}_GAMBIT_ID is null and v.opening_id = :{prefix}_OPENING_ID' in block
+    assert f':{prefix}_GAMBIT_ID is not null and :{prefix}_OPENING_ID is null and v.gambit_id = :{prefix}_GAMBIT_ID' in block
+    assert f':{prefix}_VARIATION_ID is null or v.variation_id <> :{prefix}_VARIATION_ID' in block
     assert 'v.line_kind' in block
     assert 'from orac_chess.chess_variation_v v' in block
 
