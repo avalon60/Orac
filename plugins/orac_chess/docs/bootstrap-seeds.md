@@ -652,12 +652,15 @@ to 334 White, 230 Black and 49 Unknown across 613 gambits. The register
 records each assignment's defining move and evidence, and the source and
 specific open question for each remaining Unknown. Those 49 entries omit
 `gambit_side` from the snapshot and use the nullable column and Unknown
-editor option.
+editor option. Their individual review records are retained in
+`seed/unresolved-gambits.csv`. Unknown is an accepted catalogue state until
+reliable evidence identifies the side.
 
 Catalogue sync may initialise a null side on an adopted record. A side present
 before the first source assignment is kept as a local override. Later source
 updates can advance a seed-owned side while the stored value still matches the
-applied baseline.
+applied baseline. An authorised editor can clear a side to Unknown; subsequent
+seed replay recognises that local change and keeps it.
 
 To identify gambits awaiting classification, run
 `db/diagnostics/gambit_side_unresolved.sql` on the upgrade target. Review the

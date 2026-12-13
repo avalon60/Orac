@@ -837,7 +837,7 @@
             "name": "Rapport-Jobava System",
             "opening_type": "SYSTEM",
             "parent_key": null,
-            "strategy": "For the supplied reference position: White’s bishop on f4 has a clear diagonal to c7 in this position; coordinate further pressure with development and king safety. Black should use the space around e6 and d5 to develop minor pieces behind the centre; another unsupported advance can leave weak squares for the opponent’s knights.\n\nBlack can consider preparing e6–e5 to challenge d4, if king safety and the tactical position permit; check legality and calculate exchanges before opening files that either side’s rooks may use.\n\nWhite's bishop on f4 influences e5; central pawn exchanges should preserve that useful diagonal rather than obstruct it. Other branches need a fresh assessment."
+            "strategy": "For the supplied reference position: White’s bishop on f4 has a clear diagonal to c7 in this position; coordinate further pressure with development and king safety. Black should use the space around e6 and d5 to develop minor pieces behind the centre; another unsupported advance can leave weak squares for the opponent’s knights.\r\n\r\nBlack can consider preparing e6–e5 to challenge d4, if king safety and the tactical position permit; check legality and calculate exchanges before opening files that either side’s rooks may use.\r\n\r\nWhite's bishop on f4 influences e5; central pawn exchanges should preserve that useful diagonal rather than obstruct it. Other branches need a fresh assessment."
           },
           "relationships": {
             "aliases": [],
@@ -848,7 +848,7 @@
         },
         "key": "opening_49d4a61b33c8a2b18a2a4ad4b8a5a6b2",
         "kind": "OPENING",
-        "source_hash": "579d9160a83f9afd1a73ff99762dcd46fd4d2ee442282fc0f8ee9f7251781eff"
+        "source_hash": "f8a5db186d123995852ac87cbe0912945e3e62e25d5ff6990c09edecf8678b91"
       },
       {
         "desired": {
@@ -1520,7 +1520,7 @@
             "name": "Black Lion",
             "opening_type": "SYSTEM",
             "parent_key": null,
-            "strategy": "For the supplied reference position: White should complete development and secure the king: the f-pawn has advanced or been exchanged, so assess the resulting lines near the king before collecting another pawn. Black can pressure d4 with the pawn on e5; maintaining this tension restricts the opponent’s freedom, while exchanging too early may help opposing pieces find active squares.\n\nBlack can consider preparing d6–d5 to challenge e4, if king safety and the tactical position permit; check legality and calculate exchanges before opening files that either side’s rooks may use.\n\nBlack uses the pawn on d6 and the knight on d7 to support e5; exchanging this support changes the central tension. White uses the bishop on c1 to support f4; exchanging this support changes the central tension. Other branches need a fresh assessment."
+            "strategy": "For the supplied reference position: White should complete development and secure the king: the f-pawn has advanced or been exchanged, so assess the resulting lines near the king before collecting another pawn. Black can pressure d4 with the pawn on e5; maintaining this tension restricts the opponent’s freedom, while exchanging too early may help opposing pieces find active squares.\r\n\r\nBlack can consider preparing d6–d5 to challenge e4, if king safety and the tactical position permit; check legality and calculate exchanges before opening files that either side’s rooks may use.\r\n\r\nBlack uses the pawn on d6 and the knight on d7 to support e5; exchanging this support changes the central tension. White uses the bishop on c1 to support f4; exchanging this support changes the central tension. Other branches need a fresh assessment."
           },
           "relationships": {
             "aliases": [
@@ -1533,7 +1533,7 @@
         },
         "key": "opening_7a52f7c10a09f209dc8ee349d6e62964",
         "kind": "OPENING",
-        "source_hash": "483a161cbf967ea4c84406c13b1cd7cb7b54425f08ea4496c60f7870470d342e"
+        "source_hash": "64986a420b79f4f5cfe006ede1d42446f43ec7f905a08c87a5d70eaa7c4003d2"
       },
       {
         "desired": {
@@ -2927,7 +2927,7 @@
             "name": "Grünfeld Defense",
             "opening_type": "OPENING",
             "parent_key": null,
-            "strategy": "For the supplied reference position: White should reinforce c4 against the opposing pawn on d5 while completing development and securing the king; extra expansion now risks losing the centre before the rooks can cooperate. Black can pressure c4 with the pawn on d5; maintaining this tension restricts the opponent’s freedom, while exchanging too early may help opposing pieces find active squares.\n\nBlack can consider preparing c6–c5 to challenge d4, if king safety and the tactical position permit; check legality and calculate exchanges before opening files that either side’s rooks may use.\n\nBlack uses the pawn on c6 and the knight on f6 to support d5; exchanging this support changes the central tension. White uses the bishop on d3 to support c4; exchanging this support changes the central tension. Other branches need a fresh assessment."
+            "strategy": "For the supplied reference position: White should reinforce c4 against the opposing pawn on d5 while completing development and securing the king; extra expansion now risks losing the centre before the rooks can cooperate. Black can pressure c4 with the pawn on d5; maintaining this tension restricts the opponent’s freedom, while exchanging too early may help opposing pieces find active squares.\r\n\r\nBlack can consider preparing c6–c5 to challenge d4, if king safety and the tactical position permit; check legality and calculate exchanges before opening files that either side’s rooks may use.\r\n\r\nBlack uses the pawn on c6 and the knight on f6 to support d5; exchanging this support changes the central tension. White uses the bishop on d3 to support c4; exchanging this support changes the central tension. Other branches need a fresh assessment."
           },
           "relationships": {
             "aliases": [],
@@ -2959,7 +2959,7 @@
         },
         "key": "opening_f33f6c19b6ef46b4fea69af5906de588",
         "kind": "OPENING",
-        "source_hash": "a50dda402a4d3851150213717138dcc8142f3bc2e485cfc805b77b5838ed738e"
+        "source_hash": "cf2ec969ff633ba29c266b3529c3eda55bd89a6f497ec543de8d2d6382e12ef4"
       },
       {
         "desired": {
@@ -119992,7 +119992,7 @@
             "owner_key": "opening_20725d5cdd2f33581f4fb8c62c798dd8",
             "owner_kind": "OPENING",
             "parent_key": "opening_20725d5cdd2f33581f4fb8c62c798dd8__former_main",
-            "pgn": "1. d4 Nf6 2. Nf3 d5 3. Bf4 c5 4. e3 Qb6 5. Nc3 *",
+            "pgn": "1. d4 Nf6 2. Nf3 d5 3. Bf4 c5 4. e3 Qb6\r\n5. Nc3 Qxb2 6. Nb5 Na6 7. a3 e6\r\n8. Rb1 Qa2 9. Qc1 c4 10. Rb2 Qxb2\r\n11. Qxb2 *",
             "starting_fen": null
           },
           "relationships": {
@@ -120003,7 +120003,7 @@
         },
         "key": "opening_fdf5737188d080c002d66b739a88b021",
         "kind": "VARIATION",
-        "source_hash": "afafd29b435862a2c28f12d1c96862cc79e9c019ce57697af58d3f2d89b71b07"
+        "source_hash": "347d1eaace7d3fe197160d520179de720ac80e3ec364bdff0e4668d2252e0a0b"
       },
       {
         "desired": {
@@ -123624,6 +123624,26 @@
         "desired": {
           "fields": {
             "category_code": "STRATEGY",
+            "concept_code": "TENSION",
+            "description": "Positional tension.",
+            "difficulty_code": null,
+            "learning_order": null,
+            "name": "Tension"
+          },
+          "relationships": {
+            "gambit_keys": [],
+            "opening_keys": [],
+            "variation_keys": []
+          }
+        },
+        "key": "concept_tension",
+        "kind": "CONCEPT",
+        "source_hash": "1d94aa95a59722c8caca003f1b42056b08f2593f3c5b72a3f911fff485ee4fed"
+      },
+      {
+        "desired": {
+          "fields": {
+            "category_code": "STRATEGY",
             "concept_code": "TRADING_AND_SIMPLIFICATION",
             "description": "Definition: Exchanges change the balance of activity, king safety and endgame prospects.\n\nPractical application: Before trading, assess the resulting position: which weaknesses remain, whose king becomes active and whether the pawn ending is favourable.\n\nObjective: Reach a more manageable or favourable position and reduce the opponent's effective counterplay.\n\nConditions: A material advantage, a dangerous attacker to remove or an ending that suits your pawn structure.\n\nCommon mistakes: Exchanging automatically when ahead; a reduced position can be drawn or even lost if the remaining pieces and pawns favour the opponent.\n\nAliases: Exchanging pieces; simplification; liquidation",
             "difficulty_code": "BEGINNER",
@@ -123801,7 +123821,7 @@
         "source_hash": "988a12a42e82138fa14cdd14646d52b119bf2f0d251cde0b4c16b050b4e26b73"
       }
     ],
-    "source_revision": "0f8bb58a7ae6342a6207873a177be31b5bc446bb6cb0de6ff69a10315e3a16d4"
+    "source_revision": "8c255dd5f4208b0992fb8a9962148bb778a31c90517697f79b11894245c76919"
   },
   "content_sources": [
     {
@@ -123928,6 +123948,11 @@
       "author": "Daniel King",
       "creator": "PowerPlayChess",
       "notes": "GM"
+    },
+    {
+      "author": null,
+      "creator": "Premium Chess Coaching",
+      "notes": null
     },
     {
       "author": "Igor Smirnov",
@@ -126064,6 +126089,22 @@
     },
     {
       "concept_keys": [],
+      "creator": "GingerGM",
+      "description": "Simon talks about a dangerous tactical sequence against the risky ...g5 / ...Nf8 setup after White plays b3 and Re1 ([00:09:38]).\r\n\r\n​What Simon Covers:\r\n​The e5 captures and Nd5 tactic ([00:10:42]): After b3, Re1, ...h6, ...g5, and ...Nf8, Simon points out a winning idea first played by Nimzowitsch: White captures twice on e5 ([00:10:52])—which Black has to recapture or lose a pawn with a bad king—and follows up with Nd5, which \"unleashes hell against Black's pieces\" ([00:11:06]).\r\n\r\n​The bishop and c7 mate threat ([00:11:16]): He highlights White's bishop in that sequence and warns that if Black gets greedy and grabs the bishop, Nc7# is checkmate ([00:11:29]).\r\n​Other ...g5 / Ne2 / ...Nf8 warnings ([00:13:16]): He also notes computer/Leela lines where Ne2 and captures can lead to a dangerous pawn sacrifice while Black's king is stuck in the center ([00:13:31]), and later mentions watching out for Bxf7+ ([00:28:14]).",
+      "duration_seconds": 1872,
+      "external_video_id": "2nZuMpqLIoU",
+      "gambit_keys": [],
+      "opening_keys": [
+        "opening_7a52f7c10a09f209dc8ee349d6e62964"
+      ],
+      "platform": "YouTube",
+      "published_on": "2020-03-09T00:00:00",
+      "title": "Learn the Black Lion! Developments,  and information about new course.",
+      "variation_keys": [],
+      "video_url": "https://youtu.be/2nZuMpqLIoU?is=QMA-7tLg0uf6hTPl"
+    },
+    {
+      "concept_keys": [],
       "creator": "Chess Vibes",
       "description": null,
       "duration_seconds": 2826,
@@ -126112,6 +126153,25 @@
       "title": "Special Tactics You Need To Know | Chess Rating Climb 1347 to 1376",
       "variation_keys": [],
       "video_url": "https://youtu.be/3xjMO-HXceM?is=SK-jipdOI16JFSES"
+    },
+    {
+      "concept_keys": [],
+      "creator": "Daniel Naroditsky",
+      "description": null,
+      "duration_seconds": 1447,
+      "external_video_id": "4e6zHMBUgvg",
+      "gambit_keys": [],
+      "opening_keys": [
+        "opening_8d54f45f71fa54a2166826ec94e753c3"
+      ],
+      "opening_start_offsets": {
+        "opening_8d54f45f71fa54a2166826ec94e753c3": 1
+      },
+      "platform": "YouTube",
+      "published_on": "2021-10-30T00:00:00",
+      "title": "Master Class | Colle System | Chess Speedrun | Grandmaster Naroditsky",
+      "variation_keys": [],
+      "video_url": "https://youtu.be/4e6zHMBUgvg?is=6hsNvDsoOnCh2HMa"
     },
     {
       "concept_keys": [],
@@ -126181,6 +126241,25 @@
     },
     {
       "concept_keys": [],
+      "creator": "Eric Rosen",
+      "description": "Example of how black crushed the London System:\r\n\r\nWhite: Vladimir Petkov\r\n​Black: Momchil Nikolov",
+      "duration_seconds": 1078,
+      "external_video_id": "5wqX0FsjYCk",
+      "gambit_keys": [],
+      "opening_keys": [
+        "opening_20725d5cdd2f33581f4fb8c62c798dd8"
+      ],
+      "opening_start_offsets": {
+        "opening_20725d5cdd2f33581f4fb8c62c798dd8": 127
+      },
+      "platform": "YouTube",
+      "published_on": "2021-03-28T00:00:00",
+      "title": "The Anti-London Game Every Chess Player Should Know",
+      "variation_keys": [],
+      "video_url": "https://youtu.be/5wqX0FsjYCk?is=MIEhIRagHNCAr3Jt"
+    },
+    {
+      "concept_keys": [],
       "creator": "Chess Vibes",
       "description": "Blackmar Gambit\r\n\r\n1. MAIN LINE\r\n1. e4 d5 2. d4 dxe4 3. Nc3 Nf6 4. f3 exf3\r\n5. Nxf3 Bg4 6. h3 Bh5 7. g4 Bg6 8. Ne5 e6\r\n9. Bg2 c6 10. h4 h6 11. Nxg6 fxg6\r\n12. Qd3 Kf7 13. Rf1\r\n\r\n2. VARIATION - 10...Bxc2\r\n1. e4 d5 2. d4 dxe4 3. Nc3 Nf6 4. f3 exf3\r\n5. Nxf3 Bg4 6. h3 Bh5 7. g4 Bg6 8. Ne5 e6\r\n9. Bg2 c6 10. h4 Bxc2 11. Qxc2 Qxd4\r\n12. Qe2\r\n\r\n3. VARIATION - 10...Be7\r\n1. e4 d5 2. d4 dxe4 3. Nc3 Nf6 4. f3 exf3\r\n5. Nxf3 Bg4 6. h3 Bh5 7. g4 Bg6 8. Ne5 e6\r\n9. Bg2 c6 10. h4 Be7 11. h5\r\n\r\n4. VARIATION - 10...h5\r\n1. e4 d5 2. d4 dxe4 3. Nc3 Nf6 4. f3 exf3\r\n5. Nxf3 Bg4 6. h3 Bh5 7. g4 Bg6 8. Ne5 e6\r\n9. Bg2 c6 10. h4 h5 11. Nxg6 fxg6\r\n12. g5 Nd5 13. Nxd5 exd5 14. O-O\r\n\r\n5. VARIATION - 10...Bb4\r\n1. e4 d5 2. d4 dxe4 3. Nc3 Nf6 4. f3 exf3\r\n5. Nxf3 Bg4 6. h3 Bh5 7. g4 Bg6 8. Ne5 e6\r\n9. Bg2 c6 10. h4 Bb4 11. h5 Be4\r\n\r\n6. VARIATION - 9. Nxg6\r\n1. e4 d5 2. d4 dxe4 3. Nc3 Nf6 4. f3 exf3\r\n5. Nxf3 Bg4 6. h3 Bh5 7. g4 Bg6 8. Ne5 e6\r\n9. Nxg6 hxg6 10. Qd2 Nxg4\r\n11. hxg4 Rxh1\r\n\r\n7. VARIATION - 6...Bxf3, 7...Qxd4\r\n1. e4 d5 2. d4 dxe4 3. Nc3 Nf6 4. f3 exf3\r\n5. Nxf3 Bg4 6. h3 Bxf3 7. Qxf3 Qxd4\r\n8. Qxb7 Qe5+ 9. Kd1\r\n\r\n8. VARIATION - 6...Bxf3, 13...Nxc3\r\n1. e4 d5 2. d4 dxe4 3. Nc3 Nf6 4. f3 exf3\r\n5. Nxf3 Bg4 6. h3 Bxf3 7. Qxf3 c6\r\n8. Be3 e6 9. Bd3 Be7 10. O-O O-O\r\n11. Rf2 Nbd7 12. Raf1 Nd5\r\n13. Qe4 Nxc3 14. Qxh7#\r\n\r\n9. VARIATION - 6...Bxf3, 13...N7f6\r\n1. e4 d5 2. d4 dxe4 3. Nc3 Nf6 4. f3 exf3\r\n5. Nxf3 Bg4 6. h3 Bxf3 7. Qxf3 c6\r\n8. Be3 e6 9. Bd3 Be7 10. O-O O-O\r\n11. Rf2 Nbd7 12. Raf1 Nd5\r\n13. Qe4 N7f6 14. Rxf6 Nxf6\r\n15. Rxf6 Bxf6 16. Qxh7#\r\n\r\n10. VARIATION - 6...Bxf3, 13. Qh5\r\n1. e4 d5 2. d4 dxe4 3. Nc3 Nf6 4. f3 exf3\r\n5. Nxf3 Bg4 6. h3 Bxf3 7. Qxf3 c6\r\n8. Be3 e6 9. Bd3 Be7 10. O-O O-O\r\n11. Rf2 Nbd7 12. Raf1 Nd5\r\n13. Qh5 N7f6 14. Rxf6 Nxf6\r\n15. Rxf6 Bxf6 16. Qxh7#\r\n\r\n11. VARIATION - 10. O-O-O\r\n1. e4 d5 2. d4 dxe4 3. Nc3 Nf6 4. f3 exf3\r\n5. Nxf3 Bg4 6. h3 Bxf3 7. Qxf3 c6\r\n8. Be3 e6 9. Bd3 Be7 10. O-O-O O-O\r\n11. g4 Nbd7 12. h4\r\n\r\n12. VARIATION - 5...e6, 10...a6\r\n1. e4 d5 2. d4 dxe4 3. Nc3 Nf6 4. f3 exf3\r\n5. Nxf3 e6 6. Bd3 Be7 7. O-O O-O\r\n8. Qe1 b6 9. Qh4 Bb7 10. Bg5 a6\r\n11. Bxf6 Bxf6 12. Qxh7#\r\n\r\n13. VARIATION - 5...e6, 10...Nbd7\r\n1. e4 d5 2. d4 dxe4 3. Nc3 Nf6 4. f3 exf3\r\n5. Nxf3 e6 6. Bd3 Be7 7. O-O O-O\r\n8. Qe1 b6 9. Qh4 Bb7 10. Bg5 Nbd7\r\n11. Bxh7+ Nxh7 12. Bxe7\r\n\r\n14. VARIATION - 5...e6, 10...h6, 14...Nxh7\r\n1. e4 d5 2. d4 dxe4 3. Nc3 Nf6 4. f3 exf3\r\n5. Nxf3 e6 6. Bd3 Be7 7. O-O O-O\r\n8. Qe1 b6 9. Qh4 Bb7 10. Bg5 h6\r\n11. Bxh6 gxh6 12. Qxh6 Nbd7\r\n13. Ng5 Re8 14. Bh7+ Nxh7\r\n15. Qxh7+ Kf8 16. Qxf7#\r\n\r\n15. VARIATION - 5...e6, 10...h6, 14...Kh8\r\n1. e4 d5 2. d4 dxe4 3. Nc3 Nf6 4. f3 exf3\r\n5. Nxf3 e6 6. Bd3 Be7 7. O-O O-O\r\n8. Qe1 b6 9. Qh4 Bb7 10. Bg5 h6\r\n11. Bxh6 gxh6 12. Qxh6 Nbd7\r\n13. Ng5 Re8 14. Bh7+ Kh8 15. Nxf7#\r\n\r\n16. VARIATION - 7...Nbd7\r\n1. e4 d5 2. d4 dxe4 3. Nc3 Nf6 4. f3 exf3\r\n5. Nxf3 e6 6. Bd3 Be7 7. O-O Nbd7\r\n8. Be3 c6 9. Qe1 Qc7 10. Rd1 b6\r\n\r\n17. VARIATION - 5...c6\r\n1. e4 d5 2. d4 dxe4 3. Nc3 Nf6\r\n4. f3 exf3 5. Nxf3 c6 6. Bc4\r\n\r\n18. VARIATION - 4...e3\r\n1. e4 d5 2. d4 dxe4 3. Nc3 Nf6\r\n4. f3 e3 5. Bxe3\r\n\r\n19. VARIATION - 3...f5\r\n1. e4 d5 2. d4 dxe4 3. Nc3 f5\r\n4. f3 exf3 5. Nxf3\r\n\r\n20. VARIATION - 2...c6\r\n1. e4 d5 2. d4 c6\r\n\r\n21. VARIATION - 2...e6\r\n1. e4 d5 2. d4 e6\r\n\r\n22. VARIATION - 2. exd5\r\n1. e4 d5 2. exd5\r\n\r\n23. VARIATION - 1...c6\r\n1. e4 c6 2. d4 d5 3. Nc3 dxe4\r\n4. Bc4 Nf6 5. f3\r\n\r\n24. VARIATION - 1. d4\r\n1. d4 d5 2. e4",
       "duration_seconds": 1538,
@@ -126215,6 +126294,38 @@
       "title": "How To Beat 1700 Rated Players | Chess Rating Climb 1712 to 1743",
       "variation_keys": [],
       "video_url": "https://youtu.be/6deGujINkEs?is=NKwSQ2QNFMOubk-n"
+    },
+    {
+      "concept_keys": [],
+      "creator": "Daniel Naroditsky",
+      "description": null,
+      "duration_seconds": 4324,
+      "external_video_id": "6uFhzy3VnXA",
+      "gambit_keys": [],
+      "opening_keys": [
+        "opening_49d4a61b33c8a2b18a2a4ad4b8a5a6b2"
+      ],
+      "platform": "YouTube",
+      "published_on": "2023-03-11T00:00:00",
+      "title": "Crushing Through the Kingside | Jobava London | GM Naroditsky’s Theory Speed Run",
+      "variation_keys": [],
+      "video_url": "https://youtu.be/6uFhzy3VnXA?is=WgvguONpuP_t5h6C"
+    },
+    {
+      "concept_keys": [],
+      "creator": "GingerGM",
+      "description": null,
+      "duration_seconds": 1400,
+      "external_video_id": "7j12fhWid3g",
+      "gambit_keys": [],
+      "opening_keys": [
+        "opening_7a52f7c10a09f209dc8ee349d6e62964"
+      ],
+      "platform": "YouTube",
+      "published_on": "2016-07-26T00:00:00",
+      "title": "Learn the Black Lion Opening: In Five simple stages",
+      "variation_keys": [],
+      "video_url": "https://youtu.be/7j12fhWid3g?is=Lim6AMyD5gEgjidV"
     },
     {
       "concept_keys": [],
@@ -126912,6 +127023,22 @@
     },
     {
       "concept_keys": [],
+      "creator": "Daniel Naroditsky",
+      "description": null,
+      "duration_seconds": 5725,
+      "external_video_id": "W8YPj9QMtEs",
+      "gambit_keys": [],
+      "opening_keys": [
+        "opening_49d4a61b33c8a2b18a2a4ad4b8a5a6b2"
+      ],
+      "platform": "YouTube",
+      "published_on": "2023-09-24T00:00:00",
+      "title": "Amazing Game!! London System Analysis | Jobava London | GM Naroditsky’s Theory Speed Run",
+      "variation_keys": [],
+      "video_url": "https://youtu.be/W8YPj9QMtEs?is=rok92zBaW8DtGeL1"
+    },
+    {
+      "concept_keys": [],
       "creator": "Chess Vibes",
       "description": "Nelson Lopez of ChessVibes\r\n\r\n📕Tune Your Chess Tactics Antenna Book📕\r\nNEW IN CHESS: https://www.newinchess.com/tune-your-...\r\nAMAZON: https://a.co/d/0hZ2Hs5R\r\n\r\n🏫 CHESS VIBES ACADEMY 🏫\r\nhttps://chessvibes.net/chess-vibes-ac...\r\n\r\n📝 Free 2 Minute Lessons Straight To Your Inbox 📝\r\nhttps://chessvibes.net/newsletter/\r\n\r\n📗 FREE MIDDLEGAME GUIDE 📗\r\n https://chessvibes.net/10-middlegame-...\r\n\r\n🚀 Breaking 1500 Course 🚀\r\nhttps://chessvibes.net/breaking1500\r\n\r\n👉 Play Chess Here:\r\nhttps://go.chess.com/ChessVibes",
       "duration_seconds": 1728,
@@ -126993,6 +127120,25 @@
     },
     {
       "concept_keys": [],
+      "creator": "GothamChess",
+      "description": null,
+      "duration_seconds": 1894,
+      "external_video_id": "Zufjnn6Srjg",
+      "gambit_keys": [],
+      "opening_keys": [
+        "opening_f33f6c19b6ef46b4fea69af5906de588"
+      ],
+      "opening_start_offsets": {
+        "opening_f33f6c19b6ef46b4fea69af5906de588": 1
+      },
+      "platform": "YouTube",
+      "published_on": "2024-12-15T00:00:00",
+      "title": "This Opening Will SKYROCKET Your Chess Elo",
+      "variation_keys": [],
+      "video_url": "https://youtu.be/Zufjnn6Srjg?is=dvWeMSd7k1CCENvv"
+    },
+    {
+      "concept_keys": [],
       "creator": "ChesswithAkeem",
       "description": null,
       "duration_seconds": 7495,
@@ -127009,6 +127155,22 @@
       "title": "The Vienna Gambit Is an Absolute Nightmare to Play Against",
       "variation_keys": [],
       "video_url": "https://youtu.be/_F4t_08gYX0?is=kBdL5XCGv_abLcf2"
+    },
+    {
+      "concept_keys": [],
+      "creator": "Daniel Naroditsky",
+      "description": null,
+      "duration_seconds": 3809,
+      "external_video_id": "_X7t6o3o6JM",
+      "gambit_keys": [],
+      "opening_keys": [
+        "opening_49d4a61b33c8a2b18a2a4ad4b8a5a6b2"
+      ],
+      "platform": "YouTube",
+      "published_on": "2023-04-25T00:00:00",
+      "title": "Elevate Your Elo to the Stars! | Jobava London | GM Naroditsky’s Theory Speed Run",
+      "variation_keys": [],
+      "video_url": "https://youtu.be/_X7t6o3o6JM?is=_n6wBnCEW9y9f0H2"
     },
     {
       "concept_keys": [],
@@ -127072,6 +127234,38 @@
     },
     {
       "concept_keys": [],
+      "creator": "GingerGM",
+      "description": null,
+      "duration_seconds": 1829,
+      "external_video_id": "dLBAZhvLrso",
+      "gambit_keys": [],
+      "opening_keys": [
+        "opening_7a52f7c10a09f209dc8ee349d6e62964"
+      ],
+      "platform": "YouTube",
+      "published_on": "2020-03-05T00:00:00",
+      "title": "Longer Chess Games #52 The Black Lion Bites!",
+      "variation_keys": [],
+      "video_url": "https://youtu.be/dLBAZhvLrso?is=l_ZMvOH03KlpeQd8"
+    },
+    {
+      "concept_keys": [],
+      "creator": "Daniel Naroditsky",
+      "description": null,
+      "duration_seconds": 3587,
+      "external_video_id": "dqYU2XP72pM",
+      "gambit_keys": [],
+      "opening_keys": [
+        "opening_49d4a61b33c8a2b18a2a4ad4b8a5a6b2"
+      ],
+      "platform": "YouTube",
+      "published_on": "2023-04-14T00:00:00",
+      "title": "Bishop & Knight for a Rook?! Sneaky!! | Jobava London | GM Naroditsky’s Theory Speed Run",
+      "variation_keys": [],
+      "video_url": "https://youtu.be/dqYU2XP72pM?is=CpuHBHUQlBgMpYRi"
+    },
+    {
+      "concept_keys": [],
       "creator": "ChessTeacher Games",
       "description": null,
       "duration_seconds": 962,
@@ -127118,6 +127312,38 @@
     },
     {
       "concept_keys": [],
+      "creator": "GingerGM",
+      "description": "Simon warns about tactical sequences involving White's bishop and rook/queen after Black plays c6, Queen c7, and moves like g5 or Nf8.\r\n\r\nThe e5 sacrifice with Bishop on b2 and Rook on e1: Around [00:09:16], Simon explains a trick to watch out for when White places a bishop on b2 (or e3) and pairs it with Re1. If Black plays g5 and Nf8 carelessly, White can capture twice on e5 and follow with Nd5 ([00:10:42]), noting that f6 may drop and that the bishop on b2 is very strong ([00:11:16]).\r\n\r\n​The e5 sacrifice with Bishop on e3 and Rook on e1: Right after that ([00:11:33]), he shows a similar tactic with White's bishop on e3 and rook on e1 supporting the e-pawn. If Black plays g5 and Nf8, White can play exd5 / Nxe5, and if Qxd5, follow with Bd4, creating a dangerous attack where Black's queen on c7 and position on e5/e6 come under heavy pressure ([00:12:27]).",
+      "duration_seconds": 1140,
+      "external_video_id": "eZvpyrKXCc8",
+      "gambit_keys": [],
+      "opening_keys": [
+        "opening_7a52f7c10a09f209dc8ee349d6e62964"
+      ],
+      "platform": "YouTube",
+      "published_on": "2017-01-02T00:00:00",
+      "title": "Simon Williams - The Black Lion - An aggressive version of the Philidor Defense",
+      "variation_keys": [],
+      "video_url": "https://youtu.be/eZvpyrKXCc8?is=8gH87GzTfQ36mK3O"
+    },
+    {
+      "concept_keys": [],
+      "creator": "GingerGM",
+      "description": null,
+      "duration_seconds": 3455,
+      "external_video_id": "fmtRCzAxZpQ",
+      "gambit_keys": [],
+      "opening_keys": [
+        "opening_7a52f7c10a09f209dc8ee349d6e62964"
+      ],
+      "platform": "YouTube",
+      "published_on": "2020-03-16T00:00:00",
+      "title": "Chess Stream #74 Black Lion Q+A",
+      "variation_keys": [],
+      "video_url": "https://youtu.be/fmtRCzAxZpQ?is=3-DdAkC5KDvx7bcN"
+    },
+    {
+      "concept_keys": [],
       "creator": "Chess Vibes",
       "description": null,
       "duration_seconds": 344,
@@ -127129,6 +127355,22 @@
       "title": "Chess Opening Traps to WIN Fast: Dutch Defense Tricks, Strategy & Ideas | Quick Checkmate Tips",
       "variation_keys": [],
       "video_url": "https://www.youtube.com/watch?v=fuyecnGoiKQ"
+    },
+    {
+      "concept_keys": [
+        "concept_tension"
+      ],
+      "creator": "Premium Chess Coaching",
+      "description": null,
+      "duration_seconds": 704,
+      "external_video_id": "g8YQHS4jdmY",
+      "gambit_keys": [],
+      "opening_keys": [],
+      "platform": "YouTube",
+      "published_on": "2026-12-04T00:00:00",
+      "title": "3 Middlegame Habits Every 2000 Player Has",
+      "variation_keys": [],
+      "video_url": "https://youtu.be/g8YQHS4jdmY?is=VddIQ-9KOWd9f6d0"
     },
     {
       "concept_keys": [
@@ -127199,6 +127441,22 @@
       "title": "53 Seconds...It Was Over | Chess Rating Climb 1185 to 1232",
       "variation_keys": [],
       "video_url": "https://www.youtube.com/watch?v=iALyvNzPdJs"
+    },
+    {
+      "concept_keys": [],
+      "creator": "GingerGM",
+      "description": null,
+      "duration_seconds": 362,
+      "external_video_id": "iaza8xLZOqE",
+      "gambit_keys": [],
+      "opening_keys": [
+        "opening_7a52f7c10a09f209dc8ee349d6e62964"
+      ],
+      "platform": "YouTube",
+      "published_on": "2022-03-01T00:00:00",
+      "title": "The Black Lion Opening",
+      "variation_keys": [],
+      "video_url": "https://youtu.be/iaza8xLZOqE?is=pktO_A0F2q_oTiMj"
     },
     {
       "concept_keys": [],
@@ -127274,6 +127532,25 @@
       "title": "Learn The Elephant gambit | The Highest Win Rate Opening",
       "variation_keys": [],
       "video_url": "https://youtu.be/l3OvypYIL1A?is=DE80wPCR5XyFLMLf"
+    },
+    {
+      "concept_keys": [],
+      "creator": "Daniel Naroditsky",
+      "description": null,
+      "duration_seconds": 1911,
+      "external_video_id": "l6IwRWbovRU",
+      "gambit_keys": [],
+      "opening_keys": [
+        "opening_f33f6c19b6ef46b4fea69af5906de588"
+      ],
+      "opening_start_offsets": {
+        "opening_f33f6c19b6ef46b4fea69af5906de588": 1
+      },
+      "platform": "YouTube",
+      "published_on": "2021-10-13T00:00:00",
+      "title": "Master Class | Grünfeld Defense | Chess Speedrun | Grandmaster Naroditsky",
+      "variation_keys": [],
+      "video_url": "https://youtu.be/l6IwRWbovRU?is=XvFfb8pn6k5PKVE4"
     },
     {
       "concept_keys": [],
@@ -127430,6 +127707,22 @@
       "title": "ORAC-CHESS-17 temporary acceptance",
       "variation_keys": [],
       "video_url": "https://www.youtube.com/watch?v=oracTest017"
+    },
+    {
+      "concept_keys": [],
+      "creator": "GingerGM",
+      "description": null,
+      "duration_seconds": 3196,
+      "external_video_id": "ptralfqFjBw",
+      "gambit_keys": [],
+      "opening_keys": [
+        "opening_7a52f7c10a09f209dc8ee349d6e62964"
+      ],
+      "platform": "YouTube",
+      "published_on": "2020-01-20T00:00:00",
+      "title": "Chess Stream #71 Unleashing the Black Lion in the wild!",
+      "variation_keys": [],
+      "video_url": "https://youtu.be/ptralfqFjBw?is=s1s8H_AYbE_vuwmY"
     },
     {
       "concept_keys": [],

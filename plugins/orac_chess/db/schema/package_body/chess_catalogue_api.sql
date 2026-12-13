@@ -856,10 +856,9 @@ create or replace package body orac_chess.chess_catalogue_api as
             begin l_fields.remove('strategy'); l_applied.put('fields',l_fields); end;
           end if;
         end if;
-        if l_kind='GAMBIT' and l_current.get_object('fields').get_string('gambit_side') is not null
-          and not equal_json(l_current.get_object('fields').get('gambit_side'),
+        if l_kind='GAMBIT' and not equal_json(l_current.get_object('fields').get('gambit_side'),
                              l_applied.get_object('fields').get('gambit_side')) then
-          -- Detect local edits even when the source does not include a side.
+          -- Detect local assignments and clears to Unknown against the applied baseline.
           l_overrides.put('fields.gambit_side',true);
         end if;
         if l_ownership='ADOPTED' then

@@ -1,6 +1,7 @@
 <!-- Original geometric chess pieces. Author: Clive Bostock. Date: 14-Nov-2026. Licence: MIT (see PIECES-LICENSE). -->
 <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">
 <g id="wp" fill="#fff" stroke="#17202a" stroke-width="1.7" stroke-linejoin="round"><circle cx="20" cy="11" r="6"/><path d="M16 17L13 30H27L24 17Z"/><path d="M11 31H29L31 35H9Z"/></g>
+<g id="np" fill="#9ca3af" stroke="#4b5563" stroke-width="1.7" stroke-linejoin="round"><circle cx="20" cy="11" r="6"/><path d="M16 17L13 30H27L24 17Z"/><path d="M11 31H29L31 35H9Z"/></g>
 <g id="wr" fill="#fff" stroke="#17202a" stroke-width="1.7" stroke-linejoin="round"><path d="M10 6H15V11H18V6H22V11H25V6H30V16L26 19V30H14V19L10 16Z"/><path d="M11 31H29L31 35H9Z"/></g>
 <g id="wn" fill="#fff" stroke="#17202a" stroke-width="1.7" stroke-linejoin="round"><path d="M12 30L15 22L24 17L17 17L12 21L9 17L15 7L25 5L23 10Q32 18 29 30Z"/><circle cx="21" cy="12" r="1" fill="currentColor"/><path d="M11 31H29L31 35H9Z"/></g>
 <g id="wb" fill="#fff" stroke="#17202a" stroke-width="1.7" stroke-linejoin="round"><path d="M20 4Q8 15 15 22L13 30H27L25 22Q32 15 20 4Z"/><path d="M20 7L23 15" fill="none"/><path d="M11 31H29L31 35H9Z"/></g>

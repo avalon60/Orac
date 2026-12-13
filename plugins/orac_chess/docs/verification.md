@@ -3274,5 +3274,6 @@ and the open evidence question for every remaining Unknown.
 
 Isolated Oracle fresh installation, populated upgrade, rollback rehearsal and
 authenticated DEV application checks remain pending for this candidate. The
-mandatory side constraint and required Create choices depend on zero
-Unknowns and the fresh and upgrade verification.
+revised ticket accepts the 49 Unknown sides. The database check permits W, B
+and null. Fresh and upgrade checks and authenticated APEX report, export and
+viewer checks remain acceptance gates for this candidate.

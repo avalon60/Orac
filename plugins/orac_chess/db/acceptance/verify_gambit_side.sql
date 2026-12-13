@@ -78,14 +78,15 @@ begin
   apply_seed('Updated reviewed side','W');
   expect_side('W');
 
-  begin
-    orac_chess.chess_admin_api.save_gambit(l_id,l_version,l_name,null,null,null,l_next);
-    raise_application_error(-20999,'Explicit Unknown cleared a classified gambit');
-  exception
-    when others then require(sqlcode=-20014,'Explicit Unknown must fail for a classified gambit');
-  end;
   orac_chess.chess_admin_api.save_gambit(l_id,l_version,l_name,null,null,l_next);
   expect_side('W');
+  orac_chess.chess_admin_api.save_gambit(l_id,l_version,l_name,null,null,null,l_next);
+  expect_side(null);
+  apply_seed('Updated reviewed side after local clear','B');
+  expect_side(null);
+  select count(*) into l_next from orac_chess.chess_catalogue_entry
+    where catalogue_key=l_key and json_exists(baseline_json,'$.overrides."fields.gambit_side"');
+  require(l_next=1,'Explicit Unknown was not protected from catalogue replay');
   begin
     orac_chess.chess_admin_api.save_gambit(l_id,l_version,l_name,null,null,'X',l_next);
     raise_application_error(-20999,'Invalid maintenance assignment was accepted');
