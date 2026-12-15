@@ -21,6 +21,16 @@ create or replace package body orac_chess.chess_catalogue_api as
     return l_equal=1;
   end;
 
+  function equal_gambit_side(p_current_fields json_object_t,p_applied_fields json_object_t) return boolean is
+  begin
+    -- Baselines preceding gambit classification omit the field for Unknown.
+    if p_current_fields.get_string('gambit_side') is null
+       and p_applied_fields.get_string('gambit_side') is null then
+      return true;
+    end if;
+    return equal_json(p_current_fields.get('gambit_side'),p_applied_fields.get('gambit_side'));
+  end;
+
   function has_value(p_array json_array_t,p_value varchar2) return boolean is
   begin
     for i in 0..p_array.get_size-1 loop
@@ -302,10 +312,10 @@ create or replace package body orac_chess.chess_catalogue_api as
         if l_overrides.has('fields.'||l_name) or
           (not (l_name='strategy' and l_kind in ('OPENING','GAMBIT')
              and not l_previous_fields.has('strategy') and l_fields.get_clob('strategy') is null)
-           and not (l_name='gambit_side' and l_kind='GAMBIT'
-             and l_previous_fields.get_string('gambit_side') is null
-             and l_fields.get_string('gambit_side') is null)
-           and not equal_json(l_fields.get(l_name),l_previous_fields.get(l_name))) then
+           and not case
+             when l_name='gambit_side' and l_kind='GAMBIT' then equal_gambit_side(l_fields,l_previous_fields)
+             else equal_json(l_fields.get(l_name),l_previous_fields.get(l_name))
+           end) then
           l_overrides.put('fields.'||l_name,true);
           if l_kind='VARIATION' and l_name in ('pgn','line_kind','branch_ply','starting_fen','parent_key','owner_kind','owner_key') then l_coupled:=true; end if;
         end if;
@@ -856,8 +866,8 @@ create or replace package body orac_chess.chess_catalogue_api as
             begin l_fields.remove('strategy'); l_applied.put('fields',l_fields); end;
           end if;
         end if;
-        if l_kind='GAMBIT' and not equal_json(l_current.get_object('fields').get('gambit_side'),
-                             l_applied.get_object('fields').get('gambit_side')) then
+        if l_kind='GAMBIT' and not equal_gambit_side(l_current.get_object('fields'),
+                                                     l_applied.get_object('fields')) then
           -- Detect local assignments and clears to Unknown against the applied baseline.
           l_overrides.put('fields.gambit_side',true);
         end if;

@@ -73,6 +73,17 @@ begin
   orac_chess.chess_admin_api.save_gambit(l_id,null,l_name,null,null,null,l_version);
   expect_side(null);
   apply_seed('Sparse adoption');
+
+  -- Simulate an applied baseline saved before gambit_side existed.
+  savepoint legacy_gambit_baseline;
+  update orac_chess.chess_catalogue_entry
+    set baseline_json=json_transform(baseline_json, remove '$.applied.fields.gambit_side')
+    where catalogue_key=l_key;
+  require(sql%rowcount=1,'Missing catalogue entry for legacy baseline fixture');
+  apply_seed('First reviewed side on upgrade','B');
+  expect_side('B');
+  rollback to legacy_gambit_baseline;
+
   apply_seed('First reviewed side','B');
   expect_side('B');
   apply_seed('Updated reviewed side','W');
