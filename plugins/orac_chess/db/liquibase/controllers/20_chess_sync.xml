@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  logicalFilePath="plugins/orac_chess/db/liquibase/controllers/20_chess_sync.xml"
+  xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.30.xsd">
+  <include file="../../schema/table/chess_sync_preferences.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/table/chess_sync_run.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/alter_table/chess_sync_run_archive_progress.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/table/chess_sync_dispatch.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/table/chess_sync_control.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/table/chess_sync_provider_lock.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/table/chess_sync_coverage.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/alter_table/chess_sync_coverage_time_class.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/table/chess_sync_run_month.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/table/chess_sync_cache.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/constraint_pk/chs_spr_pk.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/constraint_uc/chs_spr_owner_uk.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/constraint_other/chs_spr_type_ck.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/constraint_pk/chs_srn_pk.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/constraint_uc/chs_srn_job_uk.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/constraint_uc/chs_srn_owner_uk.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/constraint_uc/chs_srn_request_uk.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/constraint_other/chs_srn_action_ck.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/constraint_other/chs_srn_state_ck.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/constraint_other/chs_srn_retry_ck.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/constraint_other/chs_srn_type_ck.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/constraint_pk/chs_sdp_pk.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/constraint_fk/chs_sdp_run_fk.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/constraint_pk/chs_sct_pk.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/constraint_other/chs_sct_singleton_ck.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/constraint_other/chs_sct_state_ck.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/constraint_pk/chs_spl_pk.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/constraint_other/chs_spl_singleton_ck.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/constraint_pk/chs_scg_pk.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/constraint_other/chs_scg_type_ck.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/constraint_pk/chs_srm_pk.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/constraint_fk/chs_srm_run_fk.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/constraint_other/chs_srm_retry_ck.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/constraint_pk/chs_scc_pk.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/constraint_other/chs_scc_kind_ck.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/constraint_other/chs_scc_json_ck.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/post_install/chess_sync_control.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/package_spec/chess_sync_http.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/package_body/chess_sync_http.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/package_spec/chess_sync_worker.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/package_body/chess_sync_worker.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/package_spec/chess_sync_dispatch_api.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/package_body/chess_sync_dispatch_api.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/package_spec/chess_sync_api.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/package_body/chess_sync_api.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/grant/chess_sync_api.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/post_install/chess_sync_ready.sql" relativeToChangelogFile="true"/>
+</databaseChangeLog>

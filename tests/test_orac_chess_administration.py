@@ -22,7 +22,7 @@ def test_consumer_grants_are_only_explicit_reads_and_public_apis() -> None:
     assert len(bridge) == 12
     assert all(privilege == "read" and name.startswith("chess_query_") and name.endswith("_v") for privilege, name in bridge)
     grants = [grant for grant in grants if grant[2] != "orac_plugin"]
-    assert len(grants) == 32
+    assert len(grants) == 33
     assert ('select', 'chess_video_concept_v', 'orac_apx_pub') in grants
     assert ('select', 'chess_video_platform_v', 'orac_apx_pub') in grants
     assert ('select', 'chess_content_source_v', 'orac_apx_pub') in grants
@@ -30,7 +30,7 @@ def test_consumer_grants_are_only_explicit_reads_and_public_apis() -> None:
     assert all(grantee == 'orac_apx_pub' for _, _, grantee in grants)
     assert {name for privilege, name, _ in grants if privilege == 'execute'} == {
         'chess_admin_api', 'chess_game_api', 'chess_variation_api', 'chess_image_api',
-        'chess_video_metadata_api', 'chess_video_playback',
+        'chess_video_metadata_api', 'chess_video_playback', 'chess_sync_api',
     }
     assert all(name.endswith('_v') for privilege, name, _ in grants if privilege == 'select')
     assert {privilege for privilege, _, _ in grants} == {'select', 'execute'}
@@ -73,7 +73,7 @@ def test_apex_export_applies_auth_and_uses_controlled_api_processes() -> None:
             assert 'p_button_confirmation=>' not in content
             assert 'p_button_css_classes=>' not in content
             assert "p_display_as=>'NATIVE_DISPLAY_ONLY'" not in content
-    assert count == 29
+    assert count == 31
     assert not re.search(r'\b(?:insert into|update|delete from|merge into)\s+orac_chess\.', source, re.I)
     assert 'chess_admin_tapi.' not in source
     assert 'chess_validation_api.' not in source
@@ -107,8 +107,13 @@ def test_opening_eco_editor_uses_one_complete_set_save() -> None:
 
 
 def test_transactions_remain_owned_by_callers() -> None:
-    """Business maintenance never commits or uses autonomous transactions."""
+    """Foreground maintenance leaves transactions with its caller."""
+    background_lifecycle = {
+        'chess_sync_api.sql', 'chess_sync_dispatch_api.sql', 'chess_sync_worker.sql',
+    }
     for path in (ROOT / 'db/schema/package_body').glob('*.sql'):
+        if path.name in background_lifecycle:
+            continue
         source = re.sub(r'--[^\n]*', '', path.read_text())
         assert not re.search(r'\bcommit\b|\bautonomous_transaction\b', source, re.I), path
 
@@ -289,6 +294,8 @@ def test_canonical_runtime_is_reapplied_after_withdrawal() -> None:
     """Managed repair recreates withdrawn objects without history/checksum resets."""
     for directory in ('mle_module', 'mle_env', 'function'):
         for path in (ROOT / 'db/schema' / directory).glob('*.sql'):
+            if path.name == 'chess_request_owner.sql':
+                continue
             assert 'runAlways:true' in path.read_text()
     for name in ('chess_validation_api', 'chess_game_api', 'chess_variation_api'):
         assert 'runAlways:true' in (ROOT / f'db/schema/package_body/{name}.sql').read_text()

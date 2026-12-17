@@ -8,4 +8,5 @@
   <include file="../../schema/function/chess_mle_branch.sql" relativeToChangelogFile="true"/>
   <include file="../../schema/function/chess_mle_continuation.sql" relativeToChangelogFile="true"/>
   <include file="../../schema/function/chess_mle_header.sql" relativeToChangelogFile="true"/>
+  <include file="../../schema/function/chess_mle_game_metadata.sql" relativeToChangelogFile="true"/>
 </databaseChangeLog>

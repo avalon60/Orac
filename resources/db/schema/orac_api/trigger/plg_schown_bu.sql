@@ -7,10 +7,29 @@
 create or replace trigger orac_api.plg_schown_bu
 before update on orac_core.plugin_schema_ownership
 for each row
+declare
+  l_chess_extension number;
 begin
   if updating('PROVISIONING_EVIDENCE')
   then
-    raise_application_error(-20070, 'Schema provisioning evidence is immutable.');
+    select case
+      when sys_context('userenv', 'session_user') = 'SYS'
+       and :old.plugin_id = 'orac_chess' and :old.schema_name = 'ORAC_CHESS'
+       and :old.disposition = 'OWNED' and :new.disposition = 'OWNED'
+       and :old.removal_id is null and :new.removal_id is null
+       and not json_exists(:old.provisioning_evidence, '$.chess_com_http_ace')
+       and (
+         json_value(:new.provisioning_evidence, '$.chess_com_http_ace') = 'HOST_PROVISIONED'
+         or regexp_like(json_value(:new.provisioning_evidence, '$.chess_com_http_ace'),
+                        '^AUTHORISED_ADOPTION:[A-Za-z0-9][A-Za-z0-9._-]{0,127}$', 'c')
+       )
+       and json_equal(json_transform(:new.provisioning_evidence, remove '$.chess_com_http_ace'),
+                      :old.provisioning_evidence)
+      then 1 else 0 end into l_chess_extension from dual;
+    if l_chess_extension <> 1
+    then
+      raise_application_error(-20070, 'Schema provisioning evidence is immutable.');
+    end if;
   end if;
   if :new.schema_ownership_id <> :old.schema_ownership_id
      or :new.schema_name <> :old.schema_name

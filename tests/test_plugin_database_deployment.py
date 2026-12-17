@@ -1724,6 +1724,120 @@ class PluginDatabaseDeploymentTests(unittest.TestCase):
                         plugin_id == "orac_chess",
                     )
 
+    def test_chess_sync_access_is_bound_to_matching_release_and_owner(self) -> None:
+        """Pre-feature releases and other plugin owners cannot provision sync access."""
+        from model.plugin_database_deployment import _schema_provisioning_sql
+
+        for plugin_id, schema, version, allowed in (
+            ("orac_chess", "orac_chess", "0.3.0", False),
+            ("orac_chess", "orac_chess", "0.4.0rc1", False),
+            ("orac_chess", "orac_chess", "0.4.0", True),
+            ("orac_chess", "orac_chess", "1.0.0", True),
+            ("orac_chess", "orac_ha", "0.4.0", False),
+            ("alpha", "orac_chess", "0.4.0", False),
+        ):
+            with self.subTest(plugin=plugin_id, schema=schema, version=version):
+                with tempfile.TemporaryDirectory() as directory:
+                    root = Path(directory)
+                    data = _manifest(plugin_id, database=_database(schema))
+                    data["version"] = version
+                    _write_plugin(root, plugin_id, data)
+                    sql = _schema_provisioning_sql(
+                        _discover_one(root), oracle_pdb="FREEPDB1"
+                    )
+                self.assertEqual("grant create job to ORAC_CHESS" in sql, allowed)
+                self.assertEqual("append_host_ace" in sql, allowed)
+                self.assertNotIn("grant create job to ORAC_APX_PUB", sql)
+                if allowed:
+                    self.assertIn("principal_type = 'DATABASE'", sql)
+                    self.assertNotIn("principal_type = 'DATABASE USER'", sql)
+                    after_receipt = sql.index("Existing schema has no matching")
+                    provenance = sql.index("record_chess_http_ace")
+                    append = sql.index("append_host_ace")
+                    preflight = sql.index("assert_chess_policy(l_authority")
+                    bootstrap_preflight = sql.index("assert_chess_policy(null, false")
+                    trigger_preflight = sql.index("Required Chess Core ownership trigger is disabled.")
+                    create_user = sql.index("create user ORAC_CHESS")
+                    baseline = sql.index("grant create session to ORAC_CHESS")
+                    grant_job = sql.index("grant create job to ORAC_CHESS")
+                    self.assertLess(after_receipt, preflight)
+                    self.assertLess(trigger_preflight, bootstrap_preflight)
+                    self.assertLess(bootstrap_preflight, create_user)
+                    self.assertLess(preflight, append)
+                    self.assertLess(append, provenance)
+                    self.assertLess(provenance, baseline)
+                    self.assertNotIn("commit;", sql[append:provenance])
+                    self.assertIn("commit;", sql[provenance:grant_job])
+                    self.assertIn("Chess HTTP transaction changed during", sql[append:provenance])
+                    self.assertIn("admin_option = 'NO' and common = 'NO' and inherited = 'NO'", sql)
+                    self.assertIn("Existing Chess ACE requires explicit ownership reconciliation.", sql)
+                    self.assertIn("Chess access after failure: exact HTTP ACE count=", sql)
+
+    def test_chess_ace_adoption_checks_same_current_inventory(self) -> None:
+        """A privileged adoption request carries the inspected database and receipt."""
+        from model.plugin_database_deployment import ChessAceAdoption
+        from model.plugin_database_deployment import _schema_provisioning_sql
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            data = _manifest("orac_chess", database=_database("orac_chess"))
+            data["version"] = "0.4.0"
+            _write_plugin(root, "orac_chess", data)
+            sql = _schema_provisioning_sql(
+                _discover_one(root),
+                oracle_pdb="FREEPDB1",
+                chess_existing_ace_authorization=ChessAceAdoption(
+                    "17:PDB_GUID:FREEPDB1", 24, 31, "approved-ace-inventory-23"
+                ),
+            )
+        self.assertIn("l_database_identity <> '17:PDB_GUID:FREEPDB1'", sql)
+        self.assertIn("l_registry_id <> 24", sql)
+        self.assertIn("l_receipt.schema_ownership_id <> 31", sql)
+        self.assertIn("principal_type = 'DATABASE'", sql)
+        self.assertNotIn("principal_type = 'DATABASE USER'", sql)
+        self.assertIn("assert_chess_policy(l_authority, 'approved-ace-inventory-23' is not null", sql)
+        self.assertIn("if p_adoption and p_exact_aces <> 1 then", sql)
+        self.assertIn("Chess ACE adoption requires an existing receipted schema.", sql)
+
+    def test_chess_acl_cleanup_is_inventory_fenced_for_both_dispositions(self) -> None:
+        """Even a downgrade can inspect the access, but mutation needs exact approval."""
+        from model.plugin_database_deployment import _schema_removal_sql
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            data = _manifest("orac_chess", database=_database("orac_chess"))
+            data["version"] = "0.3.0"
+            _write_plugin(root, "orac_chess", data)
+            manifest = _discover_one(root)
+            inspection = _schema_removal_sql(
+                manifest, oracle_pdb="FREEPDB1", plugin_registry_id=17
+            )
+            self.assertIn("l_item.put('managed_host_ace'", inspection)
+            self.assertIn("principal_type = 'DATABASE'", inspection)
+            self.assertNotIn("principal_type = 'DATABASE USER'", inspection)
+            self.assertIn("Unrelated Chess host or wallet entries block cleanup.", inspection)
+            self.assertNotIn("remove_host_ace", inspection)
+            for keep_schema in (True, False):
+                with self.subTest(keep_schema=keep_schema):
+                    sql = _schema_removal_sql(
+                        manifest,
+                        oracle_pdb="FREEPDB1",
+                        plugin_registry_id=17,
+                        database_identity="19:DB_GUID:FREEPDB1",
+                        removal_id="1" * 32,
+                        keep_schema=keep_schema,
+                    )
+                    authorised = sql.index("Chess HTTP grant is absent from authorized")
+                    remove = sql.index("dbms_network_acl_admin.remove_host_ace")
+                    verified_absent = sql.index("Chess HTTP grant persists after cleanup.")
+                    retired = sql.index("plugin_schema_ownership_tapi.record_disposition")
+                    self.assertLess(authorised, remove)
+                    self.assertLess(remove, verified_absent)
+                    self.assertLess(verified_absent, retired)
+                    self.assertIn("if l_count = 1 then", sql[authorised:remove])
+                    self.assertIn("remove_empty_acl => false", sql)
+                    self.assertNotIn("drop_acl", sql)
+
     def test_already_deployed_chess_reconciles_mle_before_returning(self) -> None:
         """A tracked Chess payload still receives host privilege repair."""
         with tempfile.TemporaryDirectory() as directory:

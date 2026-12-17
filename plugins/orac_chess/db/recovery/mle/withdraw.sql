@@ -16,6 +16,11 @@ begin
   end if;
 end;
 /
+begin
+  orac_chess.chess_sync_dispatch_api.withdraw;
+end;
+/
+@@chess_sync_worker.sql
 @@chess_game_api.sql
 @@chess_variation_api.sql
 @@chess_validation_api.sql
@@ -26,11 +31,13 @@ declare
   l_count number;
 begin
   select count(*) into l_count from all_objects where owner='ORAC_CHESS'
-  and object_name in ('CHESS_VALIDATION_API','CHESS_ADMIN_TAPI','CHESS_GAME_API','CHESS_VARIATION_API')
+  and object_name in ('CHESS_VALIDATION_API','CHESS_ADMIN_TAPI','CHESS_GAME_API',
+    'CHESS_VARIATION_API','CHESS_SYNC_WORKER')
   and status<>'VALID';
   if l_count<>0 then raise_application_error(-20020,'Recovery API compilation failed; MLE retained'); end if;
 end;
 /
+drop function orac_chess.chess_mle_game_metadata;
 drop function orac_chess.chess_mle_header;
 drop function orac_chess.chess_mle_continuation;
 drop function orac_chess.chess_mle_branch;

@@ -11,6 +11,10 @@ create or replace package body orac_chess.chess_validation_api as
   begin
     raise_application_error(-20020,'Chess PGN maintenance is unavailable: runtime withdrawn.');
   end;
+  function import_headers(p_pgn clob) return game_headers is
+  begin
+    raise_application_error(-20020,'Chess PGN maintenance is unavailable: runtime withdrawn.');
+  end;
   procedure lock_control is
     l_id number;
   begin

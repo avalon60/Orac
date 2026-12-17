@@ -59,7 +59,61 @@ Chess to writes.
 | 80 / 81 | Images | Metadata, explicit upload replacement and subject links |
 | 90 | Image delivery | Authenticated, authorized content only |
 | 110 / 111 | Content Sources | Creator / publisher, author and notes |
+| 130 | Preferences | Personal Chess.com username and game types |
+| 131 | Chess.com | Validate the account, start a sync and review progress |
 | 9999 | Login | Existing Oracle APEX Accounts |
+
+### Import games from Chess.com
+
+Open **Preferences**, enter your Chess.com username and save. Rapid, blitz,
+bullet and daily are enabled initially. Open **Chess.com**, choose **Validate
+username**, then select **Sync now** once the account is validated and at least
+one game type is selected. The first sync reads the available history. Later
+requests retry incomplete archives, cover newly selected types and check recent
+months for changes.
+
+You can leave the page while the request runs. Reopen **Chess.com** to see
+progress, the last fully successful sync and any archive months you can retry.
+Open **Games** to see the games already committed. Imported games are visible to
+your Orac account. Changing or clearing the Chess.com username retains those
+imports and clears validation. Use **Games** to enter a bot game from its PGN.
+
+
+Each Chess.com archive covers one month. **Archives processed** counts monthly
+archives handled in this run and excludes months skipped using cached
+coverage. The current archive position shows how far the worker has moved
+through the full archive list after Chess.com returns it.
+
+If the dashboard temporarily loses contact, it shows **Reconnecting...** and
+keeps the last confirmed statistics visible. Choose **Reconnect** if automatic
+attempts stop. Reconnecting checks progress for the existing run.
+
+### Configure and recover Chess.com sync
+
+Use the managed Chess plugin install and receipt-aware import for application
+10030 in workspace ORAC. In Shared Components, set `CHESS_SYNC_OPERATOR_CONTACT`
+to the operator email that Chess.com can use to reach you. Leave
+`CHESS_SYNC_WALLET` blank to use the database host certificate store, or enter the
+approved auto-login wallet directory as `file:/path/to/wallet`. Review both values
+after replacing the APEX application. Requests go to `api.chess.com` on TCP 443.
+The managed installer provisions host access and `CREATE JOB` for the receipted
+`ORAC_CHESS` schema. `ORAC_APX_PUB` calls the `CHESS_SYNC_API` facade under
+**Administration Rights**.
+
+If the page reports that Scheduler confirmation is pending, an authorised
+`ORAC_CHESS` operator can inspect the run, its dispatch ledger and its exact
+job name in the owner’s Scheduler views. Once the operator identifies the
+run, call `CHESS_SYNC_DISPATCH_API.RECONCILE_RUN` with its RAW run ID and
+`p_operator_fence => true`, then commit. Reconciliation fences a matching job
+and uses Scheduler evidence and durable progress to decide whether a new
+request can be accepted. A job still running may need another reconciliation
+after it finishes.
+
+The [deterministic DEV fixture](../db/acceptance/chesscom/verify_sync.sql)
+exercises the real Scheduler and substitutes the private transport during an
+approved maintenance window. Restore the production transport with
+`restore_transport.sql` if the fixture is interrupted. Run authenticated APEX
+checks with two users and a bounded Chess.com request after fixture acceptance.
 
 ### Browse details and explicitly edit
 
@@ -456,10 +510,11 @@ explicit associations), `chess_variation_api`, `chess_game_api` and
 `chess_image_api`. Specifications under `db/schema/package_spec` are the exact
 scalar contracts. `p_id` is null for insert; updates/deletes require the observed
 version; saves return the new version. Every composite operation rolls its own
-work back on failure. The caller alone commits or rolls back the transaction.
+work back on failure. The caller commits or rolls back maintenance. The Chess.com facade persists
+the accepted request and the worker commits archive progress.
 
 `chess_admin_tapi` and `chess_validation_api` are private. Only SELECT on explicit
-`chess_*_v` read views and EXECUTE on the four public packages are granted to
+`chess_*_v` read views and EXECUTE on the explicit public packages and Chess.com facade are granted to
 `ORAC_APX_PUB`. No base DML, private API, PUBLIC grants or public synonyms are
 introduced. Image listing views contain byte length and metadata without BLOBs.
 
@@ -566,7 +621,8 @@ bundle. First use the host receipt/import path to import
 `apex/recovery/orac_chess_admin_readonly.sql`, preserving installed application 10030.
 Then an explicitly approved owner/admin may execute
 `db/recovery/mle/withdraw.sql`: restore fail-closed writer and validation bodies,
-verify compilation, then remove the seven private MLE objects in dependency order.
+fence Chess.com submissions and reconcile their jobs, verify compilation, then
+remove the private MLE objects in dependency order.
 It preserves tables, data, Liquibase history and existing privileges. Do not run
 normal forward deployment until deliberately reapplying the integration; its canonical runtime objects and affected facade/writer bodies use runAlways
 as well as runOnChange. This deliberately recreates withdrawn objects and restores

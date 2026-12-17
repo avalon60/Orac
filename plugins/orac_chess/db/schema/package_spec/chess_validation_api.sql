@@ -21,6 +21,17 @@ create or replace package orac_chess.chess_validation_api authid definer as
   -- Private validation operation; never granted to the APEX parsing schema.
   procedure validate_pgn(p_pgn clob, p_single_line boolean, p_fen varchar2 default null);
   -- Read a header only after authoritative complete PGN validation.
+  type game_headers is record (
+    white_player varchar2(300 char),
+    black_player varchar2(300 char),
+    event_name varchar2(300 char),
+    site varchar2(300 char),
+    game_date date,
+    eco_code varchar2(3 char),
+    result_code varchar2(7 char)
+  );
+  function import_headers(p_pgn clob) return game_headers;
+
   function pgn_header(p_pgn clob,p_name varchar2) return varchar2;
   -- Private validation operation; never granted to the APEX parsing schema.
   procedure validate_branch(p_parent clob,p_child clob,p_ply number,p_fen varchar2);

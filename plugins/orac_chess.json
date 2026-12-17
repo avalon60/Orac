@@ -3,7 +3,7 @@
   "plugin_id": "orac_chess",
   "name": "Orac Chess",
   "description": "Controlled chess reference administration with a Universal Theme APEX application.",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "enabled": false,
   "capabilities": [
     "orac_chess.query"

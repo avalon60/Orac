@@ -93,3 +93,11 @@ orac_core,relational_query_catalogue,rq_cat
 orac_core,relational_query_requests,rq_req
 orac_core,relational_query_audit,rq_aud
 orac_chess,chess_catalogue_entry,chs_catent
+orac_chess,chess_sync_preferences,chs_spr
+orac_chess,chess_sync_run,chs_srn
+orac_chess,chess_sync_dispatch,chs_sdp
+orac_chess,chess_sync_control,chs_sct
+orac_chess,chess_sync_provider_lock,chs_spl
+orac_chess,chess_sync_coverage,chs_scg
+orac_chess,chess_sync_run_month,chs_srm
+orac_chess,chess_sync_cache,chs_scc
