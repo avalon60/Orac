@@ -643,10 +643,24 @@ new live captures to the current seed. The historical batch templates
 `generate_seed.py` uses the side-aware API when an input CSV supplies reviewed
 `gambit_side` values. Released batches remain byte-identical.
 
+ORAC-CHESS-33 reviewed the 448 previously blank register entries against the
+pinned Lichess lines and the stored principal variations. The first pass
+assigned 225 White and 169 Black. A second pass used alternate names,
+historical game scores and published analysis to review all 54 remaining
+entries. It assigned four White and one Black, bringing the portable seed
+to 334 White, 230 Black and 49 Unknown across 613 gambits. The register
+records each assignment's defining move and evidence, and the source and
+specific open question for each remaining Unknown. Those 49 entries omit
+`gambit_side` from the snapshot and use the nullable column and Unknown
+editor option. Their individual review records are retained in
+`seed/unresolved-gambits.csv`. Unknown is an accepted catalogue state until
+reliable evidence identifies the side.
+
 Catalogue sync may initialise a null side on an adopted record. A side present
 before the first source assignment is kept as a local override. Later source
 updates can advance a seed-owned side while the stored value still matches the
-applied baseline.
+applied baseline. An authorised editor can clear a side to Unknown; subsequent
+seed replay recognises that local change and keeps it.
 
 To identify gambits awaiting classification, run
 `db/diagnostics/gambit_side_unresolved.sql` on the upgrade target. Review the

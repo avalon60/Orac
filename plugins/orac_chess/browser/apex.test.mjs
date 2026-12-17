@@ -116,6 +116,10 @@ test('Gambit drawer submits its persisted page item and passes the selected orie
  line.callbacks.success({id:42,rootId:42,name:'Root',pgn:'1. e4 e5 *',initialOrientation:'b'});
  await settle();
  assert.deepEqual(viewer.orientations,['b']);
+ lineSelect(container).events.change();
+ pending.at(-1).callbacks.success({id:42,rootId:42,name:'Root',pgn:'1. e4 e5 *',initialOrientation:null});
+ await settle();
+ assert.deepEqual(viewer.orientations,['b',null]);
  handle.destroy();
 });
 

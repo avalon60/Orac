@@ -1494,7 +1494,7 @@ create or replace package body orac_chess.chess_admin_tapi as
   end;
   procedure save_gambit_internal(p_id in out number, p_expected_version in number, p_name in varchar2, p_description in clob, p_strategy in clob, p_gambit_side in varchar2, p_side_submitted in boolean, p_new_version out number) is
     l_version number;
-    l_existing_side chess_gambit.gambit_side%type;
+    l_target_side chess_gambit.gambit_side%type;
   begin
     savepoint chess_admin_save;
     chess_validation_api.lock_control;
@@ -1503,12 +1503,12 @@ create or replace package body orac_chess.chess_admin_tapi as
       insert into chess_gambit (name, description, strategy, gambit_side)
       values (p_name, p_description, p_strategy, p_gambit_side) returning gambit_id,row_version into p_id,p_new_version;
     else
-      select row_version,gambit_side into l_version,l_existing_side from chess_gambit where gambit_id=p_id for update;
+      select row_version,gambit_side into l_version,l_target_side from chess_gambit where gambit_id=p_id for update;
       chess_validation_api.require_version(l_version,p_expected_version);
-      if p_side_submitted and p_gambit_side is null and l_existing_side is not null then
-        raise_application_error(-20014,'Choose White or Black to change a classified gambit.');
+      if p_side_submitted then
+        l_target_side := p_gambit_side;
       end if;
-      update chess_gambit set name=p_name, description=p_description, strategy=p_strategy, gambit_side=coalesce(p_gambit_side,gambit_side), row_version=row_version+1
+      update chess_gambit set name=p_name, description=p_description, strategy=p_strategy, gambit_side=l_target_side, row_version=row_version+1
       where gambit_id=p_id returning row_version into p_new_version;
     end if;
   exception
