@@ -66,8 +66,11 @@ ECO descriptions when their reviewed snapshot value changes.
 MERGEs: it validates and resolves parents, preserves stable identities, applies
 safe three-way changes to source-created rows, and protects adopted user rows,
 user overrides and recorded tombstones. `chess_video.sql` uses the public video
-and link APIs. It inserts missing platform/external-ID videos with captured
-metadata, preserves existing video values, and adds missing opening, gambit, variation and concept links. It removes no links. Videos have no ownership ledger, so a
+and link APIs. It resolves videos by platform and external ID, then falls back
+to a unique exact URL match on the same platform when that identity is missing.
+Multiple URL matches stop replay. Replay inserts unmatched videos with captured
+metadata, preserves existing video values, and adds missing opening, gambit,
+variation and concept links. It removes no links. Videos have no ownership ledger, so a
 missing video can be reinserted on a later seed rerun; deliberate video deletion
 must also remove it from the reviewed snapshot. Graph tombstones remain protected.
 

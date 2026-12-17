@@ -19,6 +19,7 @@ declare
   l_description clob;
   l_platform varchar2(50);
   l_external varchar2(2048);
+  l_url varchar2(2048 char);
   l_key varchar2(100);
   function text_value(p_name varchar2) return varchar2 is
   begin
@@ -78,18 +79,31 @@ begin
     l_row := treat(l_rows.get(i) as json_object_t);
     l_platform := text_value('platform');
     l_external := text_value('external_video_id');
+    l_url := text_value('video_url');
     begin
       select video_id,row_version into l_id,l_version from orac_chess.chess_video_v
       where platform=l_platform and external_video_id=l_external;
     exception when no_data_found then
-      l_id := null;
+      -- Reuse legacy rows whose stored identity differs from the canonical seed.
+      begin
+        select video_id,row_version into l_id,l_version from orac_chess.chess_video_v
+        where platform=l_platform and video_url=l_url;
+      exception
+        when no_data_found then
+          l_id := null;
+        when too_many_rows then
+          raise_application_error(-20026,'Video seed found multiple URL matches for '||
+            l_platform||' external ID '||l_external);
+      end;
+    end;
+    if l_id is null then
       l_description := l_row.get_clob('description');
-      orac_chess.chess_admin_api.save_video(l_id,null,text_value('platform'),
-        text_value('external_video_id'),text_value('video_url'),text_value('title'),
+      orac_chess.chess_admin_api.save_video(l_id,null,l_platform,
+        l_external,l_url,text_value('title'),
         text_value('creator'),l_description,l_row.get_number('duration_seconds'),
         to_date(text_value('published_on'),'YYYY-MM-DD"T"HH24:MI:SS'),l_version);
       if dbms_lob.istemporary(l_description)=1 then dbms_lob.freetemporary(l_description); end if;
-    end;
+    end if;
     l_links := l_row.get_array('opening_keys');
     l_offsets := l_row.get_object('opening_start_offsets');
     for j in 0..l_links.get_size-1 loop

@@ -96,10 +96,10 @@ begin
   require(json_object_t.parse(l_report).get_number('conflicting_record_count')=1,'Manual override must be reported');
 
   -- Two videos can link both concepts; no foreign ID is assumed or fabricated.
-  orac_chess.chess_admin_api.save_video(l_video,null,'Acceptance','concept-accept-video','https://example.invalid/concept-accept-video','__CONCEPT_ACCEPT_VIDEO',null,null,null,null,l_version);
+  orac_chess.chess_admin_api.save_video(l_video,null,'Acceptance','concept-accept-videok','https://example.invalid/concept-accept-video','__CONCEPT_ACCEPT_VIDEO_CURATED',null,null,null,null,l_version);
   orac_chess.chess_admin_api.link_video_concept(l_video,l_id,l_version,true,l_next); l_version:=l_next;
   orac_chess.chess_admin_api.link_video_concept(l_video,l_second,l_version,true,l_next);
-  orac_chess.chess_admin_api.save_video(l_other_video,null,'Acceptance','concept-accept-other','https://example.invalid/concept-accept-other','__CONCEPT_ACCEPT_OTHER',null,null,null,null,l_version);
+  orac_chess.chess_admin_api.save_video(l_other_video,null,'Acceptance','concept-accept-other','https://example.invalid/concept-accept-other-curated','__CONCEPT_ACCEPT_OTHER_CURATED',null,null,null,null,l_version);
   orac_chess.chess_admin_api.link_video_concept(l_other_video,l_id,l_version,true,l_next); l_version:=l_next;
   orac_chess.chess_admin_api.link_video_concept(l_other_video,l_second,l_version,true,l_next);
   select count(*) into l_count from orac_chess.chess_video_concept_v where video_id in (l_video,l_other_video) and concept_id in (l_id,l_second);
@@ -116,6 +116,8 @@ declare
   l_rows json_array_t;
   l_row json_object_t;
   l_links json_array_t;
+  l_offsets json_object_t;
+  l_seconds number;
   l_id number;
   l_version number;
   l_new_version number;
@@ -123,6 +125,7 @@ declare
   l_description clob;
   l_platform varchar2(50);
   l_external varchar2(2048);
+  l_url varchar2(2048 char);
   l_key varchar2(100);
   function text_value(p_name varchar2) return varchar2 is
   begin
@@ -143,19 +146,33 @@ begin
     l_row := treat(l_rows.get(i) as json_object_t);
     l_platform := text_value('platform');
     l_external := text_value('external_video_id');
+    l_url := text_value('video_url');
     begin
       select video_id,row_version into l_id,l_version from orac_chess.chess_video_v
       where platform=l_platform and external_video_id=l_external;
     exception when no_data_found then
-      l_id := null;
+      -- Reuse legacy rows whose stored identity differs from the canonical seed.
+      begin
+        select video_id,row_version into l_id,l_version from orac_chess.chess_video_v
+        where platform=l_platform and video_url=l_url;
+      exception
+        when no_data_found then
+          l_id := null;
+        when too_many_rows then
+          raise_application_error(-20026,'Video seed found multiple URL matches for '||
+            l_platform||' external ID '||l_external);
+      end;
+    end;
+    if l_id is null then
       l_description := l_row.get_clob('description');
-      orac_chess.chess_admin_api.save_video(l_id,null,text_value('platform'),
-        text_value('external_video_id'),text_value('video_url'),text_value('title'),
+      orac_chess.chess_admin_api.save_video(l_id,null,l_platform,
+        l_external,l_url,text_value('title'),
         text_value('creator'),l_description,l_row.get_number('duration_seconds'),
         to_date(text_value('published_on'),'YYYY-MM-DD"T"HH24:MI:SS'),l_version);
       if dbms_lob.istemporary(l_description)=1 then dbms_lob.freetemporary(l_description); end if;
-    end;
+    end if;
     l_links := l_row.get_array('opening_keys');
+    l_offsets := l_row.get_object('opening_start_offsets');
     for j in 0..l_links.get_size-1 loop
       l_key := l_links.get_string(j);
       select max(opening_id) into l_target from orac_chess.chess_catalogue_entry
@@ -166,13 +183,25 @@ begin
           select count(*) into l_count from orac_chess.chess_video_opening_v
           where video_id=l_id and opening_id=l_target;
           if l_count=0 then
-            orac_chess.chess_admin_api.link_video_opening(l_id,l_target,l_version,true,l_new_version);
+            l_seconds := null;
+            if l_offsets is not null then l_seconds := l_offsets.get_number(l_key); end if;
+            begin
+              orac_chess.chess_admin_api.link_video_opening(l_id,l_target,l_version,true,l_new_version,l_seconds);
+            exception
+              when others then
+                if sqlcode=-20017 then
+                  raise_application_error(-20017,'Video seed could not add a start to video '||
+                    l_id||' and opening key '||l_key||'. Check the saved platform and URL against the snapshot.');
+                end if;
+                raise;
+            end;
             l_version := l_new_version;
           end if;
         end;
       end if;
     end loop;
     l_links := l_row.get_array('gambit_keys');
+    l_offsets := l_row.get_object('gambit_start_offsets');
     for j in 0..l_links.get_size-1 loop
       l_key := l_links.get_string(j);
       select max(gambit_id) into l_target from orac_chess.chess_catalogue_entry
@@ -183,13 +212,25 @@ begin
           select count(*) into l_count from orac_chess.chess_video_gambit_v
           where video_id=l_id and gambit_id=l_target;
           if l_count=0 then
-            orac_chess.chess_admin_api.link_video_gambit(l_id,l_target,l_version,true,l_new_version);
+            l_seconds := null;
+            if l_offsets is not null then l_seconds := l_offsets.get_number(l_key); end if;
+            begin
+              orac_chess.chess_admin_api.link_video_gambit(l_id,l_target,l_version,true,l_new_version,l_seconds);
+            exception
+              when others then
+                if sqlcode=-20017 then
+                  raise_application_error(-20017,'Video seed could not add a start to video '||
+                    l_id||' and gambit key '||l_key||'. Check the saved platform and URL against the snapshot.');
+                end if;
+                raise;
+            end;
             l_version := l_new_version;
           end if;
         end;
       end if;
     end loop;
     l_links := l_row.get_array('variation_keys');
+    l_offsets := l_row.get_object('variation_start_offsets');
     for j in 0..l_links.get_size-1 loop
       l_key := l_links.get_string(j);
       select max(variation_id) into l_target from orac_chess.chess_catalogue_entry
@@ -200,13 +241,25 @@ begin
           select count(*) into l_count from orac_chess.chess_video_variation_v
           where video_id=l_id and variation_id=l_target;
           if l_count=0 then
-            orac_chess.chess_admin_api.link_video_variation(l_id,l_target,l_version,true,l_new_version);
+            l_seconds := null;
+            if l_offsets is not null then l_seconds := l_offsets.get_number(l_key); end if;
+            begin
+              orac_chess.chess_admin_api.link_video_variation(l_id,l_target,l_version,true,l_new_version,l_seconds);
+            exception
+              when others then
+                if sqlcode=-20017 then
+                  raise_application_error(-20017,'Video seed could not add a start to video '||
+                    l_id||' and variation key '||l_key||'. Check the saved platform and URL against the snapshot.');
+                end if;
+                raise;
+            end;
             l_version := l_new_version;
           end if;
         end;
       end if;
     end loop;
     l_links := l_row.get_array('concept_keys');
+    l_offsets := l_row.get_object('concept_start_offsets');
     for j in 0..l_links.get_size-1 loop
       l_key := l_links.get_string(j);
       select max(concept_id) into l_target from orac_chess.chess_catalogue_entry
@@ -217,7 +270,18 @@ begin
           select count(*) into l_count from orac_chess.chess_video_concept_v
           where video_id=l_id and concept_id=l_target;
           if l_count=0 then
-            orac_chess.chess_admin_api.link_video_concept(l_id,l_target,l_version,true,l_new_version);
+            l_seconds := null;
+            if l_offsets is not null then l_seconds := l_offsets.get_number(l_key); end if;
+            begin
+              orac_chess.chess_admin_api.link_video_concept(l_id,l_target,l_version,true,l_new_version,l_seconds);
+            exception
+              when others then
+                if sqlcode=-20017 then
+                  raise_application_error(-20017,'Video seed could not add a start to video '||
+                    l_id||' and concept key '||l_key||'. Check the saved platform and URL against the snapshot.');
+                end if;
+                raise;
+            end;
             l_version := l_new_version;
           end if;
         end;
@@ -233,6 +297,17 @@ end;
   -- GENERATED_VIDEO_REPLAY_END
   select count(*) into l_count from orac_chess.chess_video_v where (video_id=l_video and row_version=l_video_version) or (video_id=l_other_video and row_version=l_other_video_version);
   require(l_count=2,'Actual video seed replay must leave duplicate links and video versions unchanged');
+  select count(*) into l_count from orac_chess.chess_video_v
+  where platform='Acceptance' and external_video_id='concept-accept-video';
+  require(l_count=0,'Legacy URL fallback must reuse the original video without inserting a duplicate');
+  select count(*) into l_count from orac_chess.chess_video_v
+  where (video_id=l_video and external_video_id='concept-accept-videok' and title='__CONCEPT_ACCEPT_VIDEO_CURATED')
+    or (video_id=l_other_video and external_video_id='concept-accept-other'
+        and video_url='https://example.invalid/concept-accept-other-curated' and title='__CONCEPT_ACCEPT_OTHER_CURATED');
+  require(l_count=2,'Legacy and canonical matches must preserve existing video fields');
+  select count(*) into l_count from orac_chess.chess_video_concept_v
+  where video_id in (l_video,l_other_video) and concept_id in (l_id,l_second);
+  require(l_count=4,'Legacy and canonical video matches must preserve existing concept links');
 
   -- Bad learning metadata and immutable-code changes fail atomically.
   first_fields('Invalid source',0,'3');
